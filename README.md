@@ -57,17 +57,21 @@ MathlibSimplicial/
     Clique.lean          clique (flag) complex of a graph
     OrderComplex.lean    order complex of a poset, face poset
     ToSSet.lean          the bridge K ↦ K.toSSet
+    DiscreteMorse.lean   discrete vector fields, gradients, critical faces
     Homology/
       Basic.lean         homology of K via K.toSSet
       Cochains.lean      cochains, cohomology, and their bridge to K.toSSet
       Computations.lean  H₀, acyclicity of simplices, spheres
       Chains.lean        the oriented chain complex and its comparison with K.toSSet
       EulerPoincare.lean Euler–Poincaré formula
+      MorseInequalities.lean  weak and strong discrete Morse inequalities
   TDA/
     VietorisRips.lean    Vietoris–Rips and Čech complexes
     Persistence.lean     filtrations, persistence modules, persistent homology
     NerveLemma.lean      nerve lemma and its naturality
     PersistentNerveLemma.lean  persistent nerve lemma for filtered covers
+    Barcode.lean         barcode decompositions of persistence modules: existence, uniqueness
+    PersistenceBarcode.lean  barcodes of persistent homology of finite filtrations
 ```
 
 Files marked "Status: planned" in their header are placeholders that fix where material will go.
@@ -104,8 +108,14 @@ Files marked "Status: planned" in their header are placeholders that fix where m
    (`Homology/AcyclicSubcomplex.lean`). Barycentric subdivision preserves homology
    (`Homology/Subdivision.lean`), and the **nerve lemma** for finite covers by subcomplexes with
    acyclic intersections (`TDA/NerveLemma.lean`), together with the **persistent nerve lemma**
-   for filtered covers (`TDA/PersistentNerveLemma.lean`). Next: the barcode structure theorem
-   or discrete Morse collapses.
+   for filtered covers (`TDA/PersistentNerveLemma.lean`). The **barcode structure theorem**:
+   persistence modules over a finite linear order, and anything pulled back from one, split
+   into bars, and the barcode is determined by the rank invariant (`TDA/Barcode.lean`); in
+   particular persistent homology of any finite filtration has a unique barcode, which counts
+   persistent Betti numbers (`TDA/PersistenceBarcode.lean`). **Discrete Morse theory**:
+   discrete vector fields and gradients, `χ(K) = ∑ (-1)ⁿ mₙ` (`DiscreteMorse.lean`), and the
+   weak and strong Morse inequalities (`Homology/MorseInequalities.lean`). Next: the Morse
+   complex and collapses, and stability of barcodes.
 
 Topological combinatorics (Sperner, Tucker, Kneser) is on hold for now.
 
