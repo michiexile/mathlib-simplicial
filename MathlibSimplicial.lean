@@ -6,6 +6,7 @@ public import MathlibSimplicial.Algebra.Homology.EulerPoincare
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Clique
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Cone
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Dimension
+public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.DiscreteMorse
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Faces
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Acyclic
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.AcyclicCarrier
@@ -15,6 +16,7 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Cha
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Cochains
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Computations
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.EulerPoincare
+public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.MorseInequalities
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Oriented
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Subdivision
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Join
