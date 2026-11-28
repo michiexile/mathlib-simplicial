@@ -35,6 +35,8 @@ that `ModuleCat.{u} k` has the coproducts that the chain complex needs.
 * `PreAbstractSimplicialComplex.finrank_normalizedChainComplex_X`: `dim Nₙ(K; k) = fₙ`.
 * `PreAbstractSimplicialComplex.betti`: the Betti number `βₙ = dim_k Hₙ(K; k)`.
 * `PreAbstractSimplicialComplex.eulerChar_eq_sum_betti`: the Euler–Poincaré formula.
+* `PreAbstractSimplicialComplex.finiteDimensional_homology`: homology of a finite complex is
+  finite-dimensional.
 -/
 
 @[expose] public section
@@ -68,6 +70,12 @@ instance [Finite ι] (n : ℕ) :
     FiniteDimensional k ((K.normalizedChainComplex (ModuleCat.of k k)).X n) :=
   have := Fintype.ofFinite ι
   LinearEquiv.finiteDimensional (K.normalizedChainComplexXLinearEquiv k n).symm
+
+/-- The homology of a complex on a finite vertex type is finite-dimensional over a field. -/
+instance finiteDimensional_homology [Finite ι] (n : ℕ) :
+    FiniteDimensional k
+      (PreAbstractSimplicialComplex.homology (C := ModuleCat.{u} k) (ModuleCat.of k k) K n) :=
+  LinearEquiv.finiteDimensional (K.homologyIsoNormalized (ModuleCat.of k k) n).toLinearEquiv.symm
 
 variable [Fintype ι] [DecidablePred (· ∈ K)]
 

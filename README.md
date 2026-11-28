@@ -68,6 +68,8 @@ MathlibSimplicial/
     Persistence.lean     filtrations, persistence modules, persistent homology
     NerveLemma.lean      nerve lemma and its naturality
     PersistentNerveLemma.lean  persistent nerve lemma for filtered covers
+    Barcode.lean         barcode decompositions of persistence modules: existence, uniqueness
+    PersistenceBarcode.lean  barcodes of persistent homology of finite filtrations
 ```
 
 Files marked "Status: planned" in their header are placeholders that fix where material will go.
@@ -104,8 +106,11 @@ Files marked "Status: planned" in their header are placeholders that fix where m
    (`Homology/AcyclicSubcomplex.lean`). Barycentric subdivision preserves homology
    (`Homology/Subdivision.lean`), and the **nerve lemma** for finite covers by subcomplexes with
    acyclic intersections (`TDA/NerveLemma.lean`), together with the **persistent nerve lemma**
-   for filtered covers (`TDA/PersistentNerveLemma.lean`). Next: the barcode structure theorem
-   or discrete Morse collapses.
+   for filtered covers (`TDA/PersistentNerveLemma.lean`). The **barcode structure theorem**:
+   persistence modules over a finite linear order, and anything pulled back from one, split
+   into bars, and the barcode is determined by the rank invariant (`TDA/Barcode.lean`); in
+   particular persistent homology of any finite filtration has a unique barcode, which counts
+   persistent Betti numbers (`TDA/PersistenceBarcode.lean`). Next: discrete Morse theory.
 
 Topological combinatorics (Sperner, Tucker, Kneser) is on hold for now.
 

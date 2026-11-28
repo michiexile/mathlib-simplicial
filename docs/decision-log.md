@@ -276,3 +276,38 @@ review after the fact. To reverse one, say so and it will be redone.
   `t`. The index type `I` is fixed across the filtration; covers that grow new elements can be
   modelled by empty subcomplexes, which do not appear in the nerve.
 
+
+## 2026-11-28
+
+### Barcode structure theorem before discrete Morse theory (Mikael)
+- Of the remaining step 6 options, do the barcode decomposition first, then discrete Morse theory.
+
+### Barcodes stated with compatible bases (Claude)
+- Branch `claude/project-thread-t5qbdo`, stacked on step 6d (persistent nerve lemma).
+- **Statement:** `BarcodeDecomposition ι V` for `V : T ⥤ ModuleCat k` is a family of nonempty bars
+  `bar i : Set T` plus, for each `t`, a basis of `V t` indexed by `{i // t ∈ bar i}`, such that
+  structure maps send the basis vector of bar `i` to that of bar `i` if it is still alive and to `0`
+  otherwise. Bars being intervals is a theorem (`ordConnected_bar`), not a field.
+  - **Alternative:** an isomorphism `V ≅ ⨁ᵢ k[bar i]` in the functor category, with interval modules
+    defined as functors.
+  - **Why:** the basis form is the same data in coordinates, avoids biproducts of functors and the
+    dependent `if` needed to define interval modules, and is what computations use. The categorical
+    form can be derived later if needed.
+- **Existence route: finite index, then discretization.** Over a finite linear order with
+  finite-dimensional `V t`, by induction on total dimension: split off the bar `[b, d]` generated
+  by a nonzero vector at the first nonzero index `b`, using the retraction `g ∘ (V t → V d)` for a
+  functional `g` with `g(x_d) = 1`. Any `V` pulled back from such a module along a monotone
+  `T → S` then decomposes (bars = preimages of closed intervals). Persistent homology of a finite
+  filtration over any linear order factors through the finite chain `Set.range F`.
+  - **Alternatives:** the graded `k[t]`-module / PID route (Zomorodian–Carlsson; Mathlib's PID
+    structure theorem is ungraded, so the bars would be lost); Crawley-Boevey's theorem for all
+    pointwise finite-dimensional modules over a linear order (much harder; bars can be any interval).
+  - **Why:** short, elementary, and covers every finite filtration, including Rips and Čech over
+    `ℝ≥0` and lower-star filtrations over `ℝ`. Crawley-Boevey can be added later for infinite inputs.
+- **Uniqueness via the rank invariant**, over any linear order: the rank of `V s → V t` counts bars
+  containing `s` and `t`; for finitely many intervals this determines the count of bars containing
+  any nonempty `J`, and the multiplicities follow by Möbius inversion over the finite poset of bars.
+  No Krull–Schmidt or endomorphism-ring argument is needed.
+- `persistenceBarcode k F n` picks a decomposition by choice; `barcode_eq_persistenceBarcode`
+  shows it does not matter which. The universe of the index type is `Type`.
+
