@@ -311,3 +311,22 @@ review after the fact. To reverse one, say so and it will be redone.
 - `persistenceBarcode k F n` picks a decomposition by choice; `barcode_eq_persistenceBarcode`
   shows it does not matter which. The universe of the index type is `Type`.
 
+### Discrete Morse theory: gradients as well-founded relations, inequalities by rank (Claude)
+- Same branch, after the barcode work (this thread may only push to one branch, so both land in
+  one PR, as separate commits).
+- **Vector fields** are a `Finset` of pairs `(σ, τ)` with `σ ⊆ τ`, `|τ| = |σ| + 1`, and two pairs
+  sharing any face equal. This keeps finite examples decidable.
+- **Gradient = well-founded `V`-path step relation** (`IsGradient`), restricted to pairs of the
+  same dimension. On a finite complex this is equivalent to "no closed `V`-path"
+  (`isGradient_iff`).
+  - **Alternative:** define gradients as vector fields of a discrete Morse function `f`.
+  - **Why:** the acyclicity form is what proofs use (it gives a pair that no other pair steps to,
+    i.e. a triangular order); Morse functions can be added later with the equivalence.
+- **Morse inequalities via ranks**, not collapses. With `rₙ₊₁ = rank ∂ₙ₊₁` and `pₙ` pairs in
+  dimension `n`: `βₙ = fₙ - rₙ - rₙ₊₁` and `fₙ = mₙ + pₙ₋₁ + pₙ`, so weak and strong inequalities
+  both reduce to `pₙ ≤ rₙ₊₁`, which holds because the matrix of `∂` from tops to bottoms of the
+  pairs is triangular with `±1` diagonal in a `V`-path order.
+  - **Alternatives:** Forman's collapse theorem (needs homotopy/CW structure we don't have), or
+    the algebraic Morse complex with a chain homotopy equivalence (longer).
+  - **Why:** a page of linear algebra on top of the existing oriented chains. The Morse complex
+    is the natural next step and would give `H(K) ≅ H(Morse complex)`.
