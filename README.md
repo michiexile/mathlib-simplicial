@@ -35,6 +35,11 @@ then shows the proof state beside the cursor.
 To move to a newer Mathlib, change `rev` in `lakefile.toml` and the version in `lean-toolchain`
 to the same new tag, then run `lake update` and `lake exe cache get`.
 
+## Reading the code
+
+New to Lean? [`docs/lean-intro.md`](docs/lean-intro.md) is an introduction to Lean 4 and Mathlib
+aimed at reading this repository, using its own definitions and proofs as examples.
+
 ## Layout
 
 Files mirror Mathlib's directory structure, so a file here at
