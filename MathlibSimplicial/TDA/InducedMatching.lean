@@ -569,8 +569,8 @@ theorem exists_inducedMatching (γ : T →o T) (hγ : ∀ t, t ≤ γ t) (f : M 
     rw [hQ a' _ hd] at h'
     exact congrArg Subtype.val (hσinj _ (Subtype.ext h'))
   refine ⟨fun i j ↦ ∃ a, P a = i ∧ Q a = j,
-    ⟨fun i i' j ⟨a, hai, haj⟩ ⟨a', hai', haj'⟩ ↦ ?_, fun i j j' ⟨a, hai, haj⟩ ⟨a', hai', haj'⟩ ↦ ?_⟩,
-    ?_, ?_, ?_⟩
+    ⟨fun i i' j ⟨a, hai, haj⟩ ⟨a', hai', haj'⟩ ↦ ?_,
+      fun i j j' ⟨a, hai, haj⟩ ⟨a', hai', haj'⟩ ↦ ?_⟩, ?_, ?_, ?_⟩
   · rw [← hai, ← hai', Qinj (haj.trans haj'.symm)]
   · rw [← haj, ← haj', Pinj (hai.trans hai'.symm)]
   · -- Matched bars.

@@ -26,10 +26,12 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Simplex
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.SimplicialMap
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.ToSSet
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.ExtraDegeneracy
+public import MathlibSimplicial.Combinatorics.SortedMatching
 public import MathlibSimplicial.TDA.Barcode
+public import MathlibSimplicial.TDA.InducedMatching
 public import MathlibSimplicial.TDA.NerveLemma
 public import MathlibSimplicial.TDA.Persistence
 public import MathlibSimplicial.TDA.PersistenceBarcode
 public import MathlibSimplicial.TDA.PersistentNerveLemma
+public import MathlibSimplicial.TDA.Stability
 public import MathlibSimplicial.TDA.VietorisRips
-
