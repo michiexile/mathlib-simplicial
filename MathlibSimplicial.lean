@@ -35,6 +35,7 @@ public import MathlibSimplicial.TDA.NerveLemma
 public import MathlibSimplicial.TDA.Persistence
 public import MathlibSimplicial.TDA.PersistenceBarcode
 public import MathlibSimplicial.TDA.PersistentNerveLemma
+public import MathlibSimplicial.TDA.RipsStability
 public import MathlibSimplicial.TDA.Stability
 public import MathlibSimplicial.TDA.VietorisRips
 

@@ -385,3 +385,23 @@ review after the fact. To reverse one, say so and it will be redone.
   endpoint estimates fail, and short bars may map to zero anyway.
 - With `bottleneckDist_le_interleavingDist` this gives `interleavingDist_eq_bottleneckDist` for
   finitely many `[b, d)` bars.
+
+### Rips stability via face filtrations and correspondences on a common index set (Claude)
+- `TDA/RipsStability.lean`. Generalized the lower-star argument to **face filtrations**: a
+  monotone `F : Finset ι → ℝ` filters `K` by `{s ∈ K | F s ≤ t}`. Interleaving, `[b, d)` bars and
+  bottleneck stability are proved once for these. Lower-star (`F s = max f`) is an instance; the
+  existing lower-star file was left as it is rather than refactored.
+- **New `ℝ`-indexed `vietorisRipsFiltration p`**, the face filtration of `⊤` by
+  `Metric.diam (p '' s)`. It is empty below `0` (no `if r < 0` case split needed, since a
+  singleton has diameter `0`) and equals `vietorisRips p r` for `r ≥ 0`.
+  - **Alternative:** reuse the `ℝ≥0`-indexed `ripsFiltration`. **Why not:** the stability
+    theorem is over `ℝ`, and extending by `⊥` would need a case split everywhere.
+- **Statement:** for `p : ι → X`, `q : ι → Y` (different spaces allowed) with
+  `|d(p i, p j) - d(q i, q j)| ≤ δ`, `d_B ≤ δ`. Corollary: perturbing points by `≤ ε` gives
+  `d_B ≤ 2ε`. This is Rips stability for a correspondence used as the index set, with the
+  diameter convention (`VR(r)` = diameter `≤ r`), where the classical bound is `2 d_GH`.
+- **Not done: the full Gromov–Hausdorff statement.** For finite `X`, `Y` and a correspondence
+  `C ⊆ X × Y`, the Rips filtration of `C` (via the projection) has repeated points; one still
+  needs that duplicating points does not change Rips persistent homology (the projection is a
+  homotopy equivalence at every scale, by contiguity, naturally in `r`), and Mathlib's
+  `GromovHausdorff.ghDist` is phrased via embeddings rather than correspondences.
