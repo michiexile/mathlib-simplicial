@@ -330,3 +330,62 @@ review after the fact. To reverse one, say so and it will be redone.
     the algebraic Morse complex with a chain homotopy equivalence (longer).
   - **Why:** a page of linear algebra on top of the existing oriented chains. The Morse complex
     is the natural next step and would give `H(K) ≅ H(Morse complex)`.
+
+## 2026-12-06
+
+### Cup product and persistent cohomology (Claude)
+- Branch `claude/project-thread-z26sdv`, stacked on PR #14 (Mikael asked for roadmap items 1, 3
+  and 4 of the post-#14 plan, with extra interest in the cochain side).
+- **Cochains as functions on all simplices of a simplicial set.** The cup product, Leibniz rule,
+  associativity, unit and naturality are proved for any `X : SSet` with cochains
+  `X _⦋n⦌ → R`; complexes get them through `K.toSSet`.
+  - **Alternatives:** functions on the faces of `K` (normalized cochains of a complex); defining
+    the cup product on the existing categorical cochains `Hom(Cₙ(X; R), M)` of `Cochains.lean`.
+  - **Why:** for a simplicial set the front and back faces are `X.map` of explicit maps in the
+    simplex category, so every identity in the Leibniz rule is an equality of maps
+    `Fin a → Fin b`, checked by `omega`. The face-level version would need bookkeeping of sorted
+    vertex lists. The categorical cochains have no element-level description to multiply.
+    The results are upstreamable to Mathlib, which has no cup product at all.
+  - **Cost:** these are unnormalized cochains, so as modules they are much larger than face
+    cochains (cohomology is the same). Normalized cochains can be added when computations need
+    them.
+- **Degrees in the cup product.** `SSet.cup (h : p + q = n) f g` takes the target degree with a
+  proof, so the Leibniz rule and associativity are stated without casts between `X _⦋(p+1)+q⦌`
+  and `X _⦋(p+q)+1⦌`.
+- **`δ ∘ δ = 0` reused from Mathlib** via `alternatingCofaceMapComplex` of the cosimplicial module
+  of cochains; this also provides `SSet.cochainCochainComplex` as a Mathlib cochain complex.
+- **Cohomology as `cocycles ⧸ coboundaries` submodules** (`SSet.Cohomology`, capitalized to
+  avoid the existing `SSet.cohomology` abelian group). The cup product descends by the Leibniz
+  rule. Graded commutativity was added afterwards (next entry).
+- **Universal coefficients over a field**, `Hⁿ(X; k) ≃ Hom_k(Hₙ(X; k), k)` naturally, against
+  Mathlib's `SSet.homology`. The pairing is built categorically (`homologyι ≫ descOpcycles`) so
+  that naturality is a short diagram chase; surjectivity extends functionals from cycles to
+  chains, injectivity uses `range_dualMap_eq_dualAnnihilator_ker`.
+- **Persistent cohomology is a persistence module over `Tᵒᵈ`** (not `Tᵒᵖ`), so the existing
+  `BarcodeDecomposition` and its uniqueness theorem apply unchanged.
+- **Same barcode, via pointwise duals.** `BarcodeDecomposition.dual` takes dual bases; combined
+  with universal coefficients this proves persistent cohomology has the barcode of persistent
+  homology. This is the pointwise `Hom_k(-, k)` duality of de Silva–Morozov–Vejdemo-Johansson; the
+  global `Hom_{k[t]}(-, k[t])` duality is not formalized (the research question about the two
+  dualities is being handled in a separate thread).
+
+### Graded commutativity via the cup-1 product (Claude)
+- Same branch and PR as the cup product (#18), since it completes the cohomology ring.
+- **Steenrod's explicit cup-1 product** `SSet.cupOne`, with the coboundary formula
+  `δ(f ⌣₁ g) = δf ⌣₁ g + (-1)ᵖ f ⌣₁ δg + (-1)^(p+q+1) (f ⌣ g - (-1)^(pq) g ⌣ f)`, which gives
+  `SSet.Cohomology.cup_comm`.
+  - **Alternatives:** acyclic models (needs a model-category style argument about natural chain
+    maps on `C(X × X)` and Eilenberg–Zilber, none of which exists here); comparing `X` with its
+    opposite simplicial set (needs a natural equivalence `H*(X) ≅ H*(Xᵒᵖ)`, itself a homotopy
+    argument).
+  - **Why:** a single explicit formula, proved by the same method as the Leibniz rule: every
+    identity is an equality of maps in the simplex category checked by `omega`. It is also the
+    start of the Steenrod squares if they are ever wanted.
+- **Sign convention** `(-1)^((p - i)(q + 1))` for the `i`-th term, found and checked numerically
+  (on random cochains of a simplex, all `p, q ≤ 3`) before the proof was written; with it the
+  terms of `δf ⌣₁ g` match those of `δ(f ⌣₁ g)` without extra signs.
+- **Natural-number indices.** The proof splits the faces of each term at bounds depending on the
+  term (`k ≤ i`, `i < k ≤ i + q`, `k > i + q`). This is done with sums over `Finset.range` and
+  face maps `SimplexCategory.δNat n k` indexed by `k : ℕ`, rather than `Fin` sums. The core
+  identity is proved once for arbitrary functions on maps in the simplex category
+  (`SSet.cupOne_core`), then specialised to cochains.
