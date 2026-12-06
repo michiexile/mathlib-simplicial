@@ -28,6 +28,7 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.ToSSet
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.ExtraDegeneracy
 public import MathlibSimplicial.Combinatorics.SortedMatching
 public import MathlibSimplicial.TDA.Barcode
+public import MathlibSimplicial.TDA.FunctionStability
 public import MathlibSimplicial.TDA.InducedMatching
 public import MathlibSimplicial.TDA.NerveLemma
 public import MathlibSimplicial.TDA.Persistence

@@ -330,3 +330,43 @@ review after the fact. To reverse one, say so and it will be redone.
     the algebraic Morse complex with a chain homotopy equivalence (longer).
   - **Why:** a page of linear algebra on top of the existing oriented chains. The Morse complex
     is the natural next step and would give `H(K) ≅ H(Morse complex)`.
+
+
+## 2026-12-06
+
+### Stability theorem via Bauer–Lesnick induced matchings, over finite orders first (Claude)
+- Branch `claude/project-thread-l5rz3h`, stacked on PR #14 (barcodes).
+- **Proof route:** induced matchings (Bauer–Lesnick 2015). A morphism `f : M ⟶ N` factors as
+  `M ↠ im f ↪ N`; bars are matched by death time across the injection and by birth time across
+  the surjection, longest first within each group. Small kernel and cokernel bound how far the
+  matched bars move.
+  - **Alternatives:** the original interpolation proof (Chazal et al.), which needs a continuous
+    family of modules between `M` and `N` and decompositions of all of them; a Hall's-theorem
+    argument, whose Hall condition is hard to check from dimensions.
+  - **Why:** the induced matching proof only needs dimension counts and a sorted matching, and
+    it reuses the basis-style barcode decompositions of PR #14.
+- **The core theorem is over a finite linear order** with an abstract shift `γ : T →o T`
+  (`t ≤ γ t`). There every bar is `Icc b d`, every module decomposes (so `im f` does too, with no
+  extra hypotheses), and births/deaths are honest minima/maxima.
+- **Counting by subspaces:** bars containing `t` and ending at `d` are counted by
+  `range(V t → V d) ⊓ ⋂_{u > d} ker(V d → V u)`; bars starting at `b` and alive at `t` by
+  `dim range(V b → V t) - dim ⨆_{s < b} range(V s → V t)`. Both are computed once in the
+  coordinates of a decomposition (`repr_map`), so the four inequalities needed are statements
+  about subspaces, independent of decompositions.
+- **Over `ℝ`, by discretization.** Restrict to a finite set `S` of endpoints (those of `N`
+  shifted by `-ε`), with `γ s = max {c ∈ S | c ≤ s + 2ε}`. No endpoint lies in `(γ s, s + 2ε]`,
+  so structure maps there are isomorphisms, which transfers kernel and cokernel triviality.
+- **Bars of the form `[b, d)` are a hypothesis** of the `ℝ` theorem (`Set.IsIco`).
+  - **Alternative:** arbitrary intervals with decorated endpoints, as in Bauer–Lesnick.
+  - **Why:** all bars of persistent homology of finite filtrations by closed sublevel sets
+    (lower-star, Rips, Čech) are of this form, and `isIco_bar_of_bijective` proves it from
+    "changes only at finitely many values, right-continuously, and vanishes below them". The
+    general case needs a finer discretization (cells and their endpoints), which can be added.
+- **Bottleneck distance via erosions.** Bars `I`, `J` are `ε`-close when each one's
+  `ε`-erosion `{t | t ± ε ∈ I}` lies in the other; a bar is short when its erosion is empty. For
+  `[b, d)` bars this is the usual `|b - b'|, |d - d'| ≤ ε` and length `≤ 2ε`, but it needs no
+  endpoints. Matchings are bi-unique relations (`Relator.BiUnique`) between index types; both
+  distances are `ℝ≥0∞`-valued infima over `ε : ℝ≥0`.
+- **Corollary done:** lower-star function stability (`bottleneckDist_lowerStar_le`). Not done:
+  the isometry direction `d_I ≤ d_B`, and Rips stability under Gromov–Hausdorff perturbation
+  (needs correspondences, and the Rips filtration is indexed by `ℝ≥0`, not `ℝ`).

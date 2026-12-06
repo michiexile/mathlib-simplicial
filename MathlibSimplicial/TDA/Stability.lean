@@ -56,6 +56,8 @@ conditions over `ℝ`.
 * `Real.shift`, `interleavingDist`.
 * `BarcodeDecomposition.bijective_map_of_iff`: a structure map is an isomorphism when no bar
   starts or ends in between.
+* `BarcodeDecomposition.isIco_bar_of_bijective`: bars of modules that only change at finitely
+  many points, right-continuously, and vanish below them, are of the form `[b, d)`.
 * `BarcodeDecomposition.exists_barcodeMatching_of_interleaving`: an `ε`-interleaving gives an
   `ε`-matching of barcodes.
 * `BarcodeDecomposition.bottleneckDist_le_interleavingDist`: the **stability theorem**.
@@ -138,6 +140,95 @@ theorem bijective_map_of_iff {T : Type*} [Preorder T] {V : T ⥤ ModuleCat.{v} k
     have : {j : {i // t ∈ D.bar i} | s ∈ D.bar j.1} = Set.univ :=
       Set.eq_univ_of_forall fun j ↦ (hst j.1).2 j.2
     rw [this, Set.image_univ, (D.basis t).span_eq]
+
+/-- **Bars of right-continuous modules are of the form `[b, d)`.** Suppose that the structure maps
+of `V` are isomorphisms across every interval `(s, t]` containing no point of a finite set `C`,
+and that `V t = 0` below `C`. Then every bar of a barcode decomposition of `V` has the form
+`[b, d)` with `b ∈ C` and `d ∈ C ∪ {∞}`. This applies to persistent homology of sublevel set
+filtrations of finite complexes, with `C` the set of critical values. -/
+theorem isIco_bar_of_bijective {V : ℝ ⥤ ModuleCat.{v} k} {ι : Type*}
+    (D : BarcodeDecomposition ι V) (C : Finset ℝ)
+    (hbij : ∀ s t (h : s ≤ t), (∀ c ∈ C, c ≤ t → c ≤ s) →
+      Function.Bijective (V.map (homOfLE h)).hom)
+    (hzero : ∀ t, (∀ c ∈ C, t < c) → Subsingleton (V.obj t)) (i : ι) : (D.bar i).IsIco := by
+  classical
+  -- Membership in the bar only changes at points of `C`.
+  have hconst : ∀ s t, s ≤ t → (∀ c ∈ C, c ≤ t → c ≤ s) → (s ∈ D.bar i ↔ t ∈ D.bar i) := by
+    intro s t h hC
+    have hb := hbij s t h hC
+    constructor
+    · intro hs
+      by_contra ht
+      have h₁ := D.map_basis h ⟨i, hs⟩
+      rw [dite_eq_right ht] at h₁
+      exact (D.basis s).ne_zero _ (hb.1 (h₁.trans (map_zero _).symm))
+    · intro ht
+      obtain ⟨x, hx⟩ := hb.2 (D.basis t ⟨i, ht⟩)
+      have h₁ := D.repr_map h x ⟨i, ht⟩
+      rw [hx, Module.Basis.repr_self, Finsupp.single_eq_same] at h₁
+      by_contra hs
+      simp [hs] at h₁
+  -- Bars only live above `min C`.
+  have habove : ∀ t ∈ D.bar i, ∃ c ∈ C, c ≤ t := by
+    intro t ht
+    by_contra h
+    push Not at h
+    have := hzero t h
+    exact (D.basis t).ne_zero ⟨i, ht⟩ (Subsingleton.elim _ _)
+  -- Rounding down to `C`.
+  have hfloor : ∀ t, (∃ c ∈ C, c ≤ t) → ∃ c ∈ C, c ≤ t ∧ ∀ c' ∈ C, c' ≤ t → c' ≤ c := by
+    rintro t ⟨c, hc, hct⟩
+    have hne : (C.filter (· ≤ t)).Nonempty := ⟨c, mem_filter.2 ⟨hc, hct⟩⟩
+    exact ⟨_, (mem_filter.1 (max'_mem _ hne)).1, (mem_filter.1 (max'_mem _ hne)).2,
+      fun c' hc' hc't ↦ le_max' _ _ (mem_filter.2 ⟨hc', hc't⟩)⟩
+  have hmemfloor : ∀ t ∈ D.bar i, ∃ c ∈ C, c ≤ t ∧ c ∈ D.bar i := by
+    intro t ht
+    obtain ⟨c, hc, hct, hmax⟩ := hfloor t (habove t ht)
+    exact ⟨c, hc, hct, (hconst c t hct hmax).2 ht⟩
+  obtain ⟨t₀, ht₀⟩ := D.nonempty_bar i
+  obtain ⟨c₀, hc₀, -, hc₀I⟩ := hmemfloor t₀ ht₀
+  -- The birth `b`: the first point of `C` in the bar.
+  have hCb : (C.filter (· ∈ D.bar i)).Nonempty := ⟨c₀, mem_filter.2 ⟨hc₀, hc₀I⟩⟩
+  set b := (C.filter (· ∈ D.bar i)).min' hCb with hb_def
+  have hbC : b ∈ C := (mem_filter.1 (min'_mem _ hCb)).1
+  have hbI : b ∈ D.bar i := (mem_filter.1 (min'_mem _ hCb)).2
+  -- The death `d`: the first point of `C` after `b` that is not in the bar, or `∞`.
+  set Cd := C.filter (fun c ↦ b < c ∧ c ∉ D.bar i) with hCd_def
+  let d : WithTop ℝ := if h : Cd.Nonempty then ((Cd.min' h : ℝ) : WithTop ℝ) else ⊤
+  refine ⟨b, d, ?_, ?_⟩
+  · simp only [d]
+    split_ifs with h
+    · exact WithTop.coe_lt_coe.2 (mem_filter.1 (min'_mem _ h)).2.1
+    · exact WithTop.coe_lt_top _
+  ext t
+  simp only [Set.mem_ofPred_eq]
+  constructor
+  · intro ht
+    refine ⟨?_, ?_⟩
+    · by_contra hlt
+      push Not at hlt
+      obtain ⟨c, hc, hct, hcI⟩ := hmemfloor t ht
+      exact absurd (min'_le _ _ (mem_filter.2 ⟨hc, hcI⟩)) (not_le.2 (hct.trans_lt hlt))
+    · simp only [d]
+      split_ifs with h
+      · rw [WithTop.coe_lt_coe]
+        by_contra hle
+        push Not at hle
+        have hm := mem_filter.1 (min'_mem _ h)
+        exact hm.2.2 ((D.ordConnected_bar i).out hbI ht ⟨hm.2.1.le, hle⟩)
+      · exact WithTop.coe_lt_top _
+  · rintro ⟨hbt, htd⟩
+    obtain ⟨c, hc, hct, hmax⟩ := hfloor t ⟨b, hbC, hbt⟩
+    have hbc : b ≤ c := hmax b hbC hbt
+    have hcI : c ∈ D.bar i := by
+      rcases hbc.eq_or_lt with heq | hlt
+      · exact heq ▸ hbI
+      · by_contra hcI
+        have hcd : c ∈ Cd := mem_filter.2 ⟨hc, hlt, hcI⟩
+        have hne : Cd.Nonempty := ⟨c, hcd⟩
+        simp only [d, hne, ↓reduceDIte] at htd
+        exact absurd (WithTop.coe_lt_coe.1 htd) (not_lt.2 ((min'_le Cd c hcd).trans hct))
+    exact (hconst c t hct hmax).1 hcI
 
 end BarcodeDecomposition
 
