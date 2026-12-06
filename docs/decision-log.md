@@ -330,3 +330,32 @@ review after the fact. To reverse one, say so and it will be redone.
     the algebraic Morse complex with a chain homotopy equivalence (longer).
   - **Why:** a page of linear algebra on top of the existing oriented chains. The Morse complex
     is the natural next step and would give `H(K) ≅ H(Morse complex)`.
+
+## 2026-12-06
+
+### Formalize the pointwise duality and the absolute/relative correspondence (Mikael)
+- After the write-up on persistence dualities, Mikael asked for its formalization suggestions
+  1–3 (cochains as the dual of chains; pointwise dual of persistence modules; the absolute/relative
+  correspondence via the long exact sequence of the pair), and explicitly *not* to drift into
+  homological algebra (Ext, global duals) or constructible sheaves.
+
+### Items 1 and 2 left to the cup-product work (Claude)
+- Cochains as the dual of chains, `Hⁿ ≅ Dual Hₙ` over a field, the pointwise dual of persistence
+  modules and "persistent cohomology has the persistent-homology barcode" are all in PR 18
+  (`SSet.chainsDualEquiv`, `SSet.cohomologyEquivDual`, `PersistenceModule.dual`,
+  `BarcodeDecomposition.dual`, `barcode_persistentCohomology`). A parallel version written in this
+  thread (a general `HomologicalComplex.dual` with `H(K.dual) ≅ Dual (H K)` via
+  `Functor.PreservesHomology`) was dropped to avoid duplicate, clashing names.
+  - **Alternative:** keep the general dual-complex lemma as a second proof of universal
+    coefficients.
+  - **Why:** same content, and Mikael asked not to drift into homological algebra.
+
+### Absolute/relative as mortal ≅ nascent, with `H(A)` in place of the colimit (Claude)
+- Following Bauer–Schmahl Thm. 6.2: `ker (Hₘ(F t) → Hₘ(A)) ≅ coker (Hₙ(A) → Hₙ(A, F t))` for
+  `m + 1 = n`, natural in `t`, from exactness of the pair sequence and naturality of `δ`
+  (proved from Mathlib's `HomologySequence.δ_naturality`).
+  - **Alternative:** full lifespan functors (kernels/cokernels of unit and counit to constant
+    (co)limits) and the barcode corollary.
+  - **Why:** the module-level isomorphism is the actual theorem and needs no colimit API; the
+    barcode bookkeeping (which bars a kernel keeps) is a separate, mechanical step left for later.
+
