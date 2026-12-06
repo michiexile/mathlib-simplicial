@@ -370,3 +370,18 @@ review after the fact. To reverse one, say so and it will be redone.
 - **Corollary done:** lower-star function stability (`bottleneckDist_lowerStar_le`). Not done:
   the isometry direction `d_I ≤ d_B`, and Rips stability under Gromov–Hausdorff perturbation
   (needs correspondences, and the Rips filtration is indexed by `ℝ≥0`, not `ℝ`).
+
+### Isometry theorem `d_I = d_B` by explicit interleavings in barcode bases (Claude)
+- `TDA/Isometry.lean`. Given an `ε`-matching, the interleaving `M t → N (t + ε)` sends the basis
+  vector of a bar to that of its partner when the partner is alive at `t + ε`, else to `0`
+  (`matchingMap`, via `Module.Basis.constr`).
+  - **Alternative:** build interval modules and interleavings between single bars, then take
+    direct sums. **Why not:** our modules are not literally direct sums of interval modules;
+    a decomposition is a family of bases, so working in those bases avoids constructing the
+    isomorphism to a direct sum.
+- `interleavingOfRel` works over any preorder with shifts `α`, `β` and isolates four
+  combinatorial conditions on the relation; the `ℝ` case only checks them for `[b, d)` bars.
+- Pairs of matched bars that are both short are dropped from the relation: for them the
+  endpoint estimates fail, and short bars may map to zero anyway.
+- With `bottleneckDist_le_interleavingDist` this gives `interleavingDist_eq_bottleneckDist` for
+  finitely many `[b, d)` bars.

@@ -30,6 +30,7 @@ public import MathlibSimplicial.Combinatorics.SortedMatching
 public import MathlibSimplicial.TDA.Barcode
 public import MathlibSimplicial.TDA.FunctionStability
 public import MathlibSimplicial.TDA.InducedMatching
+public import MathlibSimplicial.TDA.Isometry
 public import MathlibSimplicial.TDA.NerveLemma
 public import MathlibSimplicial.TDA.Persistence
 public import MathlibSimplicial.TDA.PersistenceBarcode

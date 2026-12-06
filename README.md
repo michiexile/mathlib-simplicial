@@ -74,6 +74,7 @@ MathlibSimplicial/
     PersistenceBarcode.lean  barcodes of persistent homology of finite filtrations
     InducedMatching.lean the induced matching theorem (Bauer–Lesnick)
     Stability.lean       interleaving and bottleneck distances, algebraic stability
+    Isometry.lean        the isometry theorem d_I = d_B
     FunctionStability.lean   stability of lower-star persistence
   Combinatorics/
     SortedMatching.lean  rank-preserving matchings of finite families
