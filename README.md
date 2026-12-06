@@ -46,6 +46,8 @@ namespaces (`PreAbstractSimplicialComplex`, `SimpleGraph`, …) for the same rea
 ```
 MathlibSimplicial.lean                     root file; imports everything
 MathlibSimplicial/
+  AlgebraicTopology/SimplicialSet/Homology/
+    RelativeConnecting.lean  naturality of the connecting map of a pair; coker ≅ ker via δ
   AlgebraicTopology/SimplicialComplex/
     Faces.lean           vertices, facets, faces by dimension, f-vector, Euler characteristic
     Simplex.lean         full simplex, boundary, skeleta
@@ -72,6 +74,7 @@ MathlibSimplicial/
     PersistentNerveLemma.lean  persistent nerve lemma for filtered covers
     Barcode.lean         barcode decompositions of persistence modules: existence, uniqueness
     PersistenceBarcode.lean  barcodes of persistent homology of finite filtrations
+    AbsoluteRelative.lean  mortal part of Hₘ(F) ≅ nascent part of Hₘ₊₁(A, F)
 ```
 
 Files marked "Status: planned" in their header are placeholders that fix where material will go.

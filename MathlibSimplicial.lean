@@ -26,6 +26,8 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Simplex
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.SimplicialMap
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.ToSSet
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.ExtraDegeneracy
+public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.RelativeConnecting
+public import MathlibSimplicial.TDA.AbsoluteRelative
 public import MathlibSimplicial.TDA.Barcode
 public import MathlibSimplicial.TDA.NerveLemma
 public import MathlibSimplicial.TDA.Persistence
