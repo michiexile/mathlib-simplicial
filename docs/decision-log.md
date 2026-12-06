@@ -330,3 +330,42 @@ review after the fact. To reverse one, say so and it will be redone.
     the algebraic Morse complex with a chain homotopy equivalence (longer).
   - **Why:** a page of linear algebra on top of the existing oriented chains. The Morse complex
     is the natural next step and would give `H(K) ≅ H(Morse complex)`.
+
+## 2026-12-06
+
+### Cup product and persistent cohomology (Claude)
+- Branch `claude/project-thread-z26sdv`, stacked on PR #14 (Mikael asked for roadmap items 1, 3
+  and 4 of the post-#14 plan, with extra interest in the cochain side).
+- **Cochains as functions on all simplices of a simplicial set.** The cup product, Leibniz rule,
+  associativity, unit and naturality are proved for any `X : SSet` with cochains
+  `X _⦋n⦌ → R`; complexes get them through `K.toSSet`.
+  - **Alternatives:** functions on the faces of `K` (normalized cochains of a complex); defining
+    the cup product on the existing categorical cochains `Hom(Cₙ(X; R), M)` of `Cochains.lean`.
+  - **Why:** for a simplicial set the front and back faces are `X.map` of explicit maps in the
+    simplex category, so every identity in the Leibniz rule is an equality of maps
+    `Fin a → Fin b`, checked by `omega`. The face-level version would need bookkeeping of sorted
+    vertex lists. The categorical cochains have no element-level description to multiply.
+    The results are upstreamable to Mathlib, which has no cup product at all.
+  - **Cost:** these are unnormalized cochains, so as modules they are much larger than face
+    cochains (cohomology is the same). Normalized cochains can be added when computations need
+    them.
+- **Degrees in the cup product.** `SSet.cup (h : p + q = n) f g` takes the target degree with a
+  proof, so the Leibniz rule and associativity are stated without casts between `X _⦋(p+1)+q⦌`
+  and `X _⦋(p+q)+1⦌`.
+- **`δ ∘ δ = 0` reused from Mathlib** via `alternatingCofaceMapComplex` of the cosimplicial module
+  of cochains; this also provides `SSet.cochainCochainComplex` as a Mathlib cochain complex.
+- **Cohomology as `cocycles ⧸ coboundaries` submodules** (`SSet.Cohomology`, capitalized to
+  avoid the existing `SSet.cohomology` abelian group). The cup product descends by the Leibniz
+  rule. Graded commutativity on cohomology is **not done**: it needs Steenrod's cup-1 product or
+  acyclic models; left as follow-up.
+- **Universal coefficients over a field**, `Hⁿ(X; k) ≃ Hom_k(Hₙ(X; k), k)` naturally, against
+  Mathlib's `SSet.homology`. The pairing is built categorically (`homologyι ≫ descOpcycles`) so
+  that naturality is a short diagram chase; surjectivity extends functionals from cycles to
+  chains, injectivity uses `range_dualMap_eq_dualAnnihilator_ker`.
+- **Persistent cohomology is a persistence module over `Tᵒᵈ`** (not `Tᵒᵖ`), so the existing
+  `BarcodeDecomposition` and its uniqueness theorem apply unchanged.
+- **Same barcode, via pointwise duals.** `BarcodeDecomposition.dual` takes dual bases; combined
+  with universal coefficients this proves persistent cohomology has the barcode of persistent
+  homology. This is the pointwise `Hom_k(-, k)` duality of de Silva–Morozov–Vejdemo-Johansson; the
+  global `Hom_{k[t]}(-, k[t])` duality is not formalized (the research question about the two
+  dualities is being handled in a separate thread).
