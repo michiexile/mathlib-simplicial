@@ -356,8 +356,7 @@ review after the fact. To reverse one, say so and it will be redone.
   of cochains; this also provides `SSet.cochainCochainComplex` as a Mathlib cochain complex.
 - **Cohomology as `cocycles ⧸ coboundaries` submodules** (`SSet.Cohomology`, capitalized to
   avoid the existing `SSet.cohomology` abelian group). The cup product descends by the Leibniz
-  rule. Graded commutativity on cohomology is **not done**: it needs Steenrod's cup-1 product or
-  acyclic models; left as follow-up.
+  rule. Graded commutativity was added afterwards (next entry).
 - **Universal coefficients over a field**, `Hⁿ(X; k) ≃ Hom_k(Hₙ(X; k), k)` naturally, against
   Mathlib's `SSet.homology`. The pairing is built categorically (`homologyι ≫ descOpcycles`) so
   that naturality is a short diagram chase; surjectivity extends functionals from cycles to
@@ -369,3 +368,24 @@ review after the fact. To reverse one, say so and it will be redone.
   homology. This is the pointwise `Hom_k(-, k)` duality of de Silva–Morozov–Vejdemo-Johansson; the
   global `Hom_{k[t]}(-, k[t])` duality is not formalized (the research question about the two
   dualities is being handled in a separate thread).
+
+### Graded commutativity via the cup-1 product (Claude)
+- Same branch and PR as the cup product (#18), since it completes the cohomology ring.
+- **Steenrod's explicit cup-1 product** `SSet.cupOne`, with the coboundary formula
+  `δ(f ⌣₁ g) = δf ⌣₁ g + (-1)ᵖ f ⌣₁ δg + (-1)^(p+q+1) (f ⌣ g - (-1)^(pq) g ⌣ f)`, which gives
+  `SSet.Cohomology.cup_comm`.
+  - **Alternatives:** acyclic models (needs a model-category style argument about natural chain
+    maps on `C(X × X)` and Eilenberg–Zilber, none of which exists here); comparing `X` with its
+    opposite simplicial set (needs a natural equivalence `H*(X) ≅ H*(Xᵒᵖ)`, itself a homotopy
+    argument).
+  - **Why:** a single explicit formula, proved by the same method as the Leibniz rule: every
+    identity is an equality of maps in the simplex category checked by `omega`. It is also the
+    start of the Steenrod squares if they are ever wanted.
+- **Sign convention** `(-1)^((p - i)(q + 1))` for the `i`-th term, found and checked numerically
+  (on random cochains of a simplex, all `p, q ≤ 3`) before the proof was written; with it the
+  terms of `δf ⌣₁ g` match those of `δ(f ⌣₁ g)` without extra signs.
+- **Natural-number indices.** The proof splits the faces of each term at bounds depending on the
+  term (`k ≤ i`, `i < k ≤ i + q`, `k > i + q`). This is done with sums over `Finset.range` and
+  face maps `SimplexCategory.δNat n k` indexed by `k : ℕ`, rather than `Fin` sums. The core
+  identity is proved once for arbitrary functions on maps in the simplex category
+  (`SSet.cupOne_core`), then specialised to cochains.

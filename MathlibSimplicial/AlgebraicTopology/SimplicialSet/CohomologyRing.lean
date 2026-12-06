@@ -5,7 +5,7 @@ Authors: Mikael Vejdemo-Johansson
 -/
 module
 
-public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.CupProduct
+public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.CupOne
 public import Mathlib.LinearAlgebra.Quotient.Basic
 
 /-!
@@ -42,14 +42,16 @@ the dual of Mathlib's homology `SSet.homology`.
 * `SSet.cup_mem_cocycles`, `SSet.cup_mem_coboundaries_of_right`,
   `SSet.cup_mem_coboundaries_of_left`.
 * `SSet.Cohomology.cup`: the cup product on cohomology, with `SSet.Cohomology.cup_assoc`,
-  `SSet.Cohomology.one_cup`, `SSet.Cohomology.cup_one`.
+  `SSet.Cohomology.one_cup`, `SSet.Cohomology.cup_one`, and graded commutativity
+  `SSet.Cohomology.cup_comm`.
 * `SSet.Cohomology.map`: the map induced by `φ : X ⟶ Y`, with `SSet.Cohomology.map_cup`,
   `SSet.Cohomology.map_one`, `SSet.Cohomology.map_id`, `SSet.Cohomology.map_comp`.
 
-## Not yet done
+## Graded commutativity
 
-Graded commutativity, `a ⌣ b = (-1)ᵖ𐞥 b ⌣ a` on cohomology. It fails on cochains, and the usual
-proofs need either Steenrod's cup-1 product or acyclic models.
+`a ⌣ b = (-1)ᵖ𐞥 b ⌣ a` on cohomology (`SSet.Cohomology.cup_comm`). It fails on cochains; the
+proof uses Steenrod's cup-1 product from `CupOne.lean`, whose coboundary is the graded commutator
+`f ⌣ g - (-1)ᵖ𐞥 g ⌣ f` when `f` and `g` are cocycles.
 -/
 
 @[expose] public section
@@ -242,6 +244,25 @@ theorem one_cup {q : ℕ} (b : X.Cohomology R q) : cup (zero_add q) (one X R) b 
 theorem cup_one {p : ℕ} (a : X.Cohomology R p) : cup (add_zero p) a (one X R) = a := by
   obtain ⟨a, rfl⟩ := mk_surjective p a
   exact congrArg (mk X R p) (Subtype.ext (SSet.cup_one _))
+
+/-- **Graded commutativity** of the cup product on cohomology: `a ⌣ b = (-1)^(pq) b ⌣ a`. On
+cochains the two sides differ by the coboundary of a cup-1 product
+(`SSet.cup_sub_cup_eq_coboundary`). -/
+theorem cup_comm {p q n : ℕ} (h : p + q = n) (h' : q + p = n) (a : X.Cohomology R p)
+    (b : X.Cohomology R q) : cup h a b = (-1 : R) ^ (p * q) • cup h' b a := by
+  obtain ⟨f, rfl⟩ := mk_surjective p a
+  obtain ⟨g, rfl⟩ := mk_surjective q b
+  rw [cup_mk_mk, cup_mk_mk, ← map_smul, mk_eq_mk_iff, Submodule.coe_smul, coe_cocyclesCup,
+    coe_cocyclesCup]
+  cases n with
+  | zero =>
+    obtain ⟨rfl, rfl⟩ : p = 0 ∧ q = 0 := by omega
+    rw [coboundaries_zero, Submodule.mem_bot]
+    ext x
+    simp [cup_apply, mul_comm]
+  | succ n =>
+    rw [cup_sub_cup_eq_coboundary h h' (mem_cocycles.1 f.2) (mem_cocycles.1 g.2)]
+    exact coboundary_mem_coboundaries _
 
 /-! ### Functoriality -/
 

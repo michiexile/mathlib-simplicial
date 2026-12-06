@@ -27,6 +27,7 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Simplex
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.SimplicialMap
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.ToSSet
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.CohomologyRing
+public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.CupOne
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.CupProduct
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.ExtraDegeneracy
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.UniversalCoefficient
