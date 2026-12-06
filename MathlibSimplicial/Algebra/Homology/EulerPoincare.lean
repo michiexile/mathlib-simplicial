@@ -32,6 +32,8 @@ for `ℕ`-graded chain complexes, which is what simplicial complexes need.
 * `ChainComplex.finrank_homology_add_finrank_range`: `dim Hₙ + rₙ₊₁ = zₙ`.
 * `ChainComplex.alternating_sum_finrank_sub`: the telescoped identity, for any `N`.
 * `ChainComplex.alternating_sum_finrank_X_eq_homology`: the Euler–Poincaré formula.
+* `ChainComplex.finiteDimensional_homology`: homology of finite-dimensional chains is
+  finite-dimensional.
 -/
 
 @[expose] public section
@@ -114,5 +116,15 @@ theorem alternating_sum_finrank_X_eq_homology [∀ n, FiniteDimensional k (C.X n
     exact finrank_range_zero_hom
   rw [h0, Nat.cast_zero, mul_zero] at h
   omega
+
+/-- The homology of a chain complex of vector spaces is finite-dimensional in each degree where
+the chains are: it is a quotient of a subspace of `C.X n`. -/
+instance finiteDimensional_homology (n : ℕ) [FiniteDimensional k (C.X n)] :
+    FiniteDimensional k (C.homology n) :=
+  have : FiniteDimensional k (C.sc n).X₂ := ‹FiniteDimensional k (C.X n)›
+  have : FiniteDimensional k (C.sc n).moduleCatLeftHomologyData.H :=
+    (inferInstance : FiniteDimensional k
+      ((C.sc n).g.hom.ker ⧸ (C.sc n).moduleCatToCycles.range))
+  LinearEquiv.finiteDimensional (C.sc n).moduleCatHomologyIso.toLinearEquiv.symm
 
 end ChainComplex

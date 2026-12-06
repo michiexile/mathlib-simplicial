@@ -276,3 +276,57 @@ review after the fact. To reverse one, say so and it will be redone.
   `t`. The index type `I` is fixed across the filtration; covers that grow new elements can be
   modelled by empty subcomplexes, which do not appear in the nerve.
 
+
+## 2026-11-28
+
+### Barcode structure theorem before discrete Morse theory (Mikael)
+- Of the remaining step 6 options, do the barcode decomposition first, then discrete Morse theory.
+
+### Barcodes stated with compatible bases (Claude)
+- Branch `claude/project-thread-t5qbdo`, stacked on step 6d (persistent nerve lemma).
+- **Statement:** `BarcodeDecomposition ι V` for `V : T ⥤ ModuleCat k` is a family of nonempty bars
+  `bar i : Set T` plus, for each `t`, a basis of `V t` indexed by `{i // t ∈ bar i}`, such that
+  structure maps send the basis vector of bar `i` to that of bar `i` if it is still alive and to `0`
+  otherwise. Bars being intervals is a theorem (`ordConnected_bar`), not a field.
+  - **Alternative:** an isomorphism `V ≅ ⨁ᵢ k[bar i]` in the functor category, with interval modules
+    defined as functors.
+  - **Why:** the basis form is the same data in coordinates, avoids biproducts of functors and the
+    dependent `if` needed to define interval modules, and is what computations use. The categorical
+    form can be derived later if needed.
+- **Existence route: finite index, then discretization.** Over a finite linear order with
+  finite-dimensional `V t`, by induction on total dimension: split off the bar `[b, d]` generated
+  by a nonzero vector at the first nonzero index `b`, using the retraction `g ∘ (V t → V d)` for a
+  functional `g` with `g(x_d) = 1`. Any `V` pulled back from such a module along a monotone
+  `T → S` then decomposes (bars = preimages of closed intervals). Persistent homology of a finite
+  filtration over any linear order factors through the finite chain `Set.range F`.
+  - **Alternatives:** the graded `k[t]`-module / PID route (Zomorodian–Carlsson; Mathlib's PID
+    structure theorem is ungraded, so the bars would be lost); Crawley-Boevey's theorem for all
+    pointwise finite-dimensional modules over a linear order (much harder; bars can be any interval).
+  - **Why:** short, elementary, and covers every finite filtration, including Rips and Čech over
+    `ℝ≥0` and lower-star filtrations over `ℝ`. Crawley-Boevey can be added later for infinite inputs.
+- **Uniqueness via the rank invariant**, over any linear order: the rank of `V s → V t` counts bars
+  containing `s` and `t`; for finitely many intervals this determines the count of bars containing
+  any nonempty `J`, and the multiplicities follow by Möbius inversion over the finite poset of bars.
+  No Krull–Schmidt or endomorphism-ring argument is needed.
+- `persistenceBarcode k F n` picks a decomposition by choice; `barcode_eq_persistenceBarcode`
+  shows it does not matter which. The universe of the index type is `Type`.
+
+### Discrete Morse theory: gradients as well-founded relations, inequalities by rank (Claude)
+- Same branch, after the barcode work (this thread may only push to one branch, so both land in
+  one PR, as separate commits).
+- **Vector fields** are a `Finset` of pairs `(σ, τ)` with `σ ⊆ τ`, `|τ| = |σ| + 1`, and two pairs
+  sharing any face equal. This keeps finite examples decidable.
+- **Gradient = well-founded `V`-path step relation** (`IsGradient`), restricted to pairs of the
+  same dimension. On a finite complex this is equivalent to "no closed `V`-path"
+  (`isGradient_iff`).
+  - **Alternative:** define gradients as vector fields of a discrete Morse function `f`.
+  - **Why:** the acyclicity form is what proofs use (it gives a pair that no other pair steps to,
+    i.e. a triangular order); Morse functions can be added later with the equivalence.
+- **Morse inequalities via ranks**, not collapses. With `rₙ₊₁ = rank ∂ₙ₊₁` and `pₙ` pairs in
+  dimension `n`: `βₙ = fₙ - rₙ - rₙ₊₁` and `fₙ = mₙ + pₙ₋₁ + pₙ`, so weak and strong inequalities
+  both reduce to `pₙ ≤ rₙ₊₁`, which holds because the matrix of `∂` from tops to bottoms of the
+  pairs is triangular with `±1` diagonal in a `V`-path order.
+  - **Alternatives:** Forman's collapse theorem (needs homotopy/CW structure we don't have), or
+    the algebraic Morse complex with a chain homotopy equivalence (longer).
+  - **Why:** a page of linear algebra on top of the existing oriented chains. The Morse complex
+    is the natural next step and would give `H(K) ≅ H(Morse complex)`.
