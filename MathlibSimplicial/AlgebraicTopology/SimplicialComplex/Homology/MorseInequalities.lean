@@ -94,10 +94,11 @@ theorem exists_faceErase_eq {n : ℕ} (t : K.facesOfDim (n + 1)) (s : K.facesOfD
   rw [card_erase_of_mem hvt, s.2.2, t.2.2]
   omega
 
-/-- If the `n`-face `s` is not contained in the `(n+1)`-face `t`, it does not appear in `∂t`. -/
-theorem orientedBoundary_single_apply_eq_zero {n : ℕ} (t : K.facesOfDim (n + 1))
-    (s : K.facesOfDim n) (h : ¬ s.1 ⊆ t.1) :
-    K.orientedBoundary k n (Finsupp.single t 1) s = 0 := by
+/-- If the `n`-face `s` is not contained in the `(n+1)`-face `t`, it does not appear in `∂t`,
+over any ring. -/
+theorem orientedBoundary_single_apply_eq_zero (R : Type u) [Ring R] {n : ℕ}
+    (t : K.facesOfDim (n + 1)) (s : K.facesOfDim n) (h : ¬ s.1 ⊆ t.1) :
+    K.orientedBoundary R n (Finsupp.single t 1) s = 0 := by
   rw [orientedBoundary_single, Finsupp.finsetSum_apply]
   refine sum_eq_zero fun i _ ↦ ?_
   rw [Finsupp.smul_apply, Finsupp.single_apply,
