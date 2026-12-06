@@ -356,9 +356,17 @@ review after the fact. To reverse one, say so and it will be redone.
   and surjective by well-founded induction along forward `V`-paths (on a finite complex both
   directions of `V`-paths are well-founded); both work over any ring since the diagonal entries
   are `±1`. So results hold over `ℤ`, and torsion is preserved, not only over fields.
-- **Morse differential is stated as `∂ - ∂ ∘ h ∘ ∂` between critical faces** (`morseComplex_d_eq`),
-  not yet as an explicit sum over gradient paths. The path-sum is the Neumann expansion of `A⁻¹`;
-  it can be added later as a separate lemma if a computation needs it.
+- **Morse differential**: first as `∂ - ∂ ∘ h ∘ ∂` between critical faces (`morseComplex_d_eq`),
+  then in Forman's gradient-path form `∂ᴹ = proj ∘ (𝟙 + ∂V)^M ∘ ∂` for `M ≥ #pairs`
+  (`morseComplex_d_eq_pathStep_pow`), with `V` Forman's vector field operator. Proof: `h ∂ V = V`
+  gives `∂h = 𝟙 - (𝟙 + ∂V)^M + ∂h (𝟙 + ∂V)^M`, and the last term vanishes because `𝟙 + ∂V` acts
+  on bottom coefficients by a matrix supported on `V`-path steps, nilpotent by acyclicity
+  (a height function: the number of pairs reachable by a `V`-path strictly drops along a step).
+  - **Alternative:** an explicit `Finset` sum over gradient paths (lists of pairs) with products
+    of coefficients.
+  - **Why:** the power form is the same sum, packaged; it is what one evaluates in practice, and
+    `pathStep_single_bottomFace` / `pathStep_single_of_forall_ne` say exactly what one step does.
+    An enumerated path-sum adds list bookkeeping without new content; can be added if needed.
 - **Generalized `orientedBoundary_single_apply_eq_zero` from fields to rings** (in
   `MorseInequalities.lean`) and added `isUnit_orientedBoundary_single_apply`. Callers unchanged.
 - **Consequences included:** `homologyIsoMorse` (`Hₙ(K; R) ≅ Hₙ(Morse)`),

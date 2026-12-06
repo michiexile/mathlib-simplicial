@@ -41,10 +41,23 @@ part. This is exactly a `HomologicalComplex.MorseReduction`, so the abstract the
 `Algebra/Homology/MorseReduction.lean` produces the Morse complex and the homotopy equivalence.
 
 The Morse differential is `∂ᴹ = ∂ - ∂ ∘ h ∘ ∂` between critical faces
-(`morseComplex_d_eq`). Expanding `A⁻¹` as a Neumann series turns this into Forman's formula:
-the coefficient of a critical `σ` in `∂ᴹ τ` is the sum, over gradient paths
-`τ ⊃ σ₀ ↗ τ₀ ⊃ σ₁ ↗ τ₁ ⊃ ⋯ ⊃ σ`, of the products of the boundary coefficients along the path,
-with each upward step contributing `-⟨∂τᵢ, σᵢ⟩⁻¹`.
+(`morseComplex_d_eq`).
+
+## Gradient paths
+
+Forman's vector field operator `V : Cₙ → Cₙ₊₁` sends the bottom `σ` of a pair `(σ, τ)` to
+`-⟨∂τ, σ⟩⁻¹ τ` and other faces to `0` (`vectorFieldMap`). The endomorphism `𝟙 + ∂V` of `Cₙ`
+(`pathStep`) is one step along gradient paths: it replaces `σ` by the signed sum of the other
+faces of `τ`. On bottom coefficients it acts by a matrix supported on `V`-path steps, which is
+nilpotent because `V`-paths have no cycles (`pairStep_pow_eq_zero`). From `h ∂ V = V` one gets
+`∂ ∘ h = 𝟙 - (𝟙 + ∂V)^M` for `M` at least the number of pairs (`boundary_partialInverse`), and
+hence **Forman's formula**
+
+  `∂ᴹ = proj ∘ (𝟙 + ∂V)^M ∘ ∂` (`morseComplex_d_eq_pathStep_pow`).
+
+Expanding the power, the coefficient of a critical `σ` in `∂ᴹ τ` is the sum over gradient paths
+`τ ⊃ σ₀ ↗ τ₀ ⊃ σ₁ ↗ τ₁ ⊃ ⋯ ⊃ σ` of the products of the boundary coefficients along the path, each
+upward step `σᵢ ↗ τᵢ` contributing `-⟨∂τᵢ, σᵢ⟩⁻¹`.
 
 ## Main declarations
 
@@ -52,6 +65,9 @@ with each upward step contributing `-⟨∂τᵢ, σᵢ⟩⁻¹`.
 * `DiscreteVectorField.matchingMatrix`, `DiscreteVectorField.matchingMatrix_bijective`.
 * `DiscreteVectorField.morseReduction`: the Morse reduction of the oriented chain complex.
 * `DiscreteVectorField.morseComplex`: the Morse complex, with `morseComplex_d_eq`.
+* `DiscreteVectorField.vectorFieldMap`, `DiscreteVectorField.pathStep`: Forman's `V` and `𝟙 + ∂V`.
+* `DiscreteVectorField.morseComplex_d_eq_pathStep_pow`: the Morse differential along gradient
+  paths.
 * `DiscreteVectorField.morseHomotopyEquiv`: oriented chains ≃ Morse complex (chain homotopy).
 * `DiscreteVectorField.homologyIsoMorse`: `Hₙ(K; R) ≅ Hₙ(Morse complex)`.
 * `DiscreteVectorField.isZero_homology_of_isEmpty`: no critical `n`-faces implies `Hₙ(K; R) = 0`.
@@ -338,6 +354,133 @@ theorem matchingMatrix_bijective [Finite ι] {V : K.DiscreteVectorField} (hV : V
     (n : ℕ) : Function.Bijective (V.matchingMatrix R n) :=
   ⟨matchingMatrix_injective R hV n, matchingMatrix_surjective R hV n⟩
 
+/-! ### Forman's vector field operator and gradient steps -/
+
+/-- The inverse of the diagonal entry `⟨∂τ, σ⟩ = ±1` of the matching matrix at a pair `(σ, τ)`. -/
+noncomputable def diagCoeffInv {n : ℕ} (p : V.pairsOfDim n) : R :=
+  ↑(V.isUnit_matchingMatrix_single_apply_self R p).unit⁻¹
+
+theorem diagCoeffInv_mul {n : ℕ} (p : V.pairsOfDim n) :
+    V.diagCoeffInv R p * V.matchingMatrix R n (Finsupp.single p 1) p = 1 :=
+  (V.isUnit_matchingMatrix_single_apply_self R p).val_inv_mul
+
+/-- Multiply the coefficient of each pair `(σ, τ)` by `⟨∂τ, σ⟩⁻¹`. -/
+noncomputable def diagInv (n : ℕ) : (V.pairsOfDim n →₀ R) →ₗ[R] (V.pairsOfDim n →₀ R) :=
+  Finsupp.linearCombination R fun p ↦ Finsupp.single p (V.diagCoeffInv R p)
+
+theorem diagInv_single {n : ℕ} (p : V.pairsOfDim n) (r : R) :
+    V.diagInv R n (Finsupp.single p r) = Finsupp.single p (r * V.diagCoeffInv R p) := by
+  rw [diagInv, Finsupp.linearCombination_single, Finsupp.smul_single, smul_eq_mul]
+
+theorem matchingMatrix_diagInv_single_self {n : ℕ} (p : V.pairsOfDim n) (r : R) :
+    V.matchingMatrix R n (V.diagInv R n (Finsupp.single p r)) p = r := by
+  have hc : V.matchingMatrix R n (Finsupp.single p 1) p =
+      K.orientedBoundary R n (Finsupp.single (V.topFace p) 1) (V.bottomFace p) := by
+    rw [matchingMatrix_single_apply, one_mul]
+  rw [diagInv_single, matchingMatrix_single_apply, mul_assoc, ← hc, diagCoeffInv_mul, mul_one]
+
+omit [LinearOrder ι] in
+theorem bottomCoeffs_single_bottomFace {n : ℕ} (p : V.pairsOfDim n) (r : R) :
+    V.bottomCoeffs R n (Finsupp.single (V.bottomFace p) r) = Finsupp.single p r := by
+  ext q
+  rw [bottomCoeffs_apply]
+  rcases eq_or_ne p q with rfl | h
+  · simp only [Finsupp.single_eq_same]
+  · rw [Finsupp.single_eq_of_ne' ((V.bottomFace_injective n).ne h), Finsupp.single_eq_of_ne' h]
+
+omit [LinearOrder ι] in
+theorem bottomCoeffs_single_of_forall_ne {n : ℕ} {s : K.facesOfDim n}
+    (hs : ∀ q, V.bottomFace q ≠ s) (r : R) : V.bottomCoeffs R n (Finsupp.single s r) = 0 := by
+  ext q
+  rw [bottomCoeffs_apply, Finsupp.single_eq_of_ne' (hs q).symm, Finsupp.coe_zero, Pi.zero_apply]
+
+/-- **Forman's vector field operator** `V : Cₙ → Cₙ₊₁`. It sends the bottom `σ` of a pair
+`(σ, τ)` to `-⟨∂τ, σ⟩⁻¹ τ` (`vectorFieldMap_single_bottomFace`), and every other `n`-face to `0`
+(`vectorFieldMap_single_of_forall_ne`). The sign makes `σ` cancel in `σ + ∂(Vσ)`. -/
+noncomputable def vectorFieldMap (n : ℕ) :
+    (K.facesOfDim n →₀ R) →ₗ[R] (K.facesOfDim (n + 1) →₀ R) :=
+  -(V.topChain R n ∘ₗ V.diagInv R n ∘ₗ V.bottomCoeffs R n)
+
+theorem vectorFieldMap_single_bottomFace {n : ℕ} (p : V.pairsOfDim n) (r : R) :
+    V.vectorFieldMap R n (Finsupp.single (V.bottomFace p) r) =
+      -Finsupp.single (V.topFace p) (r * V.diagCoeffInv R p) := by
+  simp only [vectorFieldMap, LinearMap.neg_apply, LinearMap.comp_apply,
+    bottomCoeffs_single_bottomFace, diagInv_single, topChain_single]
+
+theorem vectorFieldMap_single_of_forall_ne {n : ℕ} {s : K.facesOfDim n}
+    (hs : ∀ q, V.bottomFace q ≠ s) (r : R) : V.vectorFieldMap R n (Finsupp.single s r) = 0 := by
+  simp only [vectorFieldMap, LinearMap.neg_apply, LinearMap.comp_apply,
+    V.bottomCoeffs_single_of_forall_ne R hs, map_zero, neg_zero]
+
+/-- **One step along gradient paths**, the endomorphism `𝟙 + ∂V` of `n`-chains. The bottom `σ`
+of a pair `(σ, τ)` is replaced by `σ - ⟨∂τ, σ⟩⁻¹ ∂τ`, which no longer contains `σ`: it is the
+signed sum of the other `n`-faces of `τ` (`pathStep_single_bottomFace`,
+`pathStep_single_bottomFace_apply_self`). Every other face is fixed
+(`pathStep_single_of_forall_ne`). Iterating follows all gradient paths
+`σ ↗ τ ⊃ σ' ↗ τ' ⊃ ⋯` at once, accumulating the products of the coefficients along them. -/
+noncomputable def pathStep (n : ℕ) : Module.End R (K.facesOfDim n →₀ R) :=
+  LinearMap.id + K.orientedBoundary R n ∘ₗ V.vectorFieldMap R n
+
+theorem pathStep_single_bottomFace {n : ℕ} (p : V.pairsOfDim n) (r : R) :
+    V.pathStep R n (Finsupp.single (V.bottomFace p) r) = Finsupp.single (V.bottomFace p) r -
+      K.orientedBoundary R n (Finsupp.single (V.topFace p) (r * V.diagCoeffInv R p)) := by
+  rw [pathStep, LinearMap.add_apply, LinearMap.id_apply, LinearMap.comp_apply,
+    vectorFieldMap_single_bottomFace, map_neg, sub_eq_add_neg]
+
+theorem pathStep_single_bottomFace_apply_self {n : ℕ} (p : V.pairsOfDim n) (r : R) :
+    V.pathStep R n (Finsupp.single (V.bottomFace p) r) (V.bottomFace p) = 0 := by
+  have h := V.matchingMatrix_diagInv_single_self R p r
+  rw [diagInv_single, matchingMatrix_single_apply] at h
+  rw [pathStep_single_bottomFace, Finsupp.sub_apply, Finsupp.single_eq_same,
+    ← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul, h, sub_self]
+
+theorem pathStep_single_of_forall_ne {n : ℕ} {s : K.facesOfDim n}
+    (hs : ∀ q, V.bottomFace q ≠ s) (r : R) :
+    V.pathStep R n (Finsupp.single s r) = Finsupp.single s r := by
+  rw [pathStep, LinearMap.add_apply, LinearMap.id_apply, LinearMap.comp_apply,
+    V.vectorFieldMap_single_of_forall_ne R hs, map_zero, add_zero]
+
+/-- The gradient step seen on the bottom coefficients: `𝟙 - A ∘ diag⁻¹` on chains of pairs,
+where `A` is the matching matrix (`bottomCoeffs_pathStep`). Its entries are supported on
+`V`-path steps, so it is nilpotent for a gradient (`pairStep_pow_eq_zero`). -/
+noncomputable def pairStep (n : ℕ) : Module.End R (V.pairsOfDim n →₀ R) :=
+  LinearMap.id - V.matchingMatrix R n ∘ₗ V.diagInv R n
+
+theorem bottomCoeffs_pathStep {n : ℕ} (x : K.facesOfDim n →₀ R) :
+    V.bottomCoeffs R n (V.pathStep R n x) = V.pairStep R n (V.bottomCoeffs R n x) := by
+  change V.bottomCoeffs R n (x + K.orientedBoundary R n
+      (-(V.topChain R n (V.diagInv R n (V.bottomCoeffs R n x))))) =
+    V.bottomCoeffs R n x - V.matchingMatrix R n (V.diagInv R n (V.bottomCoeffs R n x))
+  rw [map_neg, map_add, map_neg, sub_eq_add_neg]
+  rfl
+
+theorem bottomCoeffs_pathStep_pow {n : ℕ} (M : ℕ) (x : K.facesOfDim n →₀ R) :
+    V.bottomCoeffs R n ((V.pathStep R n ^ M) x) = (V.pairStep R n ^ M) (V.bottomCoeffs R n x) := by
+  induction M generalizing x with
+  | zero => simp only [pow_zero, one_apply_eq_self]
+  | succ M ih => rw [pow_succ, mul_apply_eq_comp, ih, bottomCoeffs_pathStep, pow_succ,
+      mul_apply_eq_comp]
+
+/-- An entry of the gradient step on pairs is zero unless it is a `V`-path step. -/
+theorem pathRel_of_pairStep_single_apply_ne_zero {n : ℕ} {p q : V.pairsOfDim n} {r : R}
+    (h : V.pairStep R n (Finsupp.single p r) q ≠ 0) :
+    V.PathRel (V.pairsOfDimIncl p) (V.pairsOfDimIncl q) := by
+  rw [pairStep, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.comp_apply,
+    Finsupp.sub_apply] at h
+  rcases eq_or_ne p q with rfl | hpq
+  · rw [Finsupp.single_eq_same, matchingMatrix_diagInv_single_self, sub_self] at h
+    exact absurd rfl h
+  · rw [Finsupp.single_eq_of_ne' hpq, zero_sub, neg_ne_zero, diagInv_single] at h
+    exact V.pathRel_of_matchingMatrix_single_apply_ne_zero R hpq h
+
+theorem exists_of_pairStep_apply_ne_zero {n : ℕ} {y : V.pairsOfDim n →₀ R} {q : V.pairsOfDim n}
+    (h : V.pairStep R n y q ≠ 0) :
+    ∃ p, y p ≠ 0 ∧ V.PathRel (V.pairsOfDimIncl p) (V.pairsOfDimIncl q) := by
+  classical
+  rw [← Finsupp.sum_single y, map_finsuppSum, Finsupp.sum_apply, Finsupp.sum] at h
+  obtain ⟨p, hp, hpq⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
+  exact ⟨p, Finsupp.mem_support_iff.1 hp, V.pathRel_of_pairStep_single_apply_ne_zero R hpq⟩
+
 /-! ### The partial inverse of the boundary -/
 
 variable [Finite ι] {V} (hV : V.IsGradient)
@@ -570,6 +713,116 @@ noncomputable def morseHomotopyEquiv :
 noncomputable def homologyIsoMorse (n : ℕ) :
     K.homology (ModuleCat.of R R) n ≅ (morseComplex R hV).homology n :=
   K.homologyIsoOriented R n ≪≫ (morseHomotopyEquiv R hV).toHomologyIso n
+
+/-! ### Gradient paths -/
+
+include hV in
+/-- For a gradient, the gradient step on pairs is nilpotent: `V`-paths have no cycles, so after
+as many steps as there are pairs, every path has ended. -/
+theorem pairStep_pow_eq_zero (n : ℕ) {M : ℕ} (hM : Fintype.card (V.pairsOfDim n) ≤ M) :
+    V.pairStep R n ^ M = 0 := by
+  classical
+  -- `T p q`: `q` can be reached from `p` by a nonempty `V`-path; `ht p` counts such `q`.
+  let T : V.pairsOfDim n → V.pairsOfDim n → Prop :=
+    Relation.TransGen fun p q ↦ V.PathRel (V.pairsOfDimIncl p) (V.pairsOfDimIncl q)
+  have hacyc : ∀ p, ¬ T p p := fun p hp ↦
+    V.isGradient_iff.1 hV _ (Relation.TransGen.lift V.pairsOfDimIncl (fun _ _ h ↦ h) _ _ hp)
+  let ht : V.pairsOfDim n → ℕ := fun p ↦ (univ.filter (T p)).card
+  have ht_lt : ∀ p q, V.PathRel (V.pairsOfDimIncl p) (V.pairsOfDimIncl q) → ht q < ht p := by
+    intro p q h
+    refine card_lt_card ⟨fun x hx ↦ ?_, fun hsub ↦ ?_⟩
+    · simp only [mem_filter, mem_univ, true_and] at hx ⊢
+      exact .head h hx
+    · have hq : q ∈ univ.filter (T p) := by
+        simp only [mem_filter, mem_univ, true_and]
+        exact .single h
+      have := hsub hq
+      simp only [mem_filter, mem_univ, true_and] at this
+      exact hacyc q this
+  have ht_card : ∀ p, ht p < Fintype.card (V.pairsOfDim n) := fun p ↦ by
+    rw [← card_univ]
+    refine card_lt_card ⟨filter_subset _ _, fun hsub ↦ hacyc p ?_⟩
+    have := hsub (mem_univ p)
+    simp only [mem_filter, mem_univ, true_and] at this
+    exact this
+  -- After `k` steps, only pairs at least `k` steps down a path from the support survive.
+  have hsupp : ∀ k (x : V.pairsOfDim n →₀ R) q, (V.pairStep R n ^ k) x q ≠ 0 →
+      ∃ p, x p ≠ 0 ∧ ht q + k ≤ ht p := by
+    intro k
+    induction k with
+    | zero =>
+      intro x q h
+      exact ⟨q, by simpa only [pow_zero, one_apply_eq_self] using h, le_refl _⟩
+    | succ k ih =>
+      intro x q h
+      rw [pow_succ', mul_apply_eq_comp] at h
+      obtain ⟨p', hp', hrel⟩ := V.exists_of_pairStep_apply_ne_zero R h
+      obtain ⟨p, hp, hle⟩ := ih x p' hp'
+      have := ht_lt p' q hrel
+      exact ⟨p, hp, by omega⟩
+  refine LinearMap.ext fun x ↦ Finsupp.ext fun q ↦ ?_
+  rw [LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply]
+  by_contra h
+  obtain ⟨p, -, hle⟩ := hsupp M x q h
+  have := ht_card p
+  omega
+
+/-- After enough gradient steps, the partial inverse sees nothing: `h ∘ (𝟙 + ∂V)^M = 0`. -/
+theorem partialInverse_pathStep_pow {n : ℕ} {M : ℕ} (hM : Fintype.card (V.pairsOfDim n) ≤ M)
+    (x : K.facesOfDim n →₀ R) : V.partialInverse R hV n ((V.pathStep R n ^ M) x) = 0 := by
+  change V.topChain R n ((matchingEquiv R hV n).symm
+    (V.bottomCoeffs R n ((V.pathStep R n ^ M) x))) = 0
+  rw [bottomCoeffs_pathStep_pow, pairStep_pow_eq_zero R hV n hM, LinearMap.zero_apply, map_zero,
+    map_zero]
+
+theorem partialInverse_boundary_vectorFieldMap {n : ℕ} (x : K.facesOfDim n →₀ R) :
+    V.partialInverse R hV n (K.orientedBoundary R n (V.vectorFieldMap R n x)) =
+      V.vectorFieldMap R n x := by
+  have h := LinearMap.congr_fun (V.partialInverse_boundary_topChain R hV n)
+    (V.diagInv R n (V.bottomCoeffs R n x))
+  simp only [LinearMap.comp_apply] at h
+  simp only [vectorFieldMap, LinearMap.neg_apply, LinearMap.comp_apply, map_neg, h]
+
+/-- `∂ ∘ h = 𝟙 - (𝟙 + ∂V)^M` on `n`-chains once `M` is at least the number of pairs. In other
+words `h = -∑_{k < M} V (𝟙 + ∂V)^k` up to its kernel: the partial inverse of the boundary is
+Forman's vector field summed along gradient paths. -/
+theorem boundary_partialInverse {n : ℕ} {M : ℕ} (hM : Fintype.card (V.pairsOfDim n) ≤ M)
+    (x : K.facesOfDim n →₀ R) :
+    K.orientedBoundary R n (V.partialInverse R hV n x) = x - (V.pathStep R n ^ M) x := by
+  -- `h = h ∘ (𝟙 + ∂V) - V`, hence `∂h = ∂h ∘ (𝟙 + ∂V) - ((𝟙 + ∂V) - 𝟙)`.
+  have step : ∀ y, K.orientedBoundary R n (V.partialInverse R hV n y) =
+      K.orientedBoundary R n (V.partialInverse R hV n (V.pathStep R n y)) -
+        V.pathStep R n y + y := by
+    intro y
+    have h1 : V.pathStep R n y = y + K.orientedBoundary R n (V.vectorFieldMap R n y) := rfl
+    rw [h1, map_add, partialInverse_boundary_vectorFieldMap, map_add]
+    abel
+  have key : ∀ m y, K.orientedBoundary R n (V.partialInverse R hV n y) =
+      K.orientedBoundary R n (V.partialInverse R hV n ((V.pathStep R n ^ m) y)) -
+        (V.pathStep R n ^ m) y + y := by
+    intro m
+    induction m with
+    | zero => intro y; simp only [pow_zero, one_apply_eq_self, sub_add_cancel]
+    | succ m ih =>
+      intro y
+      rw [ih y, step ((V.pathStep R n ^ m) y), pow_succ', mul_apply_eq_comp]
+      abel
+  rw [key M x, partialInverse_pathStep_pow R hV hM, map_zero, zero_sub, neg_add_eq_sub]
+
+/-- **The Morse differential along gradient paths** (Forman's formula): for `M` at least the
+number of pairs in dimension `n`,
+`∂ᴹ = proj ∘ (𝟙 + ∂V)^M ∘ ∂` from critical `(n+1)`-faces to critical `n`-faces. Expanding
+`(𝟙 + ∂V)^M ∂τ`, the coefficient of a critical `σ` is the sum over gradient paths
+`τ ⊃ σ₀ ↗ τ₀ ⊃ σ₁ ↗ ⋯ ↗ τₖ ⊃ σ` of the product of `⟨∂τ, σ₀⟩`, `-⟨∂τᵢ, σᵢ⟩⁻¹ ⟨∂τᵢ, σᵢ₊₁⟩` and
+`⟨∂τₖ, σ⟩`. -/
+theorem morseComplex_d_eq_pathStep_pow (n : ℕ) {M : ℕ}
+    (hM : Fintype.card (V.pairsOfDim n) ≤ M) :
+    ((morseComplex R hV).d (n + 1) n).hom =
+      V.critProj R n ∘ₗ (V.pathStep R n ^ M) ∘ₗ K.orientedBoundary R n ∘ₗ V.critIncl R (n + 1) := by
+  rw [morseComplex_d_eq]
+  refine LinearMap.ext fun c ↦ ?_
+  simp only [LinearMap.sub_apply, LinearMap.comp_apply]
+  rw [boundary_partialInverse R hV hM, ← map_sub, sub_sub_cancel]
 
 /-! ### Consequences -/
 
