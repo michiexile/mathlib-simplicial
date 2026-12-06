@@ -17,6 +17,7 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Cha
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Cochains
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Computations
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.EulerPoincare
+public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.MorseCochains
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.MorseComplex
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.MorseInequalities
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Oriented

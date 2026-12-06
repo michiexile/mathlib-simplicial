@@ -371,6 +371,16 @@ review after the fact. To reverse one, say so and it will be redone.
   `MorseInequalities.lean`) and added `isUnit_orientedBoundary_single_apply`. Callers unchanged.
 - **Consequences included:** `homologyIsoMorse` (`Hₙ(K; R) ≅ Hₙ(Morse)`),
   `isZero_homology_of_isEmpty` (no critical `n`-faces ⇒ `Hₙ = 0`), and `nat_card_critFace`
-  (the Morse complex has rank `mₙ`). Cochains: the dual statement follows by applying the
-  abstract theorem to the cochain complex (or dualizing the homotopy equivalence); left for the
-  cochain work so as not to touch files other threads are editing.
+  (the Morse complex has rank `mₙ`).
+- **Morse cochains by dualizing the homotopy equivalence** (`Homology/MorseCochains.lean`):
+  simplicial chains `≃ₕ` normalized chains (Mathlib) `≅` oriented chains `≃ₕ` Morse complex, then
+  `Hom(-, M)` via `HomotopyEquiv.op` and `Functor.mapHomotopyEquiv`. The Morse cochain complex is
+  built exactly like `SSet.cochainComplexFunctor`, so `cohomologyIsoMorse` is stated against the
+  existing `PreAbstractSimplicialComplex.cohomology` with no translation.
+  - **Alternative:** a second `MorseReduction` directly on cochains (transpose of `h`).
+  - **Why:** dualizing is a few lines and reuses everything; the transpose would duplicate the
+    linear algebra.
+  - **Not stacked on the cup product PR (#18)**, although the coordinator suggested it: this needs
+    only `Cochains.lean`, which is already in the base, and this thread can only push to its own
+    branch. Keeping PR 16 independent of #18 avoids coupling their merges. Compatibility with the
+    cup product (e.g. a Morse-theoretic cup product) is future work.
