@@ -65,6 +65,7 @@ MathlibSimplicial/
       Chains.lean        the oriented chain complex and its comparison with K.toSSet
       EulerPoincare.lean Euler–Poincaré formula
       MorseInequalities.lean  weak and strong discrete Morse inequalities
+      MorseComplex.lean  the discrete Morse complex is chain homotopy equivalent to chains
   TDA/
     VietorisRips.lean    Vietoris–Rips and Čech complexes
     Persistence.lean     filtrations, persistence modules, persistent homology
@@ -114,8 +115,10 @@ Files marked "Status: planned" in their header are placeholders that fix where m
    particular persistent homology of any finite filtration has a unique barcode, which counts
    persistent Betti numbers (`TDA/PersistenceBarcode.lean`). **Discrete Morse theory**:
    discrete vector fields and gradients, `χ(K) = ∑ (-1)ⁿ mₙ` (`DiscreteMorse.lean`), and the
-   weak and strong Morse inequalities (`Homology/MorseInequalities.lean`). Next: the Morse
-   complex and collapses, and stability of barcodes.
+   weak and strong Morse inequalities (`Homology/MorseInequalities.lean`), and the **Morse
+   complex** on critical faces, chain homotopy equivalent to the simplicial chains over any ring
+   (`Homology/MorseComplex.lean`, built on the abstract `Algebra/Homology/MorseReduction.lean`).
+   Next: collapses, and stability of barcodes.
 
 Topological combinatorics (Sperner, Tucker, Kneser) is on hold for now.
 

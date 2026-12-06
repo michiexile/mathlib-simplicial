@@ -330,3 +330,39 @@ review after the fact. To reverse one, say so and it will be redone.
     the algebraic Morse complex with a chain homotopy equivalence (longer).
   - **Why:** a page of linear algebra on top of the existing oriented chains. The Morse complex
     is the natural next step and would give `H(K) ≅ H(Morse complex)`.
+
+## 2026-12-06
+
+### The Morse complex via an abstract Morse reduction (Claude)
+- Branch `claude/project-thread-yxzfen`, stacked on the discrete Morse branch (PR 14).
+- **Two layers.** `Algebra/Homology/MorseReduction.lean` is pure homological algebra, for any
+  preadditive category and any complex shape: a "critical part" with `incl`/`proj`
+  (`incl ≫ proj = 𝟙`) and a partial inverse `h` of the differential (`h d h = h`, `h h = 0`,
+  vanishing on and away from the critical part). Then `e = 𝟙 - (dh + hd)` is an idempotent chain
+  map homotopic to `𝟙`, and if `e (𝟙 - incl proj) e = 0` the complex is homotopy equivalent to
+  the "Morse complex" on the critical parts with differential `proj ∘ d ∘ e ∘ incl`
+  (`fromMorse ≫ toMorse = 𝟙` on the nose). `Homology/MorseComplex.lean` builds this data from a
+  gradient vector field on oriented chains.
+  - **Alternatives:** (a) Forman's discrete flow `Φ = 𝟙 + ∂V + V∂` and its stabilization `Φ^∞`;
+    (b) cancelling one pair at a time by induction on the number of pairs; (c) defining the
+    boundary directly as a sum over gradient paths and proving `∂² = 0` and the equivalence by
+    path combinatorics.
+  - **Why:** the partial-inverse form needs no limits, no induction that changes the complex, and
+    no path enumeration; all the gradient-specific content is one lemma (the matching matrix is
+    invertible). The abstract layer is reusable (algebraic Morse theory on any based complex,
+    cochains, cellular chains) and is a plausible Mathlib contribution on its own.
+- **`h` is defined through the inverse of the matching matrix** `A` (boundary block from tops to
+  bottoms of the pairs in one dimension). `A` is injective by the existing "minimal pair" argument
+  and surjective by well-founded induction along forward `V`-paths (on a finite complex both
+  directions of `V`-paths are well-founded); both work over any ring since the diagonal entries
+  are `±1`. So results hold over `ℤ`, and torsion is preserved, not only over fields.
+- **Morse differential is stated as `∂ - ∂ ∘ h ∘ ∂` between critical faces** (`morseComplex_d_eq`),
+  not yet as an explicit sum over gradient paths. The path-sum is the Neumann expansion of `A⁻¹`;
+  it can be added later as a separate lemma if a computation needs it.
+- **Generalized `orientedBoundary_single_apply_eq_zero` from fields to rings** (in
+  `MorseInequalities.lean`) and added `isUnit_orientedBoundary_single_apply`. Callers unchanged.
+- **Consequences included:** `homologyIsoMorse` (`Hₙ(K; R) ≅ Hₙ(Morse)`),
+  `isZero_homology_of_isEmpty` (no critical `n`-faces ⇒ `Hₙ = 0`), and `nat_card_critFace`
+  (the Morse complex has rank `mₙ`). Cochains: the dual statement follows by applying the
+  abstract theorem to the cochain complex (or dualizing the homotopy equivalence); left for the
+  cochain work so as not to touch files other threads are editing.
