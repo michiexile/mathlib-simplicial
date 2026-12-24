@@ -721,3 +721,33 @@ review after the fact. To reverse one, say so and it will be redone.
   bars.
 - **Stability for infinite barcodes is not included.** It would need an infinite version of the
   matching argument.
+
+### Singular homology and more nerve lemmas (Claude)
+- **One nerve lemma for chain complexes with a basis whose elements are labelled by a cover**
+  (`ChainComplex.NerveLabelling`), applied both to simplicial and to singular chains.
+  - **Alternative 1:** the double complex of a cover and its two filtrations. That is the standard
+    proof, but it needs spectral sequences or a hand-made comparison, and naturality is extra work.
+  - **Alternative 2:** the topological nerve theorem (a homotopy equivalence), using homotopy
+    colimits or partitions of unity. Much more topology than the homology statement needs.
+  - **Why:** acyclic carriers were already the method for the first nerve lemma, and naturality,
+    which persistence needs, comes out of the same argument.
+- **Acyclic carriers are redone for complexes with a basis, with acyclicity only up to a degree**
+  (`Algebra/Homology/CarriedMaps.lean`). The first version, for oriented chains, stays as it is,
+  because it gives chain homotopy equivalences and not only maps on homology.
+- **Intersections are required to be acyclic up to the same degree `n`, however many sets are
+  intersected.** Björner's theorem only asks intersections of `t` sets to be `(n - t + 1)`-connected.
+  The sharper form does not follow from this proof, since vertices of the subdivided nerve can be
+  intersections of many sets. It is not proved here, and the docstrings say so.
+- **The small simplices theorem is proved with affine chains as finitely supported functions on
+  tuples of points**, not with Mathlib's simplicial set of affine simplices (`ConvexSpace.toSSet`),
+  which is meant for the same purpose.
+  - **Why:** the subdivision and its homotopy are then recursive definitions on modules with a basis,
+    and no universe or category bookkeeping is needed. If Mathlib gets its own subdivision operator,
+    `SingularHomology/Subdivision.lean` should be replaced by it.
+- **Covers are point-finite, not finite.** The label of a simplex has to be a finite set.
+- **Unions of balls are stated for open balls**, where the isomorphism with the open-ball Čech
+  filtration is exact at every scale. For the closed balls of `cech` the persistence modules have
+  distance `0`. An isomorphism for closed balls at each scale is not proved: the small simplices
+  theorem needs open sets.
+- **The ambient space is a normed space**, so that balls are convex. In a general metric space the
+  statement is false.
