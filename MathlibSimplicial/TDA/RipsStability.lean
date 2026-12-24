@@ -145,8 +145,7 @@ theorem bottleneckDist_faceFiltration_le [Finite ι] {F G : Finset ι → ℝ} (
     (E : BarcodeDecomposition κ'
       (persistentHomology (ModuleCat.of k k) (K.faceFiltration G hG) n)) :
     bottleneckDist D.bar E.bar ≤ ε :=
-  (D.bottleneckDist_le_interleavingDist E (K.isIco_bar_faceFiltration k hF n D)
-    (K.isIco_bar_faceFiltration k hG n E)).trans (K.interleavingDist_faceFiltration_le _ hF hG h n)
+  (D.bottleneckDist_le_interleavingDist E).trans (K.interleavingDist_faceFiltration_le _ hF hG h n)
 
 end PreAbstractSimplicialComplex
 

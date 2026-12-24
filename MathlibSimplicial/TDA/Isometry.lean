@@ -13,8 +13,8 @@ public import MathlibSimplicial.TDA.Stability
 The converse of the algebraic stability theorem: an `ε`-matching of barcodes gives an
 `ε`-interleaving of the persistence modules, so `interleavingDist M N ≤ bottleneckDist D.bar E.bar`.
 Together with `bottleneckDist_le_interleavingDist` this is the **isometry theorem**
-(Lesnick; Bauer–Lesnick): for modules whose bars are of the form `[b, d)`, the interleaving
-distance equals the bottleneck distance of the barcodes.
+(Lesnick; Bauer–Lesnick): the interleaving distance equals the bottleneck distance of the
+barcodes. The bars can be intervals of any kind.
 
 ## Construction
 
@@ -30,15 +30,14 @@ preorder and any shifts `α`, `β`:
 * the composites are the structure maps (`C1`, `C2`): if `I` is alive at `t` and at `β (α t)`,
   then it has a partner alive at `α t`.
 
-For bars `I = [b, d)` and `J = [b', d')` over `ℝ`, naturality holds when the endpoints are within
-`ε` of each other, which follows from the erosion conditions as soon as one of the bars is
-longer than `2ε` (`endpoints_close_of_erosion`). Pairs of short bars are dropped from the relation:
+Over `ℝ`, naturality follows from the erosion conditions as soon as one of the bars is longer than
+`2ε` (`Set.OrdConnected.mem_iff_of_erosion`). Pairs of short bars are dropped from the relation:
 their maps are zero, which is harmless since short bars never need a partner.
 
 ## Main declarations
 
 * `BarcodeDecomposition.matchingMap`, `BarcodeDecomposition.interleavingOfRel`.
-* `BarcodeDecomposition.interleavingOfBarcodeMatching`.
+* `Set.OrdConnected.mem_iff_of_erosion`, `BarcodeDecomposition.interleavingOfBarcodeMatching`.
 * `BarcodeDecomposition.interleavingDist_le_bottleneckDist`,
   `BarcodeDecomposition.interleavingDist_eq_bottleneckDist`: the **isometry theorem**.
 -/
@@ -165,138 +164,60 @@ end General
 
 end BarcodeDecomposition
 
-/-! ### Bars of the form `[b, d)` -/
+/-! ### Erosions and naturality -/
 
-/-- If two bars `[b, d)` and `[b', d')` are `ε`-close in the sense of erosions and the first is
-longer than `2ε`, their endpoints are within `ε` of each other. -/
-theorem endpoints_close_of_erosion {b b' : ℝ} {d d' : WithTop ℝ} {ε : ℝ}
-    (hlong : ∃ t, b ≤ t - ε ∧ ((t + ε : ℝ) : WithTop ℝ) < d)
-    (hIJ : ∀ t, b ≤ t - ε → ((t + ε : ℝ) : WithTop ℝ) < d → b' ≤ t ∧ (t : WithTop ℝ) < d')
-    (hJI : ∀ t, b' ≤ t - ε → ((t + ε : ℝ) : WithTop ℝ) < d' → b ≤ t ∧ (t : WithTop ℝ) < d) :
-    b' ≤ b + ε ∧ b ≤ b' + ε ∧ d' ≤ d + (ε : WithTop ℝ) ∧ d ≤ d' + (ε : WithTop ℝ) := by
-  obtain ⟨t₀, ht₀b, ht₀d⟩ := hlong
-  have hb2 : ((b + ε + ε : ℝ) : WithTop ℝ) < d :=
-    lt_of_le_of_lt (WithTop.coe_le_coe.2 (by linarith)) ht₀d
-  have h1 : b' ≤ b + ε := (hIJ (b + ε) (by linarith) hb2).1
-  -- `d ≤ d' + ε`.
-  have h4 : d ≤ d' + (ε : WithTop ℝ) := by
-    induction d' using WithTop.recTopCoe with
-    | top => simp
-    | coe x =>
-      rw [← WithTop.coe_add]
-      by_contra hlt
-      rw [not_le] at hlt
-      have := (hIJ (max x (b + ε)) (by linarith [le_max_right x (b + ε)]) ?_).2
-      · exact absurd (WithTop.coe_lt_coe.1 this) (not_lt.2 (le_max_left _ _))
-      · rcases le_total x (b + ε) with h | h
-        · rw [max_eq_right h]; exact hb2
-        · rw [max_eq_left h]; exact hlt
-  -- Is the second bar longer than `2ε` too?
-  by_cases hJ : ((b' + ε + ε : ℝ) : WithTop ℝ) < d'
-  · have h2 : b ≤ b' + ε := (hJI (b' + ε) (by linarith) hJ).1
-    refine ⟨h1, h2, ?_, h4⟩
-    induction d using WithTop.recTopCoe with
-    | top => simp
-    | coe y =>
-      rw [← WithTop.coe_add]
-      by_contra hlt
-      rw [not_le] at hlt
-      have := (hJI (max y (b' + ε)) (by linarith [le_max_right y (b' + ε)]) ?_).2
-      · exact absurd (WithTop.coe_lt_coe.1 this) (not_lt.2 (le_max_left _ _))
-      · rcases le_total y (b' + ε) with h | h
-        · rw [max_eq_right h]; exact hJ
-        · rw [max_eq_left h]; exact hlt
-  · rw [not_lt] at hJ
-    induction d' using WithTop.recTopCoe with
-    | top => exact absurd hJ (by simp)
-    | coe x =>
-      rw [WithTop.coe_le_coe] at hJ
-      induction d using WithTop.recTopCoe with
-      | top => simp at h4
-      | coe y =>
-        have h4' := h4
-        rw [← WithTop.coe_add, WithTop.coe_le_coe] at h4'
-        rw [WithTop.coe_lt_coe] at ht₀d
-        refine ⟨h1, by linarith, ?_, h4⟩
-        rw [← WithTop.coe_add, WithTop.coe_le_coe]
-        linarith
+/-- **Naturality from erosions.** Let `I` and `J` be intervals that are `ε`-close, one of them
+longer than `2ε`. If `s ≤ t`, `s ∈ I` and `t + ε ∈ J`, then `t ∈ I` iff `s + ε ∈ J`. So the map
+from the interval module of `I` to that of `J`, shifted by `ε`, is natural. -/
+theorem Set.OrdConnected.mem_iff_of_erosion {I J : Set ℝ} {ε : ℝ} (hI : I.OrdConnected)
+    (hJ : J.OrdConnected) (hε : 0 ≤ ε) (hIJ : I.erosion ε ⊆ J) (hJI : J.erosion ε ⊆ I)
+    (hlong : (I.erosion ε).Nonempty ∨ (J.erosion ε).Nonempty) {s t : ℝ} (hst : s ≤ t)
+    (hs : s ∈ I) (ht : t + ε ∈ J) : t ∈ I ↔ s + ε ∈ J := by
+  constructor
+  · intro _
+    -- It is enough that `s + 2ε ∈ I`, or that some point of `J` lies before `s + ε`.
+    have h₁ : s + ε + ε ∈ I → s + ε ∈ J := fun h ↦ hIJ ⟨by simpa using hs, h⟩
+    have h₂ : ∀ u ∈ J, u ≤ s + ε → s + ε ∈ J := fun u hu h ↦ hJ.out hu ht ⟨h, by linarith⟩
+    rcases hlong with ⟨u, hu⟩ | ⟨u, hu⟩
+    · rcases le_total u (s + ε) with h | h
+      · exact h₂ u (hIJ hu) h
+      · exact h₁ (hI.out hs hu.2 ⟨by linarith, by linarith⟩)
+    · rcases le_total (u - ε) (s + ε) with h | h
+      · exact h₂ _ hu.1 h
+      · exact h₁ (hI.out hs (hJI hu) ⟨by linarith, by linarith⟩)
+  · intro _
+    -- It is enough that `t - ε ∈ J`, or that some point of `I` lies after `t`.
+    have h₁ : t - ε ∈ J → t ∈ I := fun h ↦ hJI ⟨h, ht⟩
+    have h₂ : ∀ u ∈ I, t ≤ u → t ∈ I := fun u hu h ↦ hI.out hs hu ⟨hst, h⟩
+    rcases hlong with ⟨u, hu⟩ | ⟨u, hu⟩
+    · rcases le_total t (u + ε) with h | h
+      · exact h₂ _ hu.2 h
+      · exact h₁ (hJ.out (hIJ hu) ht ⟨by linarith, by linarith⟩)
+    · rcases le_total t u with h | h
+      · exact h₂ u (hJI hu) h
+      · exact h₁ (hJ.out hu.1 ht ⟨by linarith, by linarith⟩)
 
 namespace BarcodeDecomposition
 
 variable {M N : ℝ ⥤ ModuleCat.{v} k} {ι κ : Type*}
 
-/-- **An `ε`-matching of barcodes gives an `ε`-interleaving**, for bars of the form `[b, d)`. -/
+/-- **An `ε`-matching of barcodes gives an `ε`-interleaving**, for bars of any kind. -/
 noncomputable def interleavingOfBarcodeMatching (D : BarcodeDecomposition ι M)
-    (E : BarcodeDecomposition κ N) (hD : ∀ i, (D.bar i).IsIco) (hE : ∀ j, (E.bar j).IsIco)
+    (E : BarcodeDecomposition κ N)
     {ε : ℝ≥0} (m : BarcodeMatching ε D.bar E.bar) :
     PreAbstractSimplicialComplex.Interleaving M N (Real.shift ε) (Real.shift ε)
       (Real.le_shift ε) (Real.le_shift ε) := by
   classical
-  choose bD dD hbdD hD using hD
-  choose bE dE hbdE hE using hE
-  have hε : (0 : ℝ) ≤ ε := ε.2
-  have memD : ∀ i t, t ∈ D.bar i ↔ bD i ≤ t ∧ (t : WithTop ℝ) < dD i := fun i t ↦ by
-    rw [hD i]; rfl
-  have memE : ∀ j t, t ∈ E.bar j ↔ bE j ≤ t ∧ (t : WithTop ℝ) < dE j := fun j t ↦ by
-    rw [hE j]; rfl
   -- Matched pairs with at least one long bar.
   let R : ι → κ → Prop := fun i j ↦ m.rel i j ∧
     (((D.bar i).erosion ε).Nonempty ∨ ((E.bar j).erosion ε).Nonempty)
-  have hclose : ∀ i j, R i j → bE j ≤ bD i + ε ∧ bD i ≤ bE j + ε ∧
-      dE j ≤ dD i + ((ε : ℝ) : WithTop ℝ) ∧ dD i ≤ dE j + ((ε : ℝ) : WithTop ℝ) := by
-    rintro i j ⟨hij, hlong⟩
-    have hIJ : ∀ t, bD i ≤ t - ε → ((t + ε : ℝ) : WithTop ℝ) < dD i →
-        bE j ≤ t ∧ (t : WithTop ℝ) < dE j := fun t h₁ h₂ ↦ (memE j t).1
-      (m.erosion_left_subset hij ⟨(memD i _).2 ⟨h₁, lt_of_le_of_lt (WithTop.coe_le_coe.2
-        (by linarith)) h₂⟩, (memD i _).2 ⟨by linarith, h₂⟩⟩)
-    have hJI : ∀ t, bE j ≤ t - ε → ((t + ε : ℝ) : WithTop ℝ) < dE j →
-        bD i ≤ t ∧ (t : WithTop ℝ) < dD i := fun t h₁ h₂ ↦ (memD i t).1
-      (m.erosion_right_subset hij ⟨(memE j _).2 ⟨h₁, lt_of_le_of_lt (WithTop.coe_le_coe.2
-        (by linarith)) h₂⟩, (memE j _).2 ⟨by linarith, h₂⟩⟩)
-    rcases hlong with ⟨t, ht₁, ht₂⟩ | ⟨t, ht₁, ht₂⟩
-    · rw [memD] at ht₁ ht₂
-      exact endpoints_close_of_erosion ⟨t, by linarith [ht₁.1], ht₂.2⟩ hIJ hJI
-    · rw [memE] at ht₁ ht₂
-      obtain ⟨a, b, c, d⟩ := endpoints_close_of_erosion ⟨t, by linarith [ht₁.1], ht₂.2⟩ hJI hIJ
-      exact ⟨b, a, d, c⟩
   refine interleavingOfRel (D := D) (E := E) (R := R) (Real.shift ε) _ _
     ⟨fun i i' j h h' ↦ m.biUnique.1 h.1 h'.1, fun i j j' h h' ↦ m.biUnique.2 h.1 h'.1⟩
-    (fun i j hij s t hst hs ht ↦ ?_) (fun i j hij s t hst hs ht ↦ ?_)
+    (fun i j hij s t hst hs ht ↦ (D.ordConnected_bar i).mem_iff_of_erosion (E.ordConnected_bar j)
+      ε.2 (m.erosion_left_subset hij.1) (m.erosion_right_subset hij.1) hij.2 hst hs ht)
+    (fun i j hij s t hst hs ht ↦ (E.ordConnected_bar j).mem_iff_of_erosion (D.ordConnected_bar i)
+      ε.2 (m.erosion_right_subset hij.1) (m.erosion_left_subset hij.1) hij.2.symm hst hs ht)
     (fun i t ht ht' ↦ ?_) (fun j t ht ht' ↦ ?_)
-  · obtain ⟨c₁, -, c₃, -⟩ := hclose i j hij
-    change t + ε ∈ E.bar j at ht
-    change t ∈ D.bar i ↔ s + ε ∈ E.bar j
-    rw [memD] at hs ⊢
-    rw [memE] at ht ⊢
-    constructor
-    · rintro ⟨-, htd⟩
-      exact ⟨by linarith [hs.1], lt_of_le_of_lt (WithTop.coe_le_coe.2 (by linarith)) ht.2⟩
-    · rintro ⟨-, -⟩
-      refine ⟨by linarith [hs.1], ?_⟩
-      have := lt_of_lt_of_le ht.2 c₃
-      induction hd : dD i using WithTop.recTopCoe with
-      | top => exact WithTop.coe_lt_top _
-      | coe y =>
-        rw [hd, ← WithTop.coe_add, WithTop.coe_lt_coe] at this
-        rw [WithTop.coe_lt_coe]
-        linarith
-  · obtain ⟨-, c₂, -, c₄⟩ := hclose i j hij
-    change t + ε ∈ D.bar i at ht
-    change t ∈ E.bar j ↔ s + ε ∈ D.bar i
-    rw [memE] at hs ⊢
-    rw [memD] at ht ⊢
-    constructor
-    · rintro ⟨-, htd⟩
-      exact ⟨by linarith [hs.1], lt_of_le_of_lt (WithTop.coe_le_coe.2 (by linarith)) ht.2⟩
-    · rintro ⟨-, -⟩
-      refine ⟨by linarith [hs.1], ?_⟩
-      have := lt_of_lt_of_le ht.2 c₄
-      induction hd : dE j using WithTop.recTopCoe with
-      | top => exact WithTop.coe_lt_top _
-      | coe y =>
-        rw [hd, ← WithTop.coe_add, WithTop.coe_lt_coe] at this
-        rw [WithTop.coe_lt_coe]
-        linarith
   · -- A bar alive at `t` and `t + 2ε` is long, so it has a partner containing `t + ε`.
     change t + ε + ε ∈ D.bar i at ht'
     have hero : t + ε ∈ (D.bar i).erosion ε := ⟨by simpa using ht, ht'⟩
@@ -315,19 +236,18 @@ noncomputable def interleavingOfBarcodeMatching (D : BarcodeDecomposition ι M)
       rw [m.erosion_right_eq_empty j hp] at hero
       exact hero.elim
 
-/-- The interleaving distance is at most the bottleneck distance of any barcodes with bars of the
-form `[b, d)`. -/
+/-- The interleaving distance is at most the bottleneck distance of any barcodes. -/
 theorem interleavingDist_le_bottleneckDist (D : BarcodeDecomposition ι M)
-    (E : BarcodeDecomposition κ N) (hD : ∀ i, (D.bar i).IsIco) (hE : ∀ j, (E.bar j).IsIco) :
+    (E : BarcodeDecomposition κ N) :
     interleavingDist M N ≤ bottleneckDist D.bar E.bar :=
-  le_iInf₂ fun ε ⟨m⟩ ↦ iInf₂_le ε ⟨interleavingOfBarcodeMatching D E hD hE m⟩
+  le_iInf₂ fun ε ⟨m⟩ ↦ iInf₂_le ε ⟨interleavingOfBarcodeMatching D E m⟩
 
-/-- **The isometry theorem.** For persistence modules over `ℝ` with finite barcode decompositions
-whose bars are of the form `[b, d)`, the interleaving distance equals the bottleneck distance. -/
+/-- **The isometry theorem.** For persistence modules over `ℝ` with finite barcode
+decompositions, the interleaving distance equals the bottleneck distance. -/
 theorem interleavingDist_eq_bottleneckDist [Finite ι] [Finite κ] (D : BarcodeDecomposition ι M)
-    (E : BarcodeDecomposition κ N) (hD : ∀ i, (D.bar i).IsIco) (hE : ∀ j, (E.bar j).IsIco) :
+    (E : BarcodeDecomposition κ N) :
     interleavingDist M N = bottleneckDist D.bar E.bar :=
-  le_antisymm (interleavingDist_le_bottleneckDist D E hD hE)
-    (bottleneckDist_le_interleavingDist D E hD hE)
+  le_antisymm (interleavingDist_le_bottleneckDist D E)
+    (bottleneckDist_le_interleavingDist D E)
 
 end BarcodeDecomposition

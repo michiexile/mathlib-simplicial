@@ -192,8 +192,7 @@ theorem bottleneckDist_vietorisRips_le_of_biTotal [Finite ι] [Finite κ] (k : T
     (E : BarcodeDecomposition B'
       (persistentHomology (ModuleCat.of k k) (vietorisRipsFiltration q) n)) :
     bottleneckDist D.bar E.bar ≤ δ :=
-  (D.bottleneckDist_le_interleavingDist E (isIco_bar_faceFiltration _ k _ n D)
-    (isIco_bar_faceFiltration _ k _ n E)).trans
+  (D.bottleneckDist_le_interleavingDist E).trans
     (interleavingDist_vietorisRips_le_of_biTotal k hC h n)
 
 end Correspondence
@@ -267,8 +266,7 @@ theorem bottleneckDist_vietorisRips_le_ghDist [Finite ι] [Finite κ] (k : Type 
     (E : BarcodeDecomposition B'
       (persistentHomology (ModuleCat.of k k) (vietorisRipsFiltration q) n)) :
     bottleneckDist D.bar E.bar ≤ ENNReal.ofReal (2 * GromovHausdorff.ghDist X Y) :=
-  (D.bottleneckDist_le_interleavingDist E (isIco_bar_faceFiltration _ k _ n D)
-    (isIco_bar_faceFiltration _ k _ n E)).trans
+  (D.bottleneckDist_le_interleavingDist E).trans
     (interleavingDist_vietorisRips_le_ghDist k hp hq n)
 
 end GromovHausdorff

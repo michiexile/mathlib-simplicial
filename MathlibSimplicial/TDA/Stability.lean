@@ -23,9 +23,12 @@ For persistence modules indexed by `ℝ`, we define
 
 and prove the **algebraic stability theorem** (Chazal–Cohen-Steiner–Glisse–Guibas–Oudot;
 Bauer–Lesnick): `bottleneckDist D.bar E.bar ≤ interleavingDist M N` for any barcode decompositions
-`D` of `M` and `E` of `N` with finitely many bars, all of the form `[b, d)` or `[b, ∞)`. These are
-the bars of persistent homology of finite filtrations by closed sublevel sets, such as lower-star,
-Vietoris–Rips and Čech filtrations.
+`D` of `M` and `E` of `N` with finitely many bars. The bars can be intervals of any kind: open or
+closed at either end, and bounded or not. All kinds occur in practice. Persistent homology of
+sublevel sets of functions on finite complexes (lower-star and Vietoris–Rips filtrations) has bars
+`[b, d)` (`isIco_bar_of_bijective`), its relative homology has bars that reach back to `-∞`,
+reversing the parameter in cohomology turns `[b, d)` into `(-d, -b]`, and Čech filtrations in
+spaces with missing points have closed bars such as `[0, 1]`: take the points `±1` in `ℝ ∖ {0}`.
 
 ## Bars without endpoints: erosions
 
@@ -36,18 +39,27 @@ shrunk by `ε` at both ends. For bars `I = [b, d)` and `J = [b', d')`,
 * `I.erosion ε ⊆ J` and `J.erosion ε ⊆ I` hold iff `|b - b'| ≤ ε` and `|d - d'| ≤ ε`, as long as
   one of the bars is longer than `2ε`.
 
-So `ε`-matchings defined with erosions are the usual ones.
+Erosions also keep track of whether bars contain their endpoints: `[0, 1]` and `[0, 1)` are
+`ε`-close for every `ε > 0`, but not for `ε = 0`. So `ε`-matchings defined with erosions are the
+usual ones.
 
 ## Proof
 
-We restrict everything to a finite set `S ⊆ ℝ` containing the endpoints of all bars of `M` and of
-`N` shifted by `-ε`, and apply the induced matching theorem (`InducedMatching.lean`) to the
-restriction of the first half `M t → N (t + ε)` of the interleaving. The shift `γ` is "`t + 2ε`
-rounded down to `S`". The kernel and cokernel of the restricted map are `γ`-trivial because the
-composites of the interleaving maps are the `2ε`-structure maps, and because nothing happens
-between `γ s` and `s + 2ε` (no endpoint lies in `(γ s, s + 2ε]`, so the structure maps there are
-isomorphisms). The conditions on matched bars over `S` then translate back to the erosion
-conditions over `ℝ`.
+The endpoints of the bars of `M`, and those of `N` shifted by `-ε`, cut `ℝ` into finitely many
+*cells*: maximal intervals on which no bar starts or ends. Structure maps between points of a cell
+are isomorphisms. We restrict everything to a finite set `S ⊆ ℝ` and apply the induced matching
+theorem (`InducedMatching.lean`) to the restriction of the first half `M t → N (t + ε)` of the
+interleaving. The shift `γ` is "`t + 2ε` rounded down to `S`". Two things are needed of `S`:
+
+* Rounding `s + 2ε` down to `S` must not leave the cell of `s + 2ε`. Then the kernel and cokernel
+  of the restricted map are `γ`-trivial, because the composites of the interleaving maps are the
+  `2ε`-structure maps. When cells are open on the left, `S` cannot just consist of endpoints; it is
+  built from left to right, cell by cell (`exists_finset_round`).
+* `S` must detect failures: whenever a pair of bars violates one of the conditions for an
+  `ε`-matching at some point `t`, it does so at a point with `t`, `t - ε` and `t - 2ε` in `S`. We
+  choose such points in advance, for every pair of bars and each condition, and put them in `S`.
+
+The conditions on matched bars over `S` then give the erosion conditions over `ℝ`.
 
 ## Main declarations
 
@@ -58,6 +70,7 @@ conditions over `ℝ`.
   starts or ends in between.
 * `BarcodeDecomposition.isIco_bar_of_bijective`: bars of modules that only change at finitely
   many points, right-continuously, and vanish below them, are of the form `[b, d)`.
+* `exists_monotone_nat`, `exists_finset_round`: cells, and finite sets of sample points.
 * `BarcodeDecomposition.exists_barcodeMatching_of_interleaving`: an `ε`-interleaving gives an
   `ε`-matching of barcodes.
 * `BarcodeDecomposition.bottleneckDist_le_interleavingDist`: the **stability theorem**.
@@ -232,63 +245,142 @@ theorem isIco_bar_of_bijective {V : ℝ ⥤ ModuleCat.{v} k} {ι : Type*}
 
 end BarcodeDecomposition
 
-/-- Membership in a bar `[b, d)` (shifted by `c`) does not change between `u ≤ v` when no point
-of a finite set `S` containing the shifted endpoints lies in `(u, v]`. -/
-theorem mem_Ico_iff_of_forall_le {S : Finset ℝ} {b c : ℝ} {d : WithTop ℝ} (hb : b - c ∈ S)
-    (hd : ∀ x : ℝ, d = x → x - c ∈ S) {u v : ℝ} (huv : u ≤ v) (hS : ∀ s ∈ S, s ≤ v → s ≤ u) :
-    (b ≤ u + c ∧ ((u + c : ℝ) : WithTop ℝ) < d) ↔ (b ≤ v + c ∧ ((v + c : ℝ) : WithTop ℝ) < d) := by
-  constructor
-  · rintro ⟨hbu, hud⟩
-    refine ⟨hbu.trans (by linarith), ?_⟩
-    induction d using WithTop.recTopCoe with
-    | top => exact WithTop.coe_lt_top _
-    | coe d =>
-      rw [WithTop.coe_lt_coe] at hud ⊢
-      by_contra hvd
-      have := hS _ (hd d rfl) (by linarith)
-      linarith
-  · rintro ⟨hbv, hvd⟩
-    refine ⟨by linarith [hS _ hb (by linarith)], lt_of_le_of_lt ?_ hvd⟩
-    exact WithTop.coe_le_coe.2 (by linarith)
+/-! ### Finite sets of sample points -/
+
+/-- **Sample points.** Let `ν : ℝ → ℕ` be monotone and bounded; think of the sets where `ν` is
+constant as the cells of a finite subdivision of `ℝ` into intervals, open or closed at either end.
+Let `g` be a function with `t ≤ g t`. Then every finite set `P` is contained in a finite set `S`
+such that for `s ∈ S`, the point `g s` can be rounded down to a point of `S` without leaving its
+cell. -/
+theorem exists_finset_round {ν : ℝ → ℕ} (hν : Monotone ν) {n : ℕ} (hn : ∀ t, ν t ≤ n)
+    {g : ℝ → ℝ} (hg : ∀ t, t ≤ g t) (P : Finset ℝ) :
+    ∃ S : Finset ℝ, P ⊆ S ∧ ∀ s ∈ S, ∃ c ∈ S, c ≤ g s ∧ ν c = ν (g s) := by
+  classical
+  -- We choose the points of `S` in the cells `ν = 0, 1, …, m`, from left to right.
+  suffices H : ∀ m, ∃ S : Finset ℝ, (∀ p ∈ P, ν p ≤ m → p ∈ S) ∧
+      ∀ s ∈ S, ν s ≤ m ∧ (ν (g s) ≤ m → ∃ c ∈ S, c ≤ g s ∧ ν c = ν (g s)) by
+    obtain ⟨S, hPS, hS⟩ := H n
+    exact ⟨S, fun p hp ↦ hPS p hp (hn p), fun s hs ↦ (hS s hs).2 (hn _)⟩
+  -- One step: given the points `S` of the earlier cells, add the points of `P` in the next cell,
+  -- the points `g s`, and nothing else; then `g s` needs no rounding, or stays in the cell.
+  have step : ∀ (m : ℕ) (S : Finset ℝ), (∀ s ∈ S, ν s < m ∧
+      (ν (g s) < m → ∃ c ∈ S, c ≤ g s ∧ ν c = ν (g s))) → ∃ S' : Finset ℝ, S ⊆ S' ∧
+      (∀ p ∈ P, ν p = m → p ∈ S') ∧
+      ∀ s ∈ S', ν s ≤ m ∧ (ν (g s) ≤ m → ∃ c ∈ S', c ≤ g s ∧ ν c = ν (g s)) := by
+    intro m S hS
+    refine ⟨S ∪ (P ∪ S.image g).filter (ν · = m), subset_union_left, fun p hp hpm ↦
+      mem_union_right _ (mem_filter.2 ⟨mem_union_left _ hp, hpm⟩), fun s hs ↦ ?_⟩
+    rcases mem_union.1 hs with hsS | hsm
+    · refine ⟨(hS s hsS).1.le, fun h ↦ ?_⟩
+      rcases h.lt_or_eq with h | h
+      · obtain ⟨c, hc, hcs⟩ := (hS s hsS).2 h
+        exact ⟨c, mem_union_left _ hc, hcs⟩
+      · exact ⟨g s, mem_union_right _ (mem_filter.2
+          ⟨mem_union_right _ (mem_image_of_mem g hsS), h⟩), le_rfl, rfl⟩
+    · have hs' := (mem_filter.1 hsm).2
+      exact ⟨hs'.le, fun h ↦ ⟨s, hs, hg s, le_antisymm (hν (hg s)) (hs'.symm ▸ h)⟩⟩
+  intro m
+  induction m with
+  | zero =>
+    obtain ⟨S, -, hP, hS⟩ := step 0 ∅ (by simp)
+    exact ⟨S, fun p hp h ↦ hP p hp (Nat.le_zero.1 h), hS⟩
+  | succ m ih =>
+    obtain ⟨S, hPS, hS⟩ := ih
+    obtain ⟨S', hSS', hP, hS'⟩ := step (m + 1) S fun s hs ↦
+      ⟨Nat.lt_succ_of_le (hS s hs).1, fun h ↦ (hS s hs).2 (Nat.le_of_lt_succ h)⟩
+    refine ⟨S', fun p hp h ↦ ?_, hS'⟩
+    rcases h.lt_or_eq with h | h
+    · exact hSS' (hPS p hp (Nat.le_of_lt_succ h))
+    · exact hP p hp h
+
+/-- For finitely many intervals `A i` of `ℝ`, of any kind, there is a bounded monotone function
+`ν : ℝ → ℕ` such that points with the same value lie in the same intervals: `ν t` counts the
+intervals that have started by time `t` and the intervals that have ended by time `t`. -/
+theorem exists_monotone_nat {ι : Type*} [Finite ι] (A : ι → Set ℝ)
+    (hA : ∀ i, (A i).OrdConnected) :
+    ∃ (ν : ℝ → ℕ) (n : ℕ), Monotone ν ∧ (∀ t, ν t ≤ n) ∧
+      ∀ s t, ν s = ν t → ∀ i, s ∈ A i ↔ t ∈ A i := by
+  classical
+  have := Fintype.ofFinite ι
+  let B : ℝ → Finset ι := fun t ↦ univ.filter fun i ↦ ∃ s ∈ A i, s ≤ t
+  let D : ℝ → Finset ι := fun t ↦ univ.filter fun i ↦ ∀ s ∈ A i, s < t
+  have hB : Monotone B := fun s t h i hi ↦ by
+    obtain ⟨u, hu, hus⟩ := (mem_filter.1 hi).2
+    exact mem_filter.2 ⟨mem_univ _, u, hu, hus.trans h⟩
+  have hD : Monotone D := fun s t h i hi ↦
+    mem_filter.2 ⟨mem_univ _, fun u hu ↦ ((mem_filter.1 hi).2 u hu).trans_le h⟩
+  have key : ∀ s t, s ≤ t → #(B s) + #(D s) = #(B t) + #(D t) →
+      ∀ i, s ∈ A i ↔ t ∈ A i := by
+    intro s t hst h i
+    have h₁ := card_le_card (hB hst)
+    have h₂ := card_le_card (hD hst)
+    have hBe : B s = B t := eq_of_subset_of_card_le (hB hst) (by omega)
+    have hDe : D s = D t := eq_of_subset_of_card_le (hD hst) (by omega)
+    have mem : ∀ u, u ∈ A i ↔ i ∈ B u ∧ i ∉ D u := fun u ↦ by
+      simp only [B, D, mem_filter, mem_univ, true_and]
+      push Not
+      exact ⟨fun hu ↦ ⟨⟨u, hu, le_rfl⟩, u, hu, le_rfl⟩,
+        fun ⟨⟨a, ha, hau⟩, b, hb, hub⟩ ↦ (hA i).out ha hb ⟨hau, hub⟩⟩
+    rw [mem, mem, hBe, hDe]
+  refine ⟨fun t ↦ #(B t) + #(D t), Fintype.card ι + Fintype.card ι,
+    fun s t h ↦ add_le_add (card_le_card (hB h)) (card_le_card (hD h)),
+    fun t ↦ add_le_add (card_le_univ _) (card_le_univ _), fun s t h i ↦ ?_⟩
+  rcases le_total s t with hst | hst
+  · exact key s t hst h i
+  · exact (key t s hst h.symm i).symm
 
 namespace BarcodeDecomposition
 
 variable {M N : ℝ ⥤ ModuleCat.{v} k} {ι κ : Type*} [Finite ι] [Finite κ]
 
 /-- **An `ε`-interleaving gives an `ε`-matching of barcodes**, for barcode decompositions with
-finitely many bars of the form `[b, d)`. -/
+finitely many bars. The bars can be intervals of any kind. -/
 theorem exists_barcodeMatching_of_interleaving (D : BarcodeDecomposition ι M)
-    (E : BarcodeDecomposition κ N) (hD : ∀ i, (D.bar i).IsIco) (hE : ∀ j, (E.bar j).IsIco)
+    (E : BarcodeDecomposition κ N)
     (ε : ℝ≥0) (I : PreAbstractSimplicialComplex.Interleaving M N (Real.shift ε) (Real.shift ε)
       (Real.le_shift ε) (Real.le_shift ε)) :
     Nonempty (BarcodeMatching ε D.bar E.bar) := by
   classical
   have := Fintype.ofFinite ι
   have := Fintype.ofFinite κ
-  choose bD dD hbdD hD using hD
-  choose bE dE hbdE hE using hE
   have hε : (0 : ℝ) ≤ ε := ε.2
-  -- The finite set of (shifted) endpoints.
-  let S : Finset ℝ := univ.image bD ∪ univ.image (fun i ↦ (dD i).untopD 0) ∪
-    univ.image (fun j ↦ bE j - ε) ∪ univ.image (fun j ↦ (dE j).untopD 0 - ε)
-  have hbS : ∀ i, bD i ∈ S := fun i ↦ by simp [S]
-  have hdS : ∀ i (x : ℝ), dD i = x → x ∈ S := fun i x h ↦ by
-    simp only [S, mem_union, mem_image, mem_univ, true_and]
-    exact .inl (.inl (.inr ⟨i, by rw [h, WithTop.untopD_coe]⟩))
-  have hbS' : ∀ j, bE j - ε ∈ S := fun j ↦ by simp [S]
-  have hdS' : ∀ j (x : ℝ), dE j = x → x - ε ∈ S := fun j x h ↦ by
-    simp only [S, mem_union, mem_image, mem_univ, true_and]
-    exact .inr ⟨j, by rw [h, WithTop.untopD_coe]⟩
-  -- Nothing happens between consecutive points of `S`.
-  have hM : ∀ u v, u ≤ v → (∀ s ∈ S, s ≤ v → s ≤ u) → ∀ i, u ∈ D.bar i ↔ v ∈ D.bar i :=
-    fun u v huv hS i ↦ by
-      have := mem_Ico_iff_of_forall_le (c := 0) (by simpa using hbS i)
-        (fun x hx ↦ by simpa using hdS i x hx) huv hS
-      simpa [hD i] using this
-  have hN : ∀ u v, u ≤ v → (∀ s ∈ S, s ≤ v → s ≤ u) →
-      ∀ j, u + ε ∈ E.bar j ↔ v + ε ∈ E.bar j := fun u v huv hS j ↦ by
-    have := mem_Ico_iff_of_forall_le (hbS' j) (hdS' j) huv hS
-    simpa [hE j] using this
+  -- Points with the same `ν` lie in the same bars of `M` and in the same shifted bars of `N`.
+  obtain ⟨ν, n, hν, hνn, hνA⟩ := exists_monotone_nat
+    (Sum.elim D.bar fun j ↦ {t | t + (ε : ℝ) ∈ E.bar j}) (by
+      rintro (i | j)
+      · exact D.ordConnected_bar i
+      · exact ⟨fun x hx y hy z hz ↦ (E.ordConnected_bar j).out hx hy
+          ⟨by linarith [hz.1], by linarith [hz.2]⟩⟩)
+  have hM : ∀ u v, ν u = ν v → ∀ i, u ∈ D.bar i ↔ v ∈ D.bar i := fun u v h i ↦
+    hνA u v h (.inl i)
+  have hN : ∀ u v, ν u = ν v → ∀ j, u + ε ∈ E.bar j ↔ v + ε ∈ E.bar j := fun u v h j ↦
+    hνA u v h (.inr j)
+  -- For each condition in the definition of a matching, a point where it fails, if there is one.
+  let w : Set ℝ → ℝ := fun X ↦ if h : X.Nonempty then h.some else 0
+  have hw : ∀ X : Set ℝ, X.Nonempty → w X ∈ X := fun X h ↦ by
+    simp only [w, dite_eq_left h]
+    exact h.some_mem
+  -- The sample points: these witnesses, shifted, and enough others to round down to.
+  let W : Finset ℝ := univ.image (fun p : ι × κ ↦ w ((D.bar p.1).erosion ε \ E.bar p.2)) ∪
+    univ.image (fun p : ι × κ ↦ w ((E.bar p.2).erosion ε \ D.bar p.1)) ∪
+    univ.image (fun i ↦ w ((D.bar i).erosion ε)) ∪ univ.image (fun j ↦ w ((E.bar j).erosion ε))
+  obtain ⟨S, hPS, hS⟩ := exists_finset_round hν hνn (g := fun t ↦ t + ε + ε)
+    (fun t ↦ by linarith) (W ∪ W.image (· - (ε : ℝ)) ∪ W.image (· - (ε : ℝ) - ε))
+  have hW : ∀ x ∈ W, x ∈ S ∧ x - ε ∈ S ∧ x - ε - ε ∈ S := fun x hx ↦
+    ⟨hPS (by simp [hx]), hPS (mem_union_left _ (mem_union_right _ (mem_image_of_mem _ hx))),
+      hPS (mem_union_right _ (mem_image_of_mem _ hx))⟩
+  have hW₁ : ∀ i j, w ((D.bar i).erosion ε \ E.bar j) ∈ W := fun i j ↦
+    mem_union_left _ (mem_union_left _ (mem_union_left _
+      (mem_image_of_mem (fun p : ι × κ ↦ w ((D.bar p.1).erosion ε \ E.bar p.2))
+        (mem_univ (i, j)))))
+  have hW₂ : ∀ i j, w ((E.bar j).erosion ε \ D.bar i) ∈ W := fun i j ↦
+    mem_union_left _ (mem_union_left _ (mem_union_right _
+      (mem_image_of_mem (fun p : ι × κ ↦ w ((E.bar p.2).erosion ε \ D.bar p.1))
+        (mem_univ (i, j)))))
+  have hW₃ : ∀ i, w ((D.bar i).erosion ε) ∈ W := fun i ↦
+    mem_union_left _ (mem_union_right _ (mem_image_of_mem _ (mem_univ i)))
+  have hW₄ : ∀ j, w ((E.bar j).erosion ε) ∈ W := fun j ↦
+    mem_union_right _ (mem_image_of_mem _ (mem_univ j))
   -- The restrictions to `S`.
   let π : S →o ℝ := ⟨Subtype.val, fun _ _ h ↦ h⟩
   let π' : S →o ℝ := ⟨fun s ↦ s.1 + ε, fun _ _ h ↦ by simpa using h⟩
@@ -307,11 +399,15 @@ theorem exists_barcodeMatching_of_interleaving (D : BarcodeDecomposition ι M)
   let γ : S →o S := ⟨γf, fun s t h ↦ hγmax t _ (γf s).2 ((hγle s).trans (by
     have : (s : ℝ) ≤ t := h
     linarith))⟩
+  -- Rounding down does not leave the cell.
+  have hγν : ∀ s, ν (γf s) = ν (s.1 + ε + ε) := fun s ↦ by
+    obtain ⟨c, hc, hcs, hνc⟩ := hS s.1 s.2
+    exact le_antisymm (hν (hγle s)) (hνc ▸ hν (hγmax s c hc hcs))
   have hMbij : ∀ s : S, Function.Bijective (M.map (homOfLE (hγle s))).hom := fun s ↦
-    D.bijective_map_of_iff _ (hM _ _ (hγle s) (hγmax s))
+    D.bijective_map_of_iff _ (hM _ _ (hγν s))
   have hNbij : ∀ s : S, Function.Bijective
       (N.map (homOfLE (by linarith [hγle s] : (γf s : ℝ) + ε ≤ s.1 + ε + ε + ε))).hom :=
-    fun s ↦ E.bijective_map_of_iff _ (hN _ _ (hγle s) (hγmax s))
+    fun s ↦ E.bijective_map_of_iff _ (hN _ _ (hγν s))
   -- The kernel of the restricted map is `γ`-trivial.
   have hker : ∀ s (x : (π.monotone.functor ⋙ M).obj s), (f'.app s).hom x = 0 →
       ((π.monotone.functor ⋙ M).map (homOfLE (hγge s))).hom x = 0 := fun s x hx ↦ by
@@ -347,133 +443,66 @@ theorem exists_barcodeMatching_of_interleaving (D : BarcodeDecomposition ι M)
     Module.Finite.of_basis (E.basis (s.1 + ε))
   obtain ⟨R, hRbi, hRm, hRl, hRr⟩ := exists_inducedMatching γ hγge f' hker hcoker (D.comp π)
     (E.comp π')
-  have hDne : ∀ i, (π ⁻¹' D.bar i).Nonempty := fun i ↦
-    ⟨⟨bD i, hbS i⟩, show bD i ∈ D.bar i by rw [hD i]; exact ⟨le_rfl, hbdD i⟩⟩
-  have hEne : ∀ j, (π' ⁻¹' E.bar j).Nonempty := fun j ↦
-    ⟨⟨bE j - ε, hbS' j⟩, show bE j - ε + ε ∈ E.bar j by
-      rw [sub_add_cancel, hE j]; exact ⟨le_rfl, hbdE j⟩⟩
-  -- Membership in the restricted bars.
-  have memI : ∀ i (s : S), s ∈ (D.comp π).bar ⟨i, hDne i⟩ ↔
-      bD i ≤ s ∧ ((s : ℝ) : WithTop ℝ) < dD i := fun i s ↦ by
-    change (s : ℝ) ∈ D.bar i ↔ _
-    rw [hD i]; rfl
-  have memJ : ∀ j (s : S), s ∈ (E.comp π').bar ⟨j, hEne j⟩ ↔
-      bE j ≤ s + ε ∧ (((s : ℝ) + ε : ℝ) : WithTop ℝ) < dE j := fun j s ↦ by
-    change (s : ℝ) + ε ∈ E.bar j ↔ _
-    rw [hE j]; rfl
   refine ⟨{
-    rel := fun i j ↦ R ⟨i, hDne i⟩ ⟨j, hEne j⟩
-    biUnique := ⟨fun i i' j h h' ↦ congrArg Subtype.val (hRbi.1 h h'),
-      fun i j j' h h' ↦ congrArg Subtype.val (hRbi.2 h h')⟩
-    erosion_left_subset := fun i j hij ↦ ?_
-    erosion_right_subset := fun i j hij ↦ ?_
+    rel := fun i j ↦ ∃ (hi : (π ⁻¹' D.bar i).Nonempty) (hj : (π' ⁻¹' E.bar j).Nonempty),
+      R ⟨i, hi⟩ ⟨j, hj⟩
+    biUnique := ⟨fun i i' j ⟨_, _, h⟩ ⟨_, _, h'⟩ ↦ congrArg Subtype.val (hRbi.1 h h'),
+      fun i j j' ⟨_, _, h⟩ ⟨_, _, h'⟩ ↦ congrArg Subtype.val (hRbi.2 h h')⟩
+    erosion_left_subset := fun i j ⟨hi, hj, hij⟩ ↦ ?_
+    erosion_right_subset := fun i j ⟨hi, hj, hij⟩ ↦ ?_
     erosion_left_eq_empty := fun i hi ↦ ?_
     erosion_right_eq_empty := fun j hj ↦ ?_ }⟩
   · -- Matched bars of `M` are `ε`-eroded into their partners.
     obtain ⟨c₁, -, -, c₄⟩ := hRm _ _ hij
-    have hb : bE j ≤ bD i + ε := by
-      obtain ⟨s, hs, hsb⟩ := c₁ ⟨bD i, hbS i⟩ ((memI i _).2 ⟨le_rfl, hbdD i⟩)
-      have h₁ := ((memJ j s).1 hs).1
-      have h₂ : (s : ℝ) ≤ bD i := hsb
-      linarith
-    rintro t ⟨ht₁, ht₂⟩
-    rw [hD i] at ht₁ ht₂
-    rw [hE j]
-    refine ⟨by linarith [ht₁.1], ?_⟩
-    rcases eq_or_ne (dE j) ⊤ with hd | hd
-    · rw [hd]
-      exact WithTop.coe_lt_top _
-    obtain ⟨d', hd'⟩ := WithTop.ne_top_iff_exists.1 hd
-    rw [← hd', WithTop.coe_lt_coe]
-    by_contra hle
-    rw [not_lt] at hle
-    let s₀ : S := ⟨d' - ε, hdS' j d' hd'.symm⟩
-    have key := c₄ s₀ fun s hs ↦ by
-      have := ((memJ j s).1 hs).2
-      rw [← hd', WithTop.coe_lt_coe] at this
-      change (s : ℝ) < d' - ε
-      linarith
-    have hγs₀ : (γf s₀ : ℝ) ≤ d' + ε := by
-      have := hγle s₀
-      change _ ≤ d' - ε + ε + ε at this
-      linarith
-    rcases le_total (bD i) (γf s₀ : ℝ) with h | h
-    · have := key (γ s₀) ((memI i _).2 ⟨h, lt_of_le_of_lt
-        (WithTop.coe_le_coe.2 (by linarith : (γf s₀ : ℝ) ≤ t + ε)) ht₂.2⟩)
-      exact lt_irrefl _ this
-    · have := key ⟨bD i, hbS i⟩ ((memI i _).2 ⟨le_rfl, hbdD i⟩)
-      exact absurd (show (bD i : ℝ) < γf s₀ from this) (not_lt.2 h)
+    by_contra hnot
+    obtain ⟨⟨ht₁, ht₂⟩, htJ⟩ := hw _ (Set.sdiff_nonempty.2 hnot)
+    obtain ⟨-, hs, -⟩ := hW _ (hW₁ i j)
+    set t := w ((D.bar i).erosion ε \ E.bar j)
+    -- The partner starts before `t`, so it ends before `t`.
+    obtain ⟨s, hsJ, hst⟩ := c₁ ⟨t - ε, hs⟩ ht₁
+    have hsJ' : (s : ℝ) + ε ∈ E.bar j := hsJ
+    have hst' : (s : ℝ) ≤ t - ε := hst
+    refine lt_irrefl _ (c₄ ⟨t - ε, hs⟩ (fun s' hs' ↦ ?_) (γ ⟨t - ε, hs⟩)
+      ((hM _ _ (hγν ⟨t - ε, hs⟩) i).2 (by simpa using ht₂)))
+    by_contra hlt
+    have hlt' : t - ε ≤ (s' : ℝ) := not_lt.1 hlt
+    exact htJ ((E.ordConnected_bar j).out hsJ' (show (s' : ℝ) + ε ∈ E.bar j from hs')
+      ⟨by linarith, by linarith⟩)
   · -- Matched bars of `N` are `ε`-eroded into their partners.
-    obtain ⟨c₁, c₂, c₃, -⟩ := hRm _ _ hij
-    have hb : bE j ≤ bD i + ε := by
-      obtain ⟨s, hs, hsb⟩ := c₁ ⟨bD i, hbS i⟩ ((memI i _).2 ⟨le_rfl, hbdD i⟩)
-      have h₁ := ((memJ j s).1 hs).1
-      have h₂ : (s : ℝ) ≤ bD i := hsb
-      linarith
-    have hb' : bD i ≤ bE j + ε := by
-      obtain ⟨u, hu, huγ⟩ := c₂ ⟨bE j - ε, hbS' j⟩ ((memJ j _).2
-        ⟨by simp, by simpa using hbdE j⟩)
-      have h₁ := ((memI i u).1 hu).1
-      have h₂ : (u : ℝ) ≤ γf ⟨bE j - ε, hbS' j⟩ := huγ
-      have h₃ := hγle ⟨bE j - ε, hbS' j⟩
-      change _ ≤ bE j - ε + ε + ε at h₃
-      linarith
-    rintro t ⟨ht₁, ht₂⟩
-    rw [hE j] at ht₁ ht₂
-    rw [hD i]
-    refine ⟨by linarith [ht₁.1], ?_⟩
-    rcases eq_or_ne (dD i) ⊤ with hd | hd
-    · rw [hd]
-      exact WithTop.coe_lt_top _
-    obtain ⟨d, hd'⟩ := WithTop.ne_top_iff_exists.1 hd
-    rw [← hd', WithTop.coe_lt_coe]
-    by_contra hle
-    rw [not_lt] at hle
-    have hbd : bD i < d := by
-      have := hbdD i
-      rwa [← hd', WithTop.coe_lt_coe] at this
-    obtain ⟨u, hu, hdu⟩ := c₃ ⟨d, hdS i d hd'.symm⟩ ((memJ j _).2 ⟨by
-      change bE j ≤ d + ε
-      linarith, lt_of_le_of_lt (WithTop.coe_le_coe.2 (by linarith : d + ε ≤ t + ε)) ht₂.2⟩)
-    have := ((memI i u).1 hu).2
-    rw [← hd', WithTop.coe_lt_coe] at this
-    exact absurd this (not_lt.2 hdu)
+    obtain ⟨-, c₂, c₃, -⟩ := hRm _ _ hij
+    by_contra hnot
+    obtain ⟨⟨ht₁, ht₂⟩, htI⟩ := hw _ (Set.sdiff_nonempty.2 hnot)
+    obtain ⟨hs, -, hs'⟩ := hW _ (hW₂ i j)
+    set t := w ((E.bar j).erosion ε \ D.bar i)
+    -- The partner has points before `t` and after `t`.
+    obtain ⟨u, huI, hu⟩ := c₂ ⟨t - ε - ε, hs'⟩
+      (show t - ε - ε + ε ∈ E.bar j by rwa [sub_add_cancel])
+    obtain ⟨u', huI', hu'⟩ := c₃ ⟨t, hs⟩ ht₂
+    have h₁ : (u : ℝ) ≤ γf ⟨t - ε - ε, hs'⟩ := hu
+    have h₂ := hγle ⟨t - ε - ε, hs'⟩
+    simp only [sub_add_cancel] at h₂
+    exact htI ((D.ordConnected_bar i).out huI huI' ⟨h₁.trans h₂, hu'⟩)
   · -- Unmatched bars of `M` are short.
-    have hshort := hRl ⟨i, hDne i⟩ (fun j' ↦ hi j'.1) ⟨bD i, hbS i⟩
-      ((memI i _).2 ⟨le_rfl, hbdD i⟩)
-    rw [memI, not_and, not_lt] at hshort
-    have hdγ := hshort (Subtype.coe_le_coe.2 (hγge ⟨bD i, hbS i⟩))
-    have h₃ := hγle ⟨bD i, hbS i⟩
-    change _ ≤ bD i + ε + ε at h₃
-    refine Set.eq_empty_iff_forall_notMem.2 fun t ⟨ht₁, ht₂⟩ ↦ ?_
-    rw [hD i] at ht₁ ht₂
-    have := WithTop.coe_lt_coe.1 (lt_of_lt_of_le ht₂.2 hdγ)
-    change t + ε < (γf ⟨bD i, hbS i⟩ : ℝ) at this
-    have h₄ : bD i ≤ t - ε := ht₁.1
-    linarith
+    by_contra hnot
+    obtain ⟨ht₁, ht₂⟩ := hw _ (Set.nonempty_iff_ne_empty.2 hnot)
+    obtain ⟨-, hs, -⟩ := hW _ (hW₃ i)
+    exact hRl ⟨i, ⟨_, hs⟩, ht₁⟩ (fun j hij ↦ hi j.1 ⟨_, j.2, hij⟩) ⟨_, hs⟩ ht₁
+      ((hM _ _ (hγν ⟨_, hs⟩) i).2 (by simpa using ht₂))
   · -- Unmatched bars of `N` are short.
-    have hs₀ : (⟨bE j - ε, hbS' j⟩ : S) ∈ (E.comp π').bar ⟨j, hEne j⟩ :=
-      (memJ j _).2 ⟨by simp, by simpa using hbdE j⟩
-    have hshort := hRr ⟨j, hEne j⟩ (fun i' ↦ hj i'.1) _ hs₀
-    rw [memJ, not_and, not_lt] at hshort
-    have h₀ : (bE j - ε : ℝ) ≤ γf ⟨bE j - ε, hbS' j⟩ :=
-      Subtype.coe_le_coe.2 (hγge ⟨bE j - ε, hbS' j⟩)
-    have hdγ := hshort (by change bE j ≤ (γf ⟨bE j - ε, hbS' j⟩ : ℝ) + ε; linarith)
-    have h₃ := hγle ⟨bE j - ε, hbS' j⟩
-    change _ ≤ bE j - ε + ε + ε at h₃
-    refine Set.eq_empty_iff_forall_notMem.2 fun t ⟨ht₁, ht₂⟩ ↦ ?_
-    rw [hE j] at ht₁ ht₂
-    have := WithTop.coe_lt_coe.1 (lt_of_lt_of_le ht₂.2 hdγ)
-    change t + ε < (γf ⟨bE j - ε, hbS' j⟩ : ℝ) + ε at this
-    have h₄ : bE j ≤ t - ε := ht₁.1
-    linarith
+    by_contra hnot
+    obtain ⟨ht₁, ht₂⟩ := hw _ (Set.nonempty_iff_ne_empty.2 hnot)
+    obtain ⟨-, -, hs⟩ := hW _ (hW₄ j)
+    set t := w ((E.bar j).erosion ε)
+    have hs' : t - ε - ε + ε ∈ E.bar j := by rwa [sub_add_cancel]
+    exact hRr ⟨j, ⟨_, hs⟩, hs'⟩ (fun i hij ↦ hj i.1 ⟨i.2, _, hij⟩) ⟨_, hs⟩ hs'
+      ((hN _ _ (hγν ⟨_, hs⟩) j).2 (by simpa using ht₂))
 
 /-- **The algebraic stability theorem.** For persistence modules over `ℝ` with barcode
-decompositions `D` and `E` having finitely many bars, all of the form `[b, d)`, the bottleneck
-distance between the barcodes is at most the interleaving distance between the modules. -/
+decompositions `D` and `E` having finitely many bars, the bottleneck distance between the
+barcodes is at most the interleaving distance between the modules. -/
 theorem bottleneckDist_le_interleavingDist (D : BarcodeDecomposition ι M)
-    (E : BarcodeDecomposition κ N) (hD : ∀ i, (D.bar i).IsIco) (hE : ∀ j, (E.bar j).IsIco) :
+    (E : BarcodeDecomposition κ N) :
     bottleneckDist D.bar E.bar ≤ interleavingDist M N :=
-  le_iInf₂ fun ε ⟨I⟩ ↦ bottleneckDist_le (exists_barcodeMatching_of_interleaving D E hD hE ε I)
+  le_iInf₂ fun ε ⟨I⟩ ↦ bottleneckDist_le (exists_barcodeMatching_of_interleaving D E ε I)
 
 end BarcodeDecomposition
