@@ -603,3 +603,26 @@ review after the fact. To reverse one, say so and it will be redone.
   always satisfy it.
 - **No `PseudoEMetricSpace` instance.** The objects are functors or families indexed by varying
   types, so an instance would need a bundled type of barcodes. The inequalities are what is used.
+
+### Duality for barcodes, and `k[t]` (Claude)
+- **The absolute/relative correspondence is stated with `t₀` and `t₁`, not with endpoints.** For a
+  filtration with `F t₀ = ⊥` and `F t₁ = A`, bars that miss `t₁` move up one degree, and bars that
+  contain `t₁` are replaced by their complements.
+  - **Alternative:** "bounded" and "unbounded" bars, with births and deaths.
+  - **Why:** it holds for every linear order and every type of interval, with no case distinctions.
+- **It is proved from the long exact sequence and uniqueness of barcodes**, not by decomposing the
+  filtered chain complex as in de Silva–Morozov–Vejdemo-Johansson. The general statements about
+  exact sequences of persistence modules are in `Lifespan.lean`.
+- **Relative cohomology is defined by `ChainComplex.HomCohomology`**, cohomology with coefficients
+  in an object of any `R`-linear category. The same definition serves the `k[t]` side.
+- **Persistence modules replace graded `k[t]`-modules.** `free k s` is `k[t]` with its generator in
+  degree `s`, and `Hom_{k[t]}(V, k[t])` is the family `s ↦ Hom(V, free k s)`.
+  - **Alternative:** Mathlib's graded modules over `Polynomial k`.
+  - **Why:** it works for real parameters, reuses the functor category (which is already abelian and
+    linear), and needs no translation between two notions of persistence module.
+- **The dual of a filtration is relative cohomology of `F_{<s}`, with a strict inequality.** This is
+  forced: a simplex born at `s` maps onto the generator of `free k s`. Half-open bars `[b, d)`
+  become `(b, d]`.
+- **`Ext` only for a single bar.** `Ext¹(k[b, d), free k s)` is computed with Mathlib's `Ext` and the
+  long exact sequence. A full universal coefficient theorem over `k[t]` is not proved, because the
+  barcode statement already follows from the duality theorem.

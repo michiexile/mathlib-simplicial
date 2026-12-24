@@ -103,6 +103,11 @@ MathlibSimplicial/
     GromovHausdorff.lean Rips stability for correspondences and Gromov–Hausdorff distance
     PersistentCohomology.lean  persistent cohomology and its barcode
     AbsoluteRelative.lean  mortal part of Hₘ(F) ≅ nascent part of Hₘ₊₁(A, F)
+    Lifespan.lean        bars of kernels, images and quotients of persistence modules
+    RelativeBarcode.lean  the barcode of relative homology from that of absolute homology
+    RelativeCohomology.lean  relative persistent cohomology and its barcode
+    GlobalDuality.lean   maps from the filtered chains into k[t] compute relative cohomology
+    GlobalDualityExt.lean  Hom and Ext¹ of a single bar into k[t]
   Combinatorics/
     SortedMatching.lean  rank-preserving matchings of finite families
 ```
@@ -174,8 +179,10 @@ Files marked "Status: planned" in their header are placeholders that fix where m
    2. *Distances* (done). The interleaving and bottleneck distances satisfy the triangle
       inequality; the bottleneck distance in terms of endpoints; barcodes at distance `0` are equal
       and the barcode is a complete invariant (`TDA/Distances.lean`).
-   3. *Duality*: the absolute/relative correspondence for barcodes, relative cohomology, and the
-      global duality over `k[t]`.
+   3. *Duality* (done). The absolute and the relative barcode determine each other
+      (`TDA/RelativeBarcode.lean`); relative persistent cohomology (`TDA/RelativeCohomology.lean`);
+      the global duality over `k[t]`, with its description by `Hom` and `Ext¹`
+      (`TDA/GlobalDuality.lean`, `TDA/GlobalDualityExt.lean`).
    4. *One cohomology theory*: compare the two definitions; nerve lemma, subdivision and induced
       maps for cohomology.
    5. *Stability for all interval types*.

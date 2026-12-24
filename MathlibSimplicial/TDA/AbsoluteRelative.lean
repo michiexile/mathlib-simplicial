@@ -33,8 +33,9 @@ here:
 
 Bauer–Schmahl define the mortal part as the kernel of the map to the colimit; we use `Hₘ(A)`
 directly, which is the colimit whenever the filtration reaches `A` (e.g. a finite filtration with
-last term `A`). Turning this isomorphism into the barcode statement needs the lifespan
-bookkeeping (which bars a kernel or cokernel keeps) and is not done here.
+last term `A`). The barcode statement needs in addition the lifespan bookkeeping: which bars a
+kernel or cokernel keeps. That is done in `Lifespan.lean`, and `RelativeBarcode.lean` states the
+correspondence for barcodes.
 
 The proof is pointwise exactness (`SSetPair.cokernelHomologyπIsoKernelHomologyMap`) plus
 naturality of the connecting map (`SSetPair.homologyδ_naturality`): no bases or decompositions
