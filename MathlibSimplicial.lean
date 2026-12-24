@@ -42,6 +42,12 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.MayerVi
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.RelativeConnecting
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.UniversalCoefficient
 public import MathlibSimplicial.Combinatorics.SortedMatching
+public import MathlibSimplicial.Algebra.Homology.HomCohomology
+public import MathlibSimplicial.TDA.GlobalDuality
+public import MathlibSimplicial.TDA.GlobalDualityExt
+public import MathlibSimplicial.TDA.Lifespan
+public import MathlibSimplicial.TDA.RelativeBarcode
+public import MathlibSimplicial.TDA.RelativeCohomology
 public import MathlibSimplicial.TDA.AbsoluteRelative
 public import MathlibSimplicial.TDA.Barcode
 public import MathlibSimplicial.TDA.Distances

@@ -43,8 +43,8 @@ direction. So (`PreAbstractSimplicialComplex.barcode_persistentCohomology`):
 with each bar `I ⊆ T` read as the same set in `Tᵒᵈ`. This is the result of de Silva, Morozov and
 Vejdemo-Johansson, *Dualities in persistent (co)homology* (2011), in the form "persistent
 cohomology is the pointwise (`Hom_k(-, k)`) dual". The other duality in that paper, the global
-one coming from `Hom_{k[t]}(-, k[t])`, which reverses the roles of births and deaths, is not
-formalized here.
+one coming from `Hom_{k[t]}(-, k[t])`, reverses the roles of births and deaths and gives relative
+cohomology; see `RelativeCohomology.lean` and `GlobalDuality.lean`.
 
 ## Main declarations
 
