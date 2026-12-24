@@ -33,8 +33,10 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.CohomologyRing
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.CupOne
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.CupProduct
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.ExtraDegeneracy
+public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.RelativeConnecting
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.UniversalCoefficient
 public import MathlibSimplicial.Combinatorics.SortedMatching
+public import MathlibSimplicial.TDA.AbsoluteRelative
 public import MathlibSimplicial.TDA.Barcode
 public import MathlibSimplicial.TDA.FunctionStability
 public import MathlibSimplicial.TDA.InducedMatching

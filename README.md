@@ -51,6 +51,8 @@ namespaces (`PreAbstractSimplicialComplex`, `SimpleGraph`, …) for the same rea
 ```
 MathlibSimplicial.lean                     root file; imports everything
 MathlibSimplicial/
+  AlgebraicTopology/SimplicialSet/Homology/
+    RelativeConnecting.lean  naturality of the connecting map of a pair; coker ≅ ker via δ
   AlgebraicTopology/SimplicialComplex/
     Faces.lean           vertices, facets, faces by dimension, f-vector, Euler characteristic
     Simplex.lean         full simplex, boundary, skeleta
@@ -84,6 +86,7 @@ MathlibSimplicial/
     Isometry.lean        the isometry theorem d_I = d_B
     FunctionStability.lean   stability of lower-star persistence
     RipsStability.lean   face filtrations; stability of Vietoris–Rips persistence
+    AbsoluteRelative.lean  mortal part of Hₘ(F) ≅ nascent part of Hₘ₊₁(A, F)
   Combinatorics/
     SortedMatching.lean  rank-preserving matchings of finite families
 ```
