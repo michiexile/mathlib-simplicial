@@ -62,16 +62,21 @@ MathlibSimplicial/
     Clique.lean          clique (flag) complex of a graph
     OrderComplex.lean    order complex of a poset, face poset
     ToSSet.lean          the bridge K ↦ K.toSSet
+    DiscreteMorse.lean   discrete vector fields, gradients, critical faces
     Homology/
       Basic.lean         homology of K via K.toSSet
       Cochains.lean      cochains, cohomology, and their bridge to K.toSSet
       Computations.lean  H₀, acyclicity of simplices, spheres
       Chains.lean        the oriented chain complex and its comparison with K.toSSet
       EulerPoincare.lean Euler–Poincaré formula
+      MorseInequalities.lean  weak and strong discrete Morse inequalities
   TDA/
     VietorisRips.lean    Vietoris–Rips and Čech complexes
     Persistence.lean     filtrations, persistence modules, persistent homology
-    NerveLemma.lean      nerve lemma and persistent nerve lemma
+    NerveLemma.lean      nerve lemma and its naturality
+    PersistentNerveLemma.lean  persistent nerve lemma for filtered covers
+    Barcode.lean         barcode decompositions of persistence modules: existence, uniqueness
+    PersistenceBarcode.lean  barcodes of persistent homology of finite filtrations
 ```
 
 Files marked "Status: planned" in their header are placeholders that fix where material will go.
@@ -82,18 +87,40 @@ Files marked "Status: planned" in their header are placeholders that fix where m
    simplex, boundary, skeleta (`Simplex.lean`); dimension (`Dimension.lean`); simplicial maps
    and the category of complexes (`SimplicialMap.lean`); cones (`Cone.lean`); closed stars and
    links (`Link.lean`); joins (`Join.lean`).
-2. **Clique and order complexes.** The standard sources of complexes in combinatorics and TDA.
-3. **Bridge to simplicial sets.** `K.toSSet` as a subcomplex of the nerve of the vertex order,
-   with nondegenerate simplices matching faces. Homology of `K` is then Mathlib's homology of
-   `K.toSSet`. The cochain side is set up the same way: cochains on `K` with a bridge to cochains
-   of `K.toSSet`.
-4. **First computations.** `H₀` counts components; simplices are acyclic; the boundary of the
-   `n`-simplex has the homology of `Sⁿ⁻¹`.
-5. **Concrete chains and Euler–Poincaré.** The textbook oriented chain complex, its comparison
-   with the bridged one, and `χ(K) = ∑ (-1)ⁿ fₙ = ∑ (-1)ⁿ βₙ` over a field.
-6. **First TDA layer.** Vietoris–Rips complexes, filtrations and persistence modules; then one of
-   the barcode structure theorem, the nerve lemma together with the persistent nerve lemma, or
-   discrete Morse collapses.
+2. **Clique and order complexes** (done). Clique complexes, 1-skeleton graphs and flag complexes
+   (`Clique.lean`); order complexes, comparability graphs, face posets and barycentric
+   subdivision (`OrderComplex.lean`).
+3. **Bridge to simplicial sets** (done). `K.toSSet` as a subcomplex of the nerve of the vertex
+   order, with nondegenerate simplices matching faces (`ToSSet.lean`). Homology of `K` is
+   Mathlib's homology of `K.toSSet`, functorial on the poset of complexes (`Homology/Basic.lean`).
+   Cochains and cohomology are defined for every simplicial set as `Hom(C•(X; R), M)` and pulled
+   back to complexes, with cohomology contravariant (`Homology/Cochains.lean`).
+4. **First computations** (done). Cones and simplices are acyclic, via an extra degeneracy
+   (`Homology/Acyclic.lean`). `H₀` is free on the connected components of the 1-skeleton,
+   homology vanishes above the dimension, and the boundary of a simplex has the homology of a
+   sphere (`Homology/Computations.lean`, using the normalized chains of `Homology/Chains.lean`).
+5. **Concrete chains and Euler–Poincaré** (done). The normalized chains of `K.toSSet` are the
+   textbook oriented chains, one summand per face, with the alternating-sum boundary formula
+   (`Homology/Chains.lean`). `χ(K) = ∑ (-1)ⁿ fₙ = ∑ (-1)ⁿ βₙ` over any field
+   (`Homology/EulerPoincare.lean`, from a general Euler–Poincaré formula for chain complexes of
+   vector spaces in `Algebra/Homology/EulerPoincare.lean`).
+6. **First TDA layer** (in progress). Vietoris–Rips and Čech complexes with
+   `VR(r) ⊆ Čech(r) ⊆ VR(2r)` (`TDA/VietorisRips.lean`); filtrations, sublevel filtrations,
+   persistent homology as a persistence module `T ⥤ C`, persistent Betti numbers, and
+   interleavings, including the Čech–Rips interleaving (`TDA/Persistence.lean`). Oriented
+   chains as finitely supported functions (`Homology/Oriented.lean`) and the acyclic carrier
+   theorem (`Homology/AcyclicCarrier.lean`), giving acyclicity of cones with any apex
+   (`Homology/AcyclicSubcomplex.lean`). Barycentric subdivision preserves homology
+   (`Homology/Subdivision.lean`), and the **nerve lemma** for finite covers by subcomplexes with
+   acyclic intersections (`TDA/NerveLemma.lean`), together with the **persistent nerve lemma**
+   for filtered covers (`TDA/PersistentNerveLemma.lean`). The **barcode structure theorem**:
+   persistence modules over a finite linear order, and anything pulled back from one, split
+   into bars, and the barcode is determined by the rank invariant (`TDA/Barcode.lean`); in
+   particular persistent homology of any finite filtration has a unique barcode, which counts
+   persistent Betti numbers (`TDA/PersistenceBarcode.lean`). **Discrete Morse theory**:
+   discrete vector fields and gradients, `χ(K) = ∑ (-1)ⁿ mₙ` (`DiscreteMorse.lean`), and the
+   weak and strong Morse inequalities (`Homology/MorseInequalities.lean`). Next: the Morse
+   complex and collapses, and stability of barcodes.
 
 Topological combinatorics (Sperner, Tucker, Kneser) is on hold for now.
 
