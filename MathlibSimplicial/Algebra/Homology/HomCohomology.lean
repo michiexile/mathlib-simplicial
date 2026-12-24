@@ -6,6 +6,7 @@ Authors: Mikael Vejdemo-Johansson
 module
 
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.UniversalCoefficient
+public import Mathlib.Algebra.Homology.Homotopy
 
 /-!
 # Cohomology of a chain complex, element by element
@@ -45,6 +46,8 @@ a fixed morphism is then the linear map `CategoryTheory.Linear.leftComp`.
 * `ChainComplex.homCocycles`, `ChainComplex.homCoboundaries`, `ChainComplex.HomCohomology`.
 * `ChainComplex.HomCohomology.map`, `ChainComplex.HomCohomology.mapCoeff`: functoriality in the
   complex and in the coefficients.
+* `ChainComplex.HomCohomology.map_eq_of_homotopy`,
+  `ChainComplex.HomCohomology.equivOfHomotopyEquiv`: homotopy invariance.
 * `ChainComplex.HomCohomology.congr`: compatible isomorphisms of cochain modules induce an
   isomorphism on cohomology.
 * `ChainComplex.homCohomologyEquivDual`: over a field, `Hⁿ(C; k) ≃ Hom_k(Hₙ(C), k)`.
@@ -78,6 +81,19 @@ theorem mem_homCocycles {φ : C.X n ⟶ M} :
 variable {R C M n} in
 theorem mem_homCoboundaries {φ : C.X n ⟶ M} :
     φ ∈ C.homCoboundaries R M n ↔ ∃ ψ, C.d n ((ComplexShape.down ℕ).next n) ≫ ψ = φ := Iff.rfl
+
+variable {R C M n} in
+/-- Coboundaries, with the lower degree `j` given separately. -/
+theorem mem_homCoboundaries_iff {j : ℕ} (hj : (ComplexShape.down ℕ).next n = j) {φ : C.X n ⟶ M} :
+    φ ∈ C.homCoboundaries R M n ↔ ∃ ψ, C.d n j ≫ ψ = φ := by
+  subst hj
+  rfl
+
+variable {R C M} in
+/-- There are no nonzero coboundaries in degree `0`. -/
+theorem mem_homCoboundaries_zero {φ : C.X 0 ⟶ M} : φ ∈ C.homCoboundaries R M 0 ↔ φ = 0 := by
+  rw [mem_homCoboundaries_iff ChainComplex.next_nat_zero, C.shape 0 0 (by simp)]
+  simp only [Limits.zero_comp, eq_comm, exists_const]
 
 theorem homCoboundaries_le_homCocycles : C.homCoboundaries R M n ≤ C.homCocycles R M n := by
   rintro _ ⟨ψ, rfl⟩
@@ -143,6 +159,32 @@ theorem map_comp (f : C ⟶ C') (g : C' ⟶ C'') : map R (f ≫ g) M n = map R f
   rw [LinearMap.comp_apply, map_mk, map_mk, map_mk]
   congr 1
   simp
+
+/-- Chain homotopic maps induce the same map on cohomology. If `f - g = d h + h d` and `φ` is a
+cocycle, then `f ≫ φ - g ≫ φ` is `d ≫ (h ≫ φ)`, because `h d ≫ φ = 0`. -/
+theorem map_eq_of_homotopy {f g : C ⟶ C'} (h : Homotopy f g) (M : 𝒞) (n : ℕ) :
+    map R f M n = map R g M n := by
+  refine LinearMap.ext fun a ↦ ?_
+  obtain ⟨φ, hφ, rfl⟩ := mk_surjective R a
+  rw [map_mk, map_mk, mk_eq_mk_iff, mem_homCoboundaries]
+  refine ⟨h.hom ((ComplexShape.down ℕ).next n) n ≫ φ, ?_⟩
+  have hprev : (ComplexShape.down ℕ).prev n = n + 1 := (ComplexShape.down ℕ).prev_eq' rfl
+  have h₂ : prevD n h.hom ≫ φ = 0 := by
+    rw [prevD_eq h.hom (show (ComplexShape.down ℕ).Rel (n + 1) n from rfl), Category.assoc, hφ,
+      Limits.comp_zero]
+  rw [h.comm n, Preadditive.add_comp, Preadditive.add_comp, h₂, add_zero, add_sub_cancel_right]
+  exact (Category.assoc _ _ _).symm
+
+/-- A chain homotopy equivalence induces an isomorphism on cohomology, with any coefficients. -/
+noncomputable def equivOfHomotopyEquiv (e : HomotopyEquiv C C') (M : 𝒞) (n : ℕ) :
+    HomCohomology R C' M n ≃ₗ[R] HomCohomology R C M n :=
+  LinearEquiv.ofLinearMap (map R e.hom M n) (map R e.inv M n)
+    (by rw [← map_comp, map_eq_of_homotopy R e.homotopyHomInvId, map_id])
+    (by rw [← map_comp, map_eq_of_homotopy R e.homotopyInvHomId, map_id])
+
+@[simp]
+theorem equivOfHomotopyEquiv_apply (e : HomotopyEquiv C C') (a : HomCohomology R C' M n) :
+    equivOfHomotopyEquiv R e M n a = map R e.hom M n a := rfl
 
 /-- A map `g : M ⟶ M'` of coefficients induces a map on cohomology, in the same direction. -/
 noncomputable def mapCoeff (g : M ⟶ M') : HomCohomology R C M n →ₗ[R] HomCohomology R C M' n :=

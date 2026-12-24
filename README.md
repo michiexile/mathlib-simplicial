@@ -59,6 +59,7 @@ MathlibSimplicial/
     CupOne.lean          Steenrod's cup-1 product
     CohomologyRing.lean  cup product on cohomology, graded commutativity
     UniversalCoefficient.lean  cohomology is the dual of homology over a field
+    CohomologyComparison.lean  the definitions of cohomology agree
   AlgebraicTopology/SimplicialComplex/
     Faces.lean           vertices, facets, faces by dimension, f-vector, Euler characteristic
     Simplex.lean         full simplex, boundary, skeleta
@@ -81,6 +82,7 @@ MathlibSimplicial/
       VertexOrder.lean   homology is independent of the vertex order; the homology functor
       Reduced.lean       reduced homology and criteria for acyclicity
       MayerVietoris.lean Mayer–Vietoris sequence and excision for complexes
+      CohomologyMaps.lean  maps, vertex order and subdivision for cohomology
       CupProduct.lean    the cup product on the cohomology of a complex
       EulerPoincare.lean Euler–Poincaré formula
       MorseInequalities.lean  weak and strong discrete Morse inequalities
@@ -90,6 +92,7 @@ MathlibSimplicial/
     VietorisRips.lean    Vietoris–Rips and Čech complexes
     Persistence.lean     filtrations, persistence modules, persistent homology
     NerveLemma.lean      nerve lemma and its naturality
+    NerveLemmaCohomology.lean  nerve lemma for cohomology, with naturality
     PersistentNerveLemma.lean  persistent nerve lemma for filtered covers
     Barcode.lean         barcode decompositions of persistence modules: existence, uniqueness
     PersistenceBarcode.lean  barcodes of persistent homology of finite filtrations
@@ -183,8 +186,10 @@ Files marked "Status: planned" in their header are placeholders that fix where m
       (`TDA/RelativeBarcode.lean`); relative persistent cohomology (`TDA/RelativeCohomology.lean`);
       the global duality over `k[t]`, with its description by `Hom` and `Ext¹`
       (`TDA/GlobalDuality.lean`, `TDA/GlobalDualityExt.lean`).
-   4. *One cohomology theory*: compare the two definitions; nerve lemma, subdivision and induced
-      maps for cohomology.
+   4. *One cohomology theory* (done). The definitions agree
+      (`SimplicialSet/CohomologyComparison.lean`); induced maps, contiguity, vertex order and
+      subdivision for cohomology (`Homology/CohomologyMaps.lean`); the nerve lemma for cohomology
+      over any commutative ring (`TDA/NerveLemmaCohomology.lean`).
    5. *Stability for all interval types*.
    6. *Čech and cohomology stability*, with Jung's theorem.
    7. *Morse theory*: filtered complexes, discrete Morse functions, collapses.

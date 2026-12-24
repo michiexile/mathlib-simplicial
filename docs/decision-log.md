@@ -626,3 +626,16 @@ review after the fact. To reverse one, say so and it will be redone.
 - **`Ext` only for a single bar.** `Ext¹(k[b, d), free k s)` is computed with Mathlib's `Ext` and the
   long exact sequence. A full universal coefficient theorem over `k[t]` is not proved, because the
   barcode statement already follows from the duality theorem.
+
+### One cohomology theory (Claude)
+- **Both definitions stay, with a proved isomorphism.** `SSet.cohomology` (homology of a `Hom`
+  complex, any coefficients) and `SSet.Cohomology` (functions on simplices, with cup product) are
+  compared through `ChainComplex.HomCohomology`.
+  - **Alternative:** remove one of them.
+  - **Why:** each has uses the other does not: arbitrary coefficient categories and Mathlib's API
+    on one side, explicit elements and products on the other.
+- **Theorems for cohomology come from chain homotopy equivalences.** The homology proofs already
+  construct chain maps and homotopies. These are now named definitions
+  (`homotopyEquivBarycentricSubdivision`, `nerveHomotopyEquiv`, `Contiguous.homotopy`), and applying
+  `Hom(-, R)` to them gives cohomology over every commutative ring.
+  - **Alternative:** dualize the homology isomorphisms, which only works over a field.

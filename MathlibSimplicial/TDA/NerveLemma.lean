@@ -276,6 +276,25 @@ theorem toNerveCarrier_le_nerveCarrierN {D : Finset (Colex (Finset I))}
   rw [ofColex_toColex]
   exact fun i hi ↦ mem_coverIndex.2 ((hSD.2.1 x hx).2 i hi)
 
+/-- The chain homotopy equivalence between the subdivisions of `K` and of the nerve, given by the
+two carriers. -/
+noncomputable def nerveHomotopyEquivSubdivision :
+    HomotopyEquiv (K.barycentricSubdivision.orientedChainComplex R)
+      ((coverNerve U).barycentricSubdivision.orientedChainComplex R) :=
+  AcyclicCarrier.homotopyEquiv (toNerveCarrier hcov R) (ofNerveCarrier hle R hacyc)
+    (nerveCarrierK hle hcov R hacyc) (nerveCarrierN U R)
+    (fun _ hS ↦ mem_nerveCarrierK hle hcov R hacyc hS) (fun _ hD ↦ mem_nerveCarrierN R hD)
+    (fun _ hS _ _ hDS ↦ ofNerveCarrier_le_nerveCarrierK hle hcov R hacyc hS hDS)
+    (fun _ hD _ hS hSD ↦ toNerveCarrier_le_nerveCarrierN hle hcov R hacyc hD hS hSD)
+
+/-- **The nerve lemma, on the level of chains**: under the hypotheses of the nerve lemma, the
+oriented chain complexes of `K` and of the nerve are chain homotopy equivalent. -/
+noncomputable def nerveHomotopyEquiv :
+    HomotopyEquiv (K.orientedChainComplex R) ((coverNerve U).orientedChainComplex R) :=
+  (K.homotopyEquivBarycentricSubdivision R).trans
+    ((nerveHomotopyEquivSubdivision hle hcov R hacyc).trans
+      ((coverNerve U).homotopyEquivBarycentricSubdivision R).symm)
+
 /-- **The nerve lemma.** Let `U i` be a finite family of subcomplexes covering `K` (every face of
 `K` lies in some `U i`). If every nonempty intersection `⋂_{i ∈ J} U i` is acyclic, then `K` and
 the nerve of the cover have isomorphic homology. -/
@@ -317,6 +336,31 @@ noncomputable def nerveComparisonCarrier :
   isAcyclicIn' _ hS := isAcyclicIn_barycentricSubdivisionAbove R
     (coverNerve_mono hUU' (coverIndex_mem_coverNerve hcov (sup_mem hS)))
 
+theorem toNerveCarrier_le_nerveComparisonCarrier (S : Finset (Colex (Finset ι)))
+    (hS : S ∈ K.barycentricSubdivision) :
+    (toNerveCarrier hcov R) S ≤ (nerveComparisonCarrier hUU' hcov R) S := by
+  intro T hT
+  obtain ⟨hTne, hTsub⟩ := mem_simplex.1 hT
+  refine ⟨barycentricSubdivision_mono (coverNerve_mono hUU')
+    ((coverNerve U).barycentricSubdivision.mem_of_subset (nerveChain_mem hcov hS) hTsub hTne),
+    fun y hy ↦ ?_⟩
+  obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 (hTsub hy)
+  rw [ofColex_toColex]
+  exact coverIndex_anti (K.nonempty_of_mem (hS.2.1 x hx)) (subset_sup hx)
+
+include hKK' in
+theorem toNerveCarrier_le_nerveComparisonCarrier' (S : Finset (Colex (Finset ι)))
+    (hS : S ∈ K.barycentricSubdivision) :
+    (toNerveCarrier hcov' R) S ≤ (nerveComparisonCarrier hUU' hcov R) S := by
+  intro T hT
+  obtain ⟨hTne, hTsub⟩ := mem_simplex.1 hT
+  refine ⟨(coverNerve U').barycentricSubdivision.mem_of_subset
+    (nerveChain_mem hcov' (barycentricSubdivision_mono hKK' hS)) hTsub hTne, fun y hy ↦ ?_⟩
+  obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 (hTsub hy)
+  rw [ofColex_toColex]
+  exact fun i hi ↦ mem_coverIndex.2 (hUU' i (mem_coverIndex.1
+    (coverIndex_anti (K.nonempty_of_mem (hS.2.1 x hx)) (subset_sup hx) hi)))
+
 include hUU' hKK' hcov' in
 /-- **The persistent nerve lemma**: the nerve isomorphism is natural for inclusions of covered
 complexes. If `K ≤ K'` and `U i ≤ U' i` for all `i`, the square formed by the nerve
@@ -340,31 +384,19 @@ theorem nerveLemma_naturality (n : ℕ) :
     (hL' := fun _ hD ↦ mem_nerveCarrierN R hD)
     (hKc' := fun _ hS _ _ hDS ↦ ofNerveCarrier_le_nerveCarrierK hle' hcov' R hacyc' hS hDS)
     (hLc' := fun _ hD _ hS hSD ↦ toNerveCarrier_le_nerveCarrierN hle' hcov' R hacyc' hD hS hSD)
-    (nerveComparisonCarrier hUU' hcov R) (fun S hS T hT ↦ ?_) (fun S hS T hT ↦ ?_) n
-  · have e1 := homologyIsoBarycentricSubdivision_naturality R hKK' n
-    have e3 := homologyIsoBarycentricSubdivision_naturality R (coverNerve_mono hUU') n
-    have e3' : ((coverNerve U).homologyIsoBarycentricSubdivision R n).inv ≫
-        PreAbstractSimplicialComplex.homologyMap (ModuleCat.of R R) (coverNerve_mono hUU') n =
-        PreAbstractSimplicialComplex.homologyMap (ModuleCat.of R R)
-          (barycentricSubdivision_mono (coverNerve_mono hUU')) n ≫
-          ((coverNerve U').homologyIsoBarycentricSubdivision R n).inv := by
-      rw [Iso.inv_comp_eq, reassoc_of% e3, Iso.hom_inv_id, Category.comp_id]
-    simp only [nerveLemma, Iso.trans_hom, Iso.symm_hom, Category.assoc]
-    rw [e3', reassoc_of% e2, reassoc_of% e1]
-  · obtain ⟨hTne, hTsub⟩ := mem_simplex.1 hT
-    refine ⟨barycentricSubdivision_mono (coverNerve_mono hUU')
-      ((coverNerve U).barycentricSubdivision.mem_of_subset (nerveChain_mem hcov hS) hTsub hTne),
-      fun y hy ↦ ?_⟩
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 (hTsub hy)
-    rw [ofColex_toColex]
-    exact coverIndex_anti (K.nonempty_of_mem (hS.2.1 x hx)) (subset_sup hx)
-  · obtain ⟨hTne, hTsub⟩ := mem_simplex.1 hT
-    refine ⟨(coverNerve U').barycentricSubdivision.mem_of_subset
-      (nerveChain_mem hcov' (barycentricSubdivision_mono hKK' hS)) hTsub hTne, fun y hy ↦ ?_⟩
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 (hTsub hy)
-    rw [ofColex_toColex]
-    exact fun i hi ↦ mem_coverIndex.2 (hUU' i (mem_coverIndex.1
-      (coverIndex_anti (K.nonempty_of_mem (hS.2.1 x hx)) (subset_sup hx) hi)))
+    (nerveComparisonCarrier hUU' hcov R)
+    (toNerveCarrier_le_nerveComparisonCarrier hUU' hcov R)
+    (toNerveCarrier_le_nerveComparisonCarrier' hUU' hKK' hcov hcov' R) n
+  have e1 := homologyIsoBarycentricSubdivision_naturality R hKK' n
+  have e3 := homologyIsoBarycentricSubdivision_naturality R (coverNerve_mono hUU') n
+  have e3' : ((coverNerve U).homologyIsoBarycentricSubdivision R n).inv ≫
+      PreAbstractSimplicialComplex.homologyMap (ModuleCat.of R R) (coverNerve_mono hUU') n =
+      PreAbstractSimplicialComplex.homologyMap (ModuleCat.of R R)
+        (barycentricSubdivision_mono (coverNerve_mono hUU')) n ≫
+        ((coverNerve U').homologyIsoBarycentricSubdivision R n).inv := by
+    rw [Iso.inv_comp_eq, reassoc_of% e3, Iso.hom_inv_id, Category.comp_id]
+  simp only [nerveLemma, Iso.trans_hom, Iso.symm_hom, Category.assoc]
+  rw [e3', reassoc_of% e2, reassoc_of% e1]
 
 end Naturality
 

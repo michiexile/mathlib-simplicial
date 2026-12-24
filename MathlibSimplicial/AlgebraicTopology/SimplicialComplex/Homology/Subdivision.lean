@@ -196,16 +196,23 @@ def subdivisionSimplexCarrier : AcyclicCarrier R K.barycentricSubdivision K.bary
       (barycentricSubdivision_mono ((simplex_le_iff (K.nonempty_of_mem (sup_mem hS))).2
         (sup_mem hS)))
 
-/-- **Barycentric subdivision does not change homology.** -/
-noncomputable def homologyIsoBarycentricSubdivision (n : ℕ) :
-    K.homology (ModuleCat.of R R) n ≅ K.barycentricSubdivision.homology (ModuleCat.of R R) n :=
-  AcyclicCarrier.homologyIso (toSubdivisionCarrier K R) (ofSubdivisionCarrier K R)
+/-- The oriented chains of `K` and of its barycentric subdivision are chain homotopy
+equivalent. -/
+noncomputable def homotopyEquivBarycentricSubdivision :
+    HomotopyEquiv (K.orientedChainComplex R) (K.barycentricSubdivision.orientedChainComplex R) :=
+  AcyclicCarrier.homotopyEquiv (toSubdivisionCarrier K R) (ofSubdivisionCarrier K R)
     (simplexCarrier K R) (subdivisionSimplexCarrier K R)
     (fun _ hs ↦ self_mem_simplex (K.nonempty_of_mem hs))
     (fun _ hS ↦ ⟨hS.1, fun x hx ↦ mem_simplex.2 ⟨K.nonempty_of_mem (hS.2.1 x hx), subset_sup hx⟩,
       hS.2.2⟩)
     (fun _ _ _ _ hT ↦ simplex_mono (Finset.sup_le fun x hx ↦ (mem_simplex.1 (hT.2.1 x hx)).2))
-    (fun _ _ _ _ ht ↦ barycentricSubdivision_mono (simplex_mono (mem_simplex.1 ht).2)) n
+    (fun _ _ _ _ ht ↦ barycentricSubdivision_mono (simplex_mono (mem_simplex.1 ht).2))
+
+/-- **Barycentric subdivision does not change homology.** -/
+noncomputable def homologyIsoBarycentricSubdivision (n : ℕ) :
+    K.homology (ModuleCat.of R R) n ≅ K.barycentricSubdivision.homology (ModuleCat.of R R) n :=
+  K.homologyIsoOriented R n ≪≫ (K.homotopyEquivBarycentricSubdivision R).toHomologyIso n ≪≫
+    (K.barycentricSubdivision.homologyIsoOriented R n).symm
 
 variable {K} in
 /-- The isomorphism `H(K) ≅ H(sd K)` is natural for inclusions. -/
