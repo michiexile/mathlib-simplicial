@@ -51,6 +51,7 @@ namespaces (`PreAbstractSimplicialComplex`, `SimpleGraph`, …) for the same rea
 ```
 MathlibSimplicial.lean                     root file; imports everything
 MathlibSimplicial/
+  Algebra/Homology/      general homological algebra: Morse reductions, classes of cycles, …
   AlgebraicTopology/SimplicialSet/Homology/
     RelativeConnecting.lean  naturality of the connecting map of a pair; coker ≅ ker via δ
     MayerVietoris.lean       Mayer–Vietoris sequence and excision for simplicial sets
@@ -125,6 +126,8 @@ MathlibSimplicial/
     Jung.lean            Jung's theorem on the radius of a set of given diameter
   Combinatorics/
     SortedMatching.lean  rank-preserving matchings of finite families
+  Examples/
+    Computation.lean     torus, projective plane, and the Rips barcode of a square, by evaluation
 ```
 
 Files marked "Status: planned" in their header are placeholders that fix where material will go.
