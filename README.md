@@ -104,6 +104,8 @@ MathlibSimplicial/
     RipsStability.lean   face filtrations; stability of Vietoris–Rips persistence
     PersistentContiguity.lean  interleavings from vertex maps between different vertex types
     GromovHausdorff.lean Rips stability for correspondences and Gromov–Hausdorff distance
+    CechStability.lean   stability of Čech persistence, for the Hausdorff distance
+    CechRips.lean        Čech versus Rips persistence, with the constant from Jung's theorem
     PersistentCohomology.lean  persistent cohomology and its barcode
     AbsoluteRelative.lean  mortal part of Hₘ(F) ≅ nascent part of Hₘ₊₁(A, F)
     Lifespan.lean        bars of kernels, images and quotients of persistence modules
@@ -111,6 +113,9 @@ MathlibSimplicial/
     RelativeCohomology.lean  relative persistent cohomology and its barcode
     GlobalDuality.lean   maps from the filtered chains into k[t] compute relative cohomology
     GlobalDualityExt.lean  Hom and Ext¹ of a single bar into k[t]
+    CohomologyStability.lean  stability of persistent cohomology and of relative persistence
+  Analysis/InnerProductSpace/
+    Jung.lean            Jung's theorem on the radius of a set of given diameter
   Combinatorics/
     SortedMatching.lean  rank-preserving matchings of finite families
 ```
@@ -193,7 +198,11 @@ Files marked "Status: planned" in their header are placeholders that fix where m
    5. *Stability for all interval types* (done). The stability and isometry theorems hold for
       finite barcodes with bars of any kind: open, closed or unbounded at either end
       (`TDA/Stability.lean`, `TDA/Isometry.lean`).
-   6. *Čech and cohomology stability*, with Jung's theorem.
+   6. *Čech and cohomology stability* (done). Stability of Čech persistence for the Hausdorff
+      distance (`TDA/CechStability.lean`); **Jung's theorem**
+      (`Analysis/InnerProductSpace/Jung.lean`) and the comparison of Čech and Rips barcodes in
+      metric, inner product and `d`-dimensional Euclidean spaces (`TDA/CechRips.lean`); stability
+      of persistent cohomology and relative persistence (`TDA/CohomologyStability.lean`).
    7. *Morse theory*: filtered complexes, discrete Morse functions, collapses.
    8. *Computation*: verified Betti numbers and barcodes.
    9. *Crawley-Boevey's theorem* on pointwise finite-dimensional persistence modules.

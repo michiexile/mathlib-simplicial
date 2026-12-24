@@ -655,3 +655,18 @@ review after the fact. To reverse one, say so and it will be redone.
     since it never mentions endpoints.
 - **`IsIco` stays**, for the theorems that say which filtrations have `[b, d)` bars and for
   "barcodes at distance `0` are equal", which is false without a convention on endpoints.
+
+### Čech stability, Jung's theorem, cohomology stability (Claude)
+- **Jung's theorem is proved by maximizing the variance** `∑ wᵢ ‖pᵢ - z‖²` over weights `w`, not by
+  studying the smallest enclosing ball.
+  - **Why:** the simplex of weights is compact, so the maximum exists in any inner product space,
+    and the estimate needs only Cauchy–Schwarz. The usual proof needs existence of the smallest
+    ball and a separation argument to show that its center is in the convex hull.
+  - Helly's theorem (in Mathlib) reduces `d`-dimensional clouds to `d + 1` points.
+  - The equality case (regular simplices) is not proved.
+- **Čech and Rips barcodes are compared on a logarithmic scale**, with the error split evenly over
+  the two inclusions, which gives `(log ϑ) / 2`.
+  - **Alternative:** a notion of multiplicative interleaving distance. It would duplicate the
+    additive theory; substituting `r = eᵗ` reuses it.
+- **Persistent cohomology is compared after negating the parameter** (`PersistenceModule.negate`),
+  so that both sides are modules over `ℝ`. The barcode statements also hold without negating.
