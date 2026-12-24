@@ -100,6 +100,7 @@ MathlibSimplicial/
     NerveLemmaCohomology.lean  nerve lemma for cohomology, with naturality
     PersistentNerveLemma.lean  persistent nerve lemma for filtered covers
     Barcode.lean         barcode decompositions of persistence modules: existence, uniqueness
+    CrawleyBoevey.lean   infinite barcodes: existence and uniqueness (Crawley-Boevey)
     PersistenceBarcode.lean  barcodes of persistent homology of finite filtrations
     InducedMatching.lean the induced matching theorem (Bauer–Lesnick)
     Stability.lean       interleaving and bottleneck distances, algebraic stability
@@ -223,7 +224,8 @@ Files marked "Status: planned" in their header are placeholders that fix where m
       the persistence algorithm with a proof that its checked results are correct
       (`TDA/Computation.lean`); the torus, the projective plane over two fields and the
       Vietoris–Rips barcode of a square (`Examples/Computation.lean`).
-   9. *Crawley-Boevey's theorem* on pointwise finite-dimensional persistence modules.
+   9. *Crawley-Boevey's theorem* (done). Every pointwise finite-dimensional persistence module over
+      a linear order has a barcode, possibly infinite, and it is unique (`TDA/CrawleyBoevey.lean`).
    10. *More nerve lemmas*: unions of balls, using singular homology, and persistent versions.
 
 Topological combinatorics (Sperner, Tucker, Kneser) is on hold for now.

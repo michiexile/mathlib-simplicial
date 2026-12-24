@@ -704,3 +704,20 @@ review after the fact. To reverse one, say so and it will be redone.
   each complex. A chain then does not change when the complex grows, and "the same cycle" makes sense
   along a filtration.
 - **Examples are a part of the library** (`MathlibSimplicial/Examples/`), so CI checks them.
+
+### Crawley-Boevey's theorem (Claude)
+- **A direct proof: split off one bar, then use Zorn's lemma on pairs of a set of bars and a
+  complement.**
+  - **Alternative 1:** Crawley-Boevey's original proof by functorial filtrations. It needs a
+    countability condition on the order for the inverse limits, and much counting of subquotients.
+  - **Alternative 2:** Botnan and Crawley-Boevey: first decompose into indecomposables with local
+    endomorphism rings, then classify these. More general (any small category), but it needs a theory
+    of indecomposable modules.
+  - **Why:** inverse limits of finite-dimensional spaces can be replaced by direct limits of the
+    duals, for which extending functionals is elementary. No condition on the order is needed.
+- **The existing definition of a barcode decomposition is used unchanged**: it already allowed
+  infinitely many bars. Uniqueness for infinite barcodes is stated as a bijection between the index
+  sets that preserves bars, since `BarcodeDecomposition.barcode` is a multiset only for finitely many
+  bars.
+- **Stability for infinite barcodes is not included.** It would need an infinite version of the
+  matching argument.
