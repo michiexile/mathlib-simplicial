@@ -52,7 +52,13 @@ namespaces (`PreAbstractSimplicialComplex`, `SimpleGraph`, …) for the same rea
 MathlibSimplicial.lean                     root file; imports everything
 MathlibSimplicial/
   Algebra/Homology/      general homological algebra: Morse reductions, classes of cycles, …
+  AlgebraicTopology/SingularHomology/
+    AffineChains.lean    affine chains, their barycentric subdivision, and how fast simplices shrink
+    Subdivision.lean     the small simplices theorem for open covers
+    Acyclic.lean         spaces with vanishing reduced homology up to a degree
+    Nerve.lean           nerve lemma for open covers of topological spaces, with naturality
   AlgebraicTopology/SimplicialSet/Homology/
+    ChainBasis.lean          the simplices as a basis of the chains
     RelativeConnecting.lean  naturality of the connecting map of a pair; coker ≅ ker via δ
     MayerVietoris.lean       Mayer–Vietoris sequence and excision for simplicial sets
   AlgebraicTopology/SimplicialSet/
@@ -92,6 +98,7 @@ MathlibSimplicial/
       MorseComplex.lean  the discrete Morse complex is chain homotopy equivalent to chains
       MorseCochains.lean the Morse cochain complex computes cohomology
       Collapse.lean      collapses are chain homotopy equivalences
+      LabelledNerve.lean nerve lemma for chain complexes whose basis is labelled by a cover
       AmbientChains.lean homology described by explicit cycles and boundaries
   TDA/
     VietorisRips.lean    Vietoris–Rips and Čech complexes
@@ -99,6 +106,8 @@ MathlibSimplicial/
     NerveLemma.lean      nerve lemma and its naturality
     NerveLemmaCohomology.lean  nerve lemma for cohomology, with naturality
     PersistentNerveLemma.lean  persistent nerve lemma for filtered covers
+    NerveLemmaConnected.lean  nerve lemma when intersections are acyclic only up to a degree
+    UnionOfBalls.lean    persistent homology of unions of balls is Čech persistence
     Barcode.lean         barcode decompositions of persistence modules: existence, uniqueness
     CrawleyBoevey.lean   infinite barcodes: existence and uniqueness (Crawley-Boevey)
     PersistenceBarcode.lean  barcodes of persistent homology of finite filtrations
@@ -226,7 +235,12 @@ Files marked "Status: planned" in their header are placeholders that fix where m
       Vietoris–Rips barcode of a square (`Examples/Computation.lean`).
    9. *Crawley-Boevey's theorem* (done). Every pointwise finite-dimensional persistence module over
       a linear order has a barcode, possibly infinite, and it is unique (`TDA/CrawleyBoevey.lean`).
-   10. *More nerve lemmas*: unions of balls, using singular homology, and persistent versions.
+   10. *More nerve lemmas* (done). The small simplices theorem for singular homology
+      (`SingularHomology/Subdivision.lean`), and from it the nerve lemma for open covers, natural
+      in the cover (`SingularHomology/Nerve.lean`). The persistent homology of the union of balls
+      around a point cloud in a normed space is that of the Čech filtration
+      (`TDA/UnionOfBalls.lean`). Versions for intersections that are acyclic only up to a degree
+      (`TDA/NerveLemmaConnected.lean`).
 
 Topological combinatorics (Sperner, Tucker, Kneser) is on hold for now.
 

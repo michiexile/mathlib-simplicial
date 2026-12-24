@@ -2,6 +2,7 @@
 -- Keep the list sorted and add every new file here.
 module
 
+public import MathlibSimplicial.Algebra.Homology.CarriedMaps
 public import MathlibSimplicial.Algebra.Homology.CycleClass
 public import MathlibSimplicial.Algebra.Homology.EulerPoincare
 public import MathlibSimplicial.Algebra.Homology.HomCohomology
@@ -26,6 +27,7 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Com
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.CupProduct
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.EulerPoincare
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Functoriality
+public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.LabelledNerve
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.MayerVietoris
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.MorseCochains
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.MorseComplex
@@ -45,10 +47,15 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.CohomologyCompar
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.CohomologyRing
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.CupOne
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.CupProduct
+public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.ChainBasis
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.ExtraDegeneracy
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.MayerVietoris
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.RelativeConnecting
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.UniversalCoefficient
+public import MathlibSimplicial.AlgebraicTopology.SingularHomology.Acyclic
+public import MathlibSimplicial.AlgebraicTopology.SingularHomology.AffineChains
+public import MathlibSimplicial.AlgebraicTopology.SingularHomology.Nerve
+public import MathlibSimplicial.AlgebraicTopology.SingularHomology.Subdivision
 public import MathlibSimplicial.Analysis.InnerProductSpace.Jung
 public import MathlibSimplicial.Combinatorics.SortedMatching
 public import MathlibSimplicial.Examples.Computation
@@ -69,6 +76,7 @@ public import MathlibSimplicial.TDA.Isometry
 public import MathlibSimplicial.TDA.Lifespan
 public import MathlibSimplicial.TDA.NerveLemma
 public import MathlibSimplicial.TDA.NerveLemmaCohomology
+public import MathlibSimplicial.TDA.NerveLemmaConnected
 public import MathlibSimplicial.TDA.Persistence
 public import MathlibSimplicial.TDA.PersistenceBarcode
 public import MathlibSimplicial.TDA.PersistencePairing
@@ -80,4 +88,5 @@ public import MathlibSimplicial.TDA.RelativeBarcode
 public import MathlibSimplicial.TDA.RelativeCohomology
 public import MathlibSimplicial.TDA.RipsStability
 public import MathlibSimplicial.TDA.Stability
+public import MathlibSimplicial.TDA.UnionOfBalls
 public import MathlibSimplicial.TDA.VietorisRips
