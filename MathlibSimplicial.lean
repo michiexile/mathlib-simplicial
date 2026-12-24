@@ -44,9 +44,13 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.ExtraDe
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.MayerVietoris
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.RelativeConnecting
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.UniversalCoefficient
+public import MathlibSimplicial.Analysis.InnerProductSpace.Jung
 public import MathlibSimplicial.Combinatorics.SortedMatching
 public import MathlibSimplicial.TDA.AbsoluteRelative
 public import MathlibSimplicial.TDA.Barcode
+public import MathlibSimplicial.TDA.CechRips
+public import MathlibSimplicial.TDA.CechStability
+public import MathlibSimplicial.TDA.CohomologyStability
 public import MathlibSimplicial.TDA.Distances
 public import MathlibSimplicial.TDA.FunctionStability
 public import MathlibSimplicial.TDA.GlobalDuality
