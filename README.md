@@ -72,6 +72,8 @@ MathlibSimplicial/
     OrderComplex.lean    order complex of a poset, face poset
     ToSSet.lean          the bridge K ↦ K.toSSet
     DiscreteMorse.lean   discrete vector fields, gradients, critical faces
+    DiscreteMorseFunction.lean  Forman's discrete Morse functions and their gradients
+    Collapse.lean        elementary collapses, collapsibility, and gradients
     Homology/
       Basic.lean         homology of K via K.toSSet
       Cochains.lean      cochains, cohomology, and their bridge to K.toSSet
@@ -88,6 +90,7 @@ MathlibSimplicial/
       MorseInequalities.lean  weak and strong discrete Morse inequalities
       MorseComplex.lean  the discrete Morse complex is chain homotopy equivalent to chains
       MorseCochains.lean the Morse cochain complex computes cohomology
+      Collapse.lean      collapses are chain homotopy equivalences
   TDA/
     VietorisRips.lean    Vietoris–Rips and Čech complexes
     Persistence.lean     filtrations, persistence modules, persistent homology
@@ -106,6 +109,7 @@ MathlibSimplicial/
     GromovHausdorff.lean Rips stability for correspondences and Gromov–Hausdorff distance
     CechStability.lean   stability of Čech persistence, for the Hausdorff distance
     CechRips.lean        Čech versus Rips persistence, with the constant from Jung's theorem
+    PersistentMorse.lean persistent homology from the critical faces of a filtration
     PersistentCohomology.lean  persistent cohomology and its barcode
     AbsoluteRelative.lean  mortal part of Hₘ(F) ≅ nascent part of Hₘ₊₁(A, F)
     Lifespan.lean        bars of kernels, images and quotients of persistence modules
@@ -203,7 +207,11 @@ Files marked "Status: planned" in their header are placeholders that fix where m
       (`Analysis/InnerProductSpace/Jung.lean`) and the comparison of Čech and Rips barcodes in
       metric, inner product and `d`-dimensional Euclidean spaces (`TDA/CechRips.lean`); stability
       of persistent cohomology and relative persistence (`TDA/CohomologyStability.lean`).
-   7. *Morse theory*: filtered complexes, discrete Morse functions, collapses.
+   7. *Morse theory* (done). Collapses, and their correspondence with gradients
+      (`SimplicialComplex/Collapse.lean`); collapses preserve homology and cohomology
+      (`Homology/Collapse.lean`); Forman's discrete Morse functions, which exist for every
+      gradient (`DiscreteMorseFunction.lean`); **persistent homology from critical faces**
+      (`TDA/PersistentMorse.lean`).
    8. *Computation*: verified Betti numbers and barcodes.
    9. *Crawley-Boevey's theorem* on pointwise finite-dimensional persistence modules.
    10. *More nerve lemmas*: unions of balls, using singular homology, and persistent versions.

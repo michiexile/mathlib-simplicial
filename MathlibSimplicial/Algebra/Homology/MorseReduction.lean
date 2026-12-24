@@ -48,6 +48,8 @@ faces, and this formula is the usual sum over gradient paths
 * `HomologicalComplex.MorseReduction.morseComplex`: the Morse complex.
 * `HomologicalComplex.MorseReduction.homotopyEquiv`: `K` is homotopy equivalent to its Morse
   complex; `homologyIso` is the induced isomorphism in homology.
+* `HomologicalComplex.MorseReduction.Compat`: compatibility of Morse reductions with a chain map,
+  which makes Morse complexes and the homotopy equivalences natural.
 
 ## Implementation notes
 
@@ -212,6 +214,59 @@ theorem morseComplex_d_eq {i j : ι} (hij : c.Rel i j) :
 noncomputable def homologyIso [CategoryWithHomology V] (i : ι) :
     K.homology i ≅ M.morseComplex.homology i :=
   M.homotopyEquiv.toHomologyIso i
+
+/-! ### Naturality -/
+
+/-- Compatibility of two Morse reductions `M` of `K` and `M'` of `K'` with a chain map
+`φ : K ⟶ K'`: there are maps `crit i` between the critical parts that commute, together with `φ`,
+with the inclusions, the projections and the partial inverses. -/
+structure Compat {K' : HomologicalComplex V c} (M : K.MorseReduction) (M' : K'.MorseReduction)
+    (φ : K ⟶ K') where
+  /-- The map between critical parts. -/
+  crit : ∀ i, M.crit i ⟶ M'.crit i
+  incl_comm : ∀ i, M.incl i ≫ φ.f i = crit i ≫ M'.incl i
+  proj_comm : ∀ i, M.proj i ≫ crit i = φ.f i ≫ M'.proj i
+  hom_comm : ∀ i j, M.hom i j ≫ φ.f j = φ.f i ≫ M'.hom i j
+
+namespace Compat
+
+variable {M} {K' : HomologicalComplex V c} {M' : K'.MorseReduction} {φ : K ⟶ K'}
+  (h : Compat M M' φ)
+
+include h in
+@[reassoc]
+theorem idem_f_comm (i : ι) : M.idem.f i ≫ φ.f i = φ.f i ≫ M'.idem.f i := by
+  have h₁ := h.hom_comm (c.next i) i
+  have h₂ := h.hom_comm i (c.prev i)
+  rw [idem_f, idem_f, sub_comp, comp_sub, id_comp, comp_id]
+  simp only [dNext, prevD, AddMonoidHom.mk'_apply, add_comp, comp_add, assoc, h₁, ← φ.comm,
+    reassoc_of% h₂, φ.comm_assoc]
+
+/-- The chain map between Morse complexes given by the maps between critical parts. -/
+@[simps]
+noncomputable def morseMap : M.morseComplex ⟶ M'.morseComplex where
+  f := h.crit
+  comm' i j _ := by
+    change h.crit i ≫ M'.incl i ≫ M'.idem.f i ≫ K'.d i j ≫ M'.proj j =
+      (M.incl i ≫ M.idem.f i ≫ K.d i j ≫ M.proj j) ≫ h.crit j
+    simp only [assoc, h.proj_comm, ← φ.comm_assoc]
+    rw [h.idem_f_comm_assoc, reassoc_of% h.incl_comm]
+
+/-- The projections to the Morse complexes are natural. -/
+@[reassoc]
+theorem toMorse_morseMap : M.toMorse ≫ h.morseMap = φ ≫ M'.toMorse := by
+  ext i
+  change (M.idem.f i ≫ M.proj i) ≫ h.crit i = φ.f i ≫ M'.idem.f i ≫ M'.proj i
+  rw [assoc, h.proj_comm, h.idem_f_comm_assoc]
+
+/-- The inclusions of the Morse complexes are natural. -/
+@[reassoc]
+theorem fromMorse_comp : M.fromMorse ≫ φ = h.morseMap ≫ M'.fromMorse := by
+  ext i
+  change (M.incl i ≫ M.idem.f i) ≫ φ.f i = h.crit i ≫ M'.incl i ≫ M'.idem.f i
+  rw [assoc, h.idem_f_comm, reassoc_of% h.incl_comm]
+
+end Compat
 
 end MorseReduction
 

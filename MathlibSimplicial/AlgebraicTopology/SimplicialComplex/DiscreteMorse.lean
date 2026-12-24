@@ -11,7 +11,7 @@ public import Mathlib.Logic.Relation
 import Mathlib.Tactic.Ring
 
 /-!
-# Discrete vector fields and discrete Morse functions
+# Discrete vector fields
 
 Forman's discrete Morse theory replaces a smooth function by a *matching* of faces. A
 **discrete vector field** on a complex `K` is a set of pairs `(σ, τ)` of faces with `σ ⊆ τ` and
@@ -20,8 +20,9 @@ Forman's discrete Morse theory replaces a smooth function by a *matching* of fac
 collapsed away without changing the homotopy type, provided the arrows have no cycles.
 
 A **`V`-path** of dimension `n` is a sequence `σ₀, τ₀, σ₁, τ₁, …` with `(σᵢ, τᵢ)` in the field
-and `σᵢ₊₁ ≠ σᵢ` an `n`-face of `τᵢ`. The field is a **gradient** (it comes from a discrete Morse
-function) when there are no closed `V`-paths. We encode this as well-foundedness of the step
+and `σᵢ₊₁ ≠ σᵢ` an `n`-face of `τᵢ`. The field is a **gradient** when there are no closed
+`V`-paths. On finite complexes these are exactly the fields that come from discrete Morse
+functions (`DiscreteMorseFunction.lean`). We encode this as well-foundedness of the step
 relation between pairs (`DiscreteVectorField.IsGradient`), and show it is equivalent to the
 absence of closed paths (`DiscreteVectorField.isGradient_iff`).
 
@@ -31,6 +32,7 @@ absence of closed paths (`DiscreteVectorField.isGradient_iff`).
 * `DiscreteVectorField.IsCritical`, `DiscreteVectorField.criticalCount`: critical faces and their
   number `mₙ` in each dimension.
 * `DiscreteVectorField.PathRel`, `DiscreteVectorField.IsGradient`: `V`-path steps and gradients.
+* `DiscreteVectorField.restrict`: the restriction of a vector field to a subcomplex.
 * `DiscreteVectorField.fVector_eq`: `fₙ = mₙ + (pairs with bottom in dim n) + (pairs with top
   in dim n)`.
 * `DiscreteVectorField.eulerChar_eq`: `χ(K) = ∑ₙ (-1)ⁿ mₙ`, the discrete Morse form of the Euler
@@ -56,6 +58,7 @@ variable {ι : Type*} (K : PreAbstractSimplicialComplex ι)
 
 /-- A discrete vector field on `K`: a finite set of pairs `(σ, τ)` of faces of `K` with `σ ⊆ τ`
 and `τ` one vertex larger than `σ`, such that two pairs sharing a face are equal. -/
+@[ext]
 structure DiscreteVectorField where
   /-- The pairs `(σ, τ)`: `σ` is matched upwards with `τ`. -/
   pairs : Finset (Finset ι × Finset ι)
@@ -111,6 +114,61 @@ theorem isGradient_iff [Finite ι] :
     have : Std.Irrefl (Relation.TransGen V.PathRel) := ⟨h⟩
     exact Subrelation.wf (fun h ↦ .single h)
       (Finite.wellFounded_of_trans_of_irrefl (Relation.TransGen V.PathRel))
+
+/-! ### Restriction to a subcomplex -/
+
+section Restrict
+
+variable {L : PreAbstractSimplicialComplex ι}
+
+open scoped Classical in
+/-- The restriction of a vector field to a subcomplex `L`: the pairs with both faces in `L`. -/
+noncomputable def restrict (L : PreAbstractSimplicialComplex ι) : L.DiscreteVectorField where
+  pairs := V.pairs.filter fun p ↦ p.1 ∈ L ∧ p.2 ∈ L
+  fst_mem _ hp := (mem_filter.1 hp).2.1
+  snd_mem _ hp := (mem_filter.1 hp).2.2
+  fst_subset_snd p hp := V.fst_subset_snd p (mem_filter.1 hp).1
+  card_snd p hp := V.card_snd p (mem_filter.1 hp).1
+  eq_of_share p hp q hq := V.eq_of_share p (mem_filter.1 hp).1 q (mem_filter.1 hq).1
+
+theorem mem_pairs_restrict {p : Finset ι × Finset ι} :
+    p ∈ (V.restrict L).pairs ↔ p ∈ V.pairs ∧ p.1 ∈ L ∧ p.2 ∈ L := by
+  simp [restrict]
+
+variable {V} in
+/-- The restriction of a gradient is a gradient. -/
+theorem IsGradient.restrict (hV : V.IsGradient) (L : PreAbstractSimplicialComplex ι) :
+    (V.restrict L).IsGradient :=
+  Subrelation.wf (r := InvImage V.PathRel
+    fun p : (V.restrict L).pairs ↦ ⟨p.1, (V.mem_pairs_restrict.1 p.2).1⟩)
+    (fun h ↦ ⟨fun e ↦ h.1 (Subtype.ext (congrArg (fun q : V.pairs ↦ q.1) e)), h.2⟩)
+    (InvImage.wf _ hV)
+
+/-- `V` is compatible with the subcomplex `L` if no pair of `V` has exactly one face in `L`. Since
+`L` is a complex, it is enough that the top of a pair is in `L` when the bottom is. -/
+def IsCompatible (L : PreAbstractSimplicialComplex ι) : Prop :=
+  ∀ p ∈ V.pairs, p.1 ∈ L → p.2 ∈ L
+
+variable {V} in
+theorem IsCompatible.fst_mem_iff (h : V.IsCompatible L) {p : Finset ι × Finset ι}
+    (hp : p ∈ V.pairs) : p.1 ∈ L ↔ p.2 ∈ L :=
+  ⟨h p hp, fun h' ↦ L.mem_of_subset h' (V.fst_subset_snd p hp) (K.nonempty_of_mem (V.fst_mem p hp))⟩
+
+variable {V} in
+/-- If `V` is compatible with `L`, the critical faces of its restriction to `L` are the critical
+faces of `V` in `L`. -/
+theorem IsCompatible.isCritical_restrict_iff (h : V.IsCompatible L) (hL : L ≤ K) {s : Finset ι} :
+    (V.restrict L).IsCritical s ↔ V.IsCritical s ∧ s ∈ L := by
+  refine ⟨fun hs ↦ ⟨⟨hL hs.1, ?_⟩, hs.1⟩, fun hs ↦ ⟨hs.2, ?_⟩⟩
+  · rintro ⟨p, hp, hps⟩
+    refine hs.2 ⟨p, V.mem_pairs_restrict.2 ⟨hp, ?_⟩, hps⟩
+    rcases hps with rfl | rfl
+    · exact ⟨hs.1, h p hp hs.1⟩
+    · exact ⟨(h.fst_mem_iff hp).2 hs.1, hs.1⟩
+  · rintro ⟨p, hp, hps⟩
+    exact hs.1.2 ⟨p, (V.mem_pairs_restrict.1 hp).1, hps⟩
+
+end Restrict
 
 /-! ### Counting critical faces -/
 
