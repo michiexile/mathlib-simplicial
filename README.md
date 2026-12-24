@@ -79,6 +79,13 @@ MathlibSimplicial/
     PersistentNerveLemma.lean  persistent nerve lemma for filtered covers
     Barcode.lean         barcode decompositions of persistence modules: existence, uniqueness
     PersistenceBarcode.lean  barcodes of persistent homology of finite filtrations
+    InducedMatching.lean the induced matching theorem (Bauer–Lesnick)
+    Stability.lean       interleaving and bottleneck distances, algebraic stability
+    Isometry.lean        the isometry theorem d_I = d_B
+    FunctionStability.lean   stability of lower-star persistence
+    RipsStability.lean   face filtrations; stability of Vietoris–Rips persistence
+  Combinatorics/
+    SortedMatching.lean  rank-preserving matchings of finite families
 ```
 
 Files marked "Status: planned" in their header are placeholders that fix where material will go.
@@ -125,8 +132,15 @@ Files marked "Status: planned" in their header are placeholders that fix where m
    complex** on critical faces, chain homotopy equivalent to the simplicial chains over any ring
    (`Homology/MorseComplex.lean`, built on the abstract `Algebra/Homology/MorseReduction.lean`),
    with Forman's gradient-path formula for its differential, and the dual Morse cochain complex
-   computing cohomology (`Homology/MorseCochains.lean`).
-   Next: collapses, and stability of barcodes.
+   computing cohomology (`Homology/MorseCochains.lean`). **Stability**: the
+   induced matching theorem for morphisms with small kernel and cokernel
+   (`TDA/InducedMatching.lean`), the interleaving and bottleneck distances and the algebraic
+   stability theorem `d_B ≤ d_I` over `ℝ` (`TDA/Stability.lean`), and stability of lower-star
+   persistence under perturbation of the vertex function (`TDA/FunctionStability.lean`), the
+   isometry theorem `d_I = d_B` (`TDA/Isometry.lean`), and Rips stability: point clouds whose
+   pairwise distances differ by at most `δ` have Rips barcodes within `δ`
+   (`TDA/RipsStability.lean`). Next: collapses, and the full
+   Gromov–Hausdorff form of Rips stability (needs invariance under duplicating points).
 
 Topological combinatorics (Sperner, Tucker, Kneser) is on hold for now.
 
