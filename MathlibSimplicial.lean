@@ -16,6 +16,7 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Bas
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Chains
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Cochains
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Computations
+public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.CupProduct
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.EulerPoincare
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.MorseCochains
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.MorseComplex
@@ -28,7 +29,11 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.OrderComplex
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Simplex
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.SimplicialMap
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.ToSSet
+public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.CohomologyRing
+public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.CupOne
+public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.CupProduct
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.ExtraDegeneracy
+public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.UniversalCoefficient
 public import MathlibSimplicial.Combinatorics.SortedMatching
 public import MathlibSimplicial.TDA.Barcode
 public import MathlibSimplicial.TDA.FunctionStability
@@ -37,8 +42,8 @@ public import MathlibSimplicial.TDA.Isometry
 public import MathlibSimplicial.TDA.NerveLemma
 public import MathlibSimplicial.TDA.Persistence
 public import MathlibSimplicial.TDA.PersistenceBarcode
+public import MathlibSimplicial.TDA.PersistentCohomology
 public import MathlibSimplicial.TDA.PersistentNerveLemma
 public import MathlibSimplicial.TDA.RipsStability
 public import MathlibSimplicial.TDA.Stability
 public import MathlibSimplicial.TDA.VietorisRips
-
