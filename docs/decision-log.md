@@ -592,3 +592,14 @@ review after the fact. To reverse one, say so and it will be redone.
     carrier theorem uses.
 - **The chain formula is stated for arbitrary tuples of vertices** (`orientedSimplex`), with sign
   given by `Tuple.sort`. The boundary formula for unsorted tuples is the only real computation.
+
+### Metric properties of the distances (Claude)
+- **Endpoints live in `EReal`** (`Set.leftEnd`, `Set.rightEnd`), and the comparison of erosion
+  matchings with endpoint matchings is proved for all intervals, not only `[b, d)`.
+  - **Why:** the general version is needed for stability with other interval types, and with extended
+    reals infinite bars are not a special case.
+- **The triangle inequality for `bottleneckDist` assumes that bars are intervals** (`OrdConnected`).
+  It is false for arbitrary sets, because erosion does not add up for them. Barcode decompositions
+  always satisfy it.
+- **No `PseudoEMetricSpace` instance.** The objects are functors or families indexed by varying
+  types, so an instance would need a bundled type of barcodes. The inequalities are what is used.

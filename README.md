@@ -96,6 +96,7 @@ MathlibSimplicial/
     InducedMatching.lean the induced matching theorem (Bauer–Lesnick)
     Stability.lean       interleaving and bottleneck distances, algebraic stability
     Isometry.lean        the isometry theorem d_I = d_B
+    Distances.lean       triangle inequalities, endpoint matchings, distance zero
     FunctionStability.lean   stability of lower-star persistence
     RipsStability.lean   face filtrations; stability of Vietoris–Rips persistence
     PersistentContiguity.lean  interleavings from vertex maps between different vertex types
@@ -170,7 +171,9 @@ Files marked "Status: planned" in their header are placeholders that fix where m
       (`Homology/Reduced.lean`); independence of the vertex order and homology as a functor
       (`Homology/VertexOrder.lean`); the chain formula for induced maps
       (`Homology/Pushforward.lean`).
-   2. *Distances*: the interleaving and bottleneck distances as pseudometrics.
+   2. *Distances* (done). The interleaving and bottleneck distances satisfy the triangle
+      inequality; the bottleneck distance in terms of endpoints; barcodes at distance `0` are equal
+      and the barcode is a complete invariant (`TDA/Distances.lean`).
    3. *Duality*: the absolute/relative correspondence for barcodes, relative cohomology, and the
       global duality over `k[t]`.
    4. *One cohomology theory*: compare the two definitions; nerve lemma, subdivision and induced
