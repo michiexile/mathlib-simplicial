@@ -44,6 +44,7 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.UniversalCoeffic
 public import MathlibSimplicial.Combinatorics.SortedMatching
 public import MathlibSimplicial.TDA.AbsoluteRelative
 public import MathlibSimplicial.TDA.Barcode
+public import MathlibSimplicial.TDA.Distances
 public import MathlibSimplicial.TDA.FunctionStability
 public import MathlibSimplicial.TDA.GromovHausdorff
 public import MathlibSimplicial.TDA.InducedMatching
