@@ -146,8 +146,9 @@ def barcode [Fintype ι] : Multiset (Set T) :=
   (univ : Finset ι).val.map D.bar
 
 /-- **Rank of the structure maps.** The rank of `V s → V t` is the number of bars alive at both
-`s` and `t` (the persistent Betti number counts the bars born by `s` that survive to `t`). -/
-theorem finrank_range_map [Finite ι] {s t : T} (h : s ≤ t) :
+`s` and `t` (the persistent Betti number counts the bars born by `s` that survive to `t`). There may
+be infinitely many bars in total. -/
+theorem finrank_range_map {s t : T} (h : s ≤ t) [Finite {i // t ∈ D.bar i}] :
     finrank k (LinearMap.range (V.map (homOfLE h)).hom) =
       Nat.card {i // s ∈ D.bar i ∧ t ∈ D.bar i} := by
   let e : {j : {i // t ∈ D.bar i} // s ∈ D.bar j.1} ≃ {i // s ∈ D.bar i ∧ t ∈ D.bar i} :=

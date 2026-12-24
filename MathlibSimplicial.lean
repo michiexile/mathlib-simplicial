@@ -58,6 +58,7 @@ public import MathlibSimplicial.TDA.CechRips
 public import MathlibSimplicial.TDA.CechStability
 public import MathlibSimplicial.TDA.CohomologyStability
 public import MathlibSimplicial.TDA.Computation
+public import MathlibSimplicial.TDA.CrawleyBoevey
 public import MathlibSimplicial.TDA.Distances
 public import MathlibSimplicial.TDA.FunctionStability
 public import MathlibSimplicial.TDA.GlobalDuality
