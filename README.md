@@ -51,6 +51,7 @@ namespaces (`PreAbstractSimplicialComplex`, `SimpleGraph`, …) for the same rea
 ```
 MathlibSimplicial.lean                     root file; imports everything
 MathlibSimplicial/
+  Algebra/Homology/      general homological algebra: Morse reductions, classes of cycles, …
   AlgebraicTopology/SimplicialSet/Homology/
     RelativeConnecting.lean  naturality of the connecting map of a pair; coker ≅ ker via δ
     MayerVietoris.lean       Mayer–Vietoris sequence and excision for simplicial sets
@@ -91,6 +92,7 @@ MathlibSimplicial/
       MorseComplex.lean  the discrete Morse complex is chain homotopy equivalent to chains
       MorseCochains.lean the Morse cochain complex computes cohomology
       Collapse.lean      collapses are chain homotopy equivalences
+      AmbientChains.lean homology described by explicit cycles and boundaries
   TDA/
     VietorisRips.lean    Vietoris–Rips and Čech complexes
     Persistence.lean     filtrations, persistence modules, persistent homology
@@ -110,6 +112,8 @@ MathlibSimplicial/
     CechStability.lean   stability of Čech persistence, for the Hausdorff distance
     CechRips.lean        Čech versus Rips persistence, with the constant from Jung's theorem
     PersistentMorse.lean persistent homology from the critical faces of a filtration
+    PersistencePairing.lean  the barcode of a filtration from a reduced basis
+    Computation.lean     the persistence algorithm, evaluated and checked inside Lean
     PersistentCohomology.lean  persistent cohomology and its barcode
     AbsoluteRelative.lean  mortal part of Hₘ(F) ≅ nascent part of Hₘ₊₁(A, F)
     Lifespan.lean        bars of kernels, images and quotients of persistence modules
@@ -122,6 +126,8 @@ MathlibSimplicial/
     Jung.lean            Jung's theorem on the radius of a set of given diameter
   Combinatorics/
     SortedMatching.lean  rank-preserving matchings of finite families
+  Examples/
+    Computation.lean     torus, projective plane, and the Rips barcode of a square, by evaluation
 ```
 
 Files marked "Status: planned" in their header are placeholders that fix where material will go.
@@ -212,7 +218,11 @@ Files marked "Status: planned" in their header are placeholders that fix where m
       (`Homology/Collapse.lean`); Forman's discrete Morse functions, which exist for every
       gradient (`DiscreteMorseFunction.lean`); **persistent homology from critical faces**
       (`TDA/PersistentMorse.lean`).
-   8. *Computation*: verified Betti numbers and barcodes.
+   8. *Computation* (done). Homology described by explicit cycles (`Homology/AmbientChains.lean`);
+      the barcode read off a reduced basis (`TDA/PersistencePairing.lean`); an implementation of
+      the persistence algorithm with a proof that its checked results are correct
+      (`TDA/Computation.lean`); the torus, the projective plane over two fields and the
+      Vietoris–Rips barcode of a square (`Examples/Computation.lean`).
    9. *Crawley-Boevey's theorem* on pointwise finite-dimensional persistence modules.
    10. *More nerve lemmas*: unions of balls, using singular homology, and persistent versions.
 
