@@ -88,56 +88,64 @@ protected noncomputable def homologyMap (f : K →ˢ L) (n : ℕ) :
     HomologicalComplex.homologyMap (f.imageCarrier R).chainMap n ≫
       (L.homologyIsoOriented R n).inv
 
+/-- Contiguous simplicial maps induce chain homotopic chain maps. -/
+noncomputable def Contiguous.homotopy {f g : K →ˢ L} (h : Contiguous f g) :
+    Homotopy (f.imageCarrier R).chainMap (g.imageCarrier R).chainMap :=
+  (h.carrier R).homotopy
+    (fun n ↦ ((f.imageCarrier R).carries_chainMap n).mono fun _ ↦ simplex_mono subset_union_left)
+    (fun n ↦ ((g.imageCarrier R).carries_chainMap n).mono fun _ ↦ simplex_mono subset_union_right)
+    (f.imageCarrier R).augmentation_comp_chainMap (g.imageCarrier R).augmentation_comp_chainMap
+
 /-- **Contiguous simplicial maps induce the same map in homology.** -/
 theorem Contiguous.homologyMap_eq {f g : K →ˢ L} (h : Contiguous f g) (n : ℕ) :
     f.homologyMap R n = g.homologyMap R n := by
-  have H : Homotopy (f.imageCarrier R).chainMap (g.imageCarrier R).chainMap :=
-    (h.carrier R).homotopy
-      (fun n ↦ ((f.imageCarrier R).carries_chainMap n).mono
-        fun _ ↦ simplex_mono subset_union_left)
-      (fun n ↦ ((g.imageCarrier R).carries_chainMap n).mono
-        fun _ ↦ simplex_mono subset_union_right)
-      (f.imageCarrier R).augmentation_comp_chainMap (g.imageCarrier R).augmentation_comp_chainMap
-  simp only [SimplicialMap.homologyMap, H.homologyMap_eq n]
+  simp only [SimplicialMap.homologyMap, (h.homotopy R).homologyMap_eq n]
+
+/-- For an inclusion of complexes on the same vertex type, the chain map of the simplicial map is
+chain homotopic to the inclusion of chains. -/
+noncomputable def homotopyOfLE {K L : PreAbstractSimplicialComplex ι} (h : K ≤ L) :
+    Homotopy ((ofLE h).imageCarrier R).chainMap (orientedInclusion R h) :=
+  ((ofLE h).imageCarrier R).homotopy (AcyclicCarrier.carries_chainMap _)
+    (fun n s ↦ by
+      change inclChains R h n (Finsupp.single s 1) ∈ _
+      rw [inclChains_single]
+      refine single_mem_chainsIn R (t := Set.inclusion (facesOfDim_mono h n) s)
+        (mem_simplex.2 ⟨K.nonempty_of_mem s.2.1, ?_⟩) 1
+      simp)
+    (AcyclicCarrier.augmentation_comp_chainMap _) (augmentation_comp_inclChains R h)
 
 /-- For an inclusion of complexes on the same vertex type, the map induced by the simplicial map
 is the map `PreAbstractSimplicialComplex.homologyMap` of `Homology/Basic.lean`. -/
 theorem homologyMap_ofLE {K L : PreAbstractSimplicialComplex ι} (h : K ≤ L) (n : ℕ) :
     (ofLE h).homologyMap R n =
       PreAbstractSimplicialComplex.homologyMap (ModuleCat.of R R) h n := by
-  have H : Homotopy ((ofLE h).imageCarrier R).chainMap (orientedInclusion R h) :=
-    ((ofLE h).imageCarrier R).homotopy (AcyclicCarrier.carries_chainMap _)
-      (fun n s ↦ by
-        change inclChains R h n (Finsupp.single s 1) ∈ _
-        rw [inclChains_single]
-        refine single_mem_chainsIn R (t := Set.inclusion (facesOfDim_mono h n) s)
-          (mem_simplex.2 ⟨K.nonempty_of_mem s.2.1, ?_⟩) 1
-        simp)
-      (AcyclicCarrier.augmentation_comp_chainMap _) (augmentation_comp_inclChains R h)
-  rw [SimplicialMap.homologyMap, H.homologyMap_eq n, ← Category.assoc, Iso.comp_inv_eq,
-    homologyMap_comp_homologyIsoOriented_hom]
+  rw [SimplicialMap.homologyMap, (homotopyOfLE R h).homologyMap_eq n, ← Category.assoc,
+    Iso.comp_inv_eq, homologyMap_comp_homologyIsoOriented_hom]
 
 @[simp]
 theorem homologyMap_id (n : ℕ) : (SimplicialMap.id K).homologyMap R n = 𝟙 _ :=
   (homologyMap_ofLE R (le_refl K) n).trans (homologyMap_refl _ n)
 
+/-- The chain map of a composite is chain homotopic to the composite of the chain maps. -/
+noncomputable def homotopyComp (g : L →ˢ M) (f : K →ˢ L) :
+    Homotopy ((g.comp f).imageCarrier R).chainMap
+      ((f.imageCarrier R).chainMap ≫ (g.imageCarrier R).chainMap) :=
+  ((g.comp f).imageCarrier R).homotopy (AcyclicCarrier.carries_chainMap _)
+    (fun n ↦ ((f.imageCarrier R).carries_chainMap n).comp ((g.imageCarrier R).carries_chainMap n)
+      fun s _ t _ hts ↦ simplex_mono (by
+        rw [coe_comp, ← image_image]
+        exact image_subset_image (mem_simplex.1 hts).2))
+    (AcyclicCarrier.augmentation_comp_chainMap _)
+    (by
+      change M.augmentation R ∘ₗ (orientedComponent (g.imageCarrier R).chainMap 0 ∘ₗ
+        orientedComponent (f.imageCarrier R).chainMap 0) = _
+      rw [← LinearMap.comp_assoc, AcyclicCarrier.augmentation_comp_chainMap,
+        AcyclicCarrier.augmentation_comp_chainMap])
+
 /-- Homology is functorial for simplicial maps. -/
 theorem homologyMap_comp (g : L →ˢ M) (f : K →ˢ L) (n : ℕ) :
     (g.comp f).homologyMap R n = f.homologyMap R n ≫ g.homologyMap R n := by
-  have H : Homotopy ((g.comp f).imageCarrier R).chainMap
-      ((f.imageCarrier R).chainMap ≫ (g.imageCarrier R).chainMap) :=
-    ((g.comp f).imageCarrier R).homotopy (AcyclicCarrier.carries_chainMap _)
-      (fun n ↦ ((f.imageCarrier R).carries_chainMap n).comp ((g.imageCarrier R).carries_chainMap n)
-        fun s _ t _ hts ↦ simplex_mono (by
-          rw [coe_comp, ← image_image]
-          exact image_subset_image (mem_simplex.1 hts).2))
-      (AcyclicCarrier.augmentation_comp_chainMap _)
-      (by
-        change M.augmentation R ∘ₗ (orientedComponent (g.imageCarrier R).chainMap 0 ∘ₗ
-          orientedComponent (f.imageCarrier R).chainMap 0) = _
-        rw [← LinearMap.comp_assoc, AcyclicCarrier.augmentation_comp_chainMap,
-          AcyclicCarrier.augmentation_comp_chainMap])
-  simp only [SimplicialMap.homologyMap, H.homologyMap_eq n, HomologicalComplex.homologyMap_comp,
-    Category.assoc, Iso.inv_hom_id_assoc]
+  simp only [SimplicialMap.homologyMap, (homotopyComp R g f).homologyMap_eq n,
+    HomologicalComplex.homologyMap_comp, Category.assoc, Iso.inv_hom_id_assoc]
 
 end PreAbstractSimplicialComplex.SimplicialMap

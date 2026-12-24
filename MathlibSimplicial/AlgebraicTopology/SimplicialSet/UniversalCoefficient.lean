@@ -117,7 +117,9 @@ end ChainComplex
 
 namespace SSet
 
-variable {k : Type u} [Field k] (X : SSet.{u})
+section CommRing
+
+variable {k : Type u} [CommRing k] (X : SSet.{u})
 
 /-- The linear map on `n`-chains sending the basis vector of each simplex `x` to `c x`. -/
 noncomputable def chainsDesc {n : ℕ} (c : X _⦋n⦌ → k) :
@@ -199,6 +201,10 @@ theorem cochainFunctional_eq_zero_iff {n : ℕ} (c : X _⦋n⦌ → k) :
   · rintro rfl
     ext1
     simp
+
+end CommRing
+
+variable {k : Type u} [Field k] {X : SSet.{u}}
 
 /-- The functional on `Hₙ(X; k)` induced by a cocycle, as a morphism: the class of a cycle `z`
 goes to `c(z)`. -/

@@ -33,7 +33,8 @@ functorial in `X`.
 `MathlibSimplicial/.../Homology/Cochains.lean` defines `SSet.cohomology X R M n` as an abelian
 group, the homology of `Hom(C_*(X; R), M)` in any preadditive category. The present `R`-module
 `SSet.Cohomology X R n` is the concrete version for `C = ModuleCat R` and `R = M`, since
-`Hom_R(⨁_{X_n} R, R) = (X_n → R)`. Over a field, `UniversalCoefficient.lean` identifies it with
+`Hom_R(⨁_{X_n} R, R) = (X_n → R)`. The isomorphism is `SSet.Cohomology.addEquivCohomology` in
+`CohomologyComparison.lean`. Over a field, `UniversalCoefficient.lean` identifies it with
 the dual of Mathlib's homology `SSet.homology`.
 
 ## Main declarations
