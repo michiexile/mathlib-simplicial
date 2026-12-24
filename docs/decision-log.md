@@ -539,3 +539,27 @@ review after the fact. To reverse one, say so and it will be redone.
     (co)limits) and the barcode corollary.
   - **Why:** the module-level isomorphism is the actual theorem and needs no colimit API; the
     barcode bookkeeping (which bars a kernel keeps) is a separate, mechanical step left for later.
+
+### Gromov–Hausdorff stability by a direct interleaving, not by duplicating points (Claude)
+- This completes Rips stability in full Gromov–Hausdorff form. The plan recorded
+  above was: list the points of a correspondence `C ⊆ X × Y`, apply the equal-index theorem, then
+  remove the repeated points by a lemma that duplication does not change Rips persistence.
+- **Done instead:** choose `f : ι → κ` and `g : κ → ι` inside the correspondence and show directly
+  that they give a `δ`-interleaving (`vietorisRipsInterleavingOfBiTotal`).
+  - **Why:** both routes need the same tool, that contiguous simplicial maps agree in homology.
+    With it, the direct route is shorter and also covers infinite point clouds. The duplication
+    lemma is the case `δ = 0`, so it is included too (`persistentHomologyVietorisRipsCompIso`).
+- **Homology of arbitrary simplicial maps** (`SimplicialMap.homologyMap`) is defined by acyclic
+  carriers on oriented chains.
+  - **Alternative:** make `K ↦ K.toSSet` functorial. It uses the nerve of the vertex order, so
+    only order-preserving maps act on it, and `f`, `g` above cannot be chosen monotone.
+  - **Cost:** coefficients are a ring `R`, not an object of a general category, and the map is
+    given by a choice, so it is used through its properties (`homologyMap_ofLE`,
+    `homologyMap_comp`, `Contiguous.homologyMap_eq`) rather than by computing with it.
+- **Correspondences are relations** `C : ι → κ → Prop` with Mathlib's `Relator.BiTotal`, on index
+  types rather than on the spaces, so repeated points need no special treatment.
+- **Mathlib's `ghDist` is attained**: `hausdorffDist_optimal` gives isometric copies realizing it,
+  so the bound is exactly `2 * ghDist X Y`, with no `ε` left to remove. Mathlib has no
+  characterization of `ghDist` by correspondences; only the direction needed here is proved
+  (`GromovHausdorff.exists_biTotal_abs_dist_sub_dist_le`).
+- **The factor 2** goes with the convention that `Rips(r)` has diameter `≤ r`.
