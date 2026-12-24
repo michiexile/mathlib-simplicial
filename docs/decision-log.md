@@ -639,3 +639,19 @@ review after the fact. To reverse one, say so and it will be redone.
   (`homotopyEquivBarycentricSubdivision`, `nerveHomotopyEquiv`, `Contiguous.homotopy`), and applying
   `Hom(-, R)` to them gives cohomology over every commutative ring.
   - **Alternative:** dualize the homology isomorphisms, which only works over a field.
+
+### Stability for all kinds of bars (Claude)
+- **The `[b, d)` assumption is dropped from the stability and isometry theorems**, rather than
+  proved separately for other kinds of bars. Bars are intervals of any kind; the number of bars is
+  still finite.
+  - **Alternative 1:** replace every bar by the half-open bar with the same endpoints, at distance
+    `0`, and use the triangle inequality. Shorter, but it only gives the statement for distances,
+    not "an `ε`-interleaving gives an `ε`-matching", and needs special treatment of one-point bars.
+  - **Alternative 2:** decorated endpoints (Chazal–de Silva–Glisse–Oudot). Our erosions already
+    encode the decorations.
+  - **Why:** the proof is no longer than before. The finite set over which the induced matching
+    theorem is applied is now built from sample points in the cells cut out by the bars, and
+    includes a witness for every condition that could fail. The isometry direction became shorter,
+    since it never mentions endpoints.
+- **`IsIco` stays**, for the theorems that say which filtrations have `[b, d)` bars and for
+  "barcodes at distance `0` are equal", which is false without a convention on endpoints.

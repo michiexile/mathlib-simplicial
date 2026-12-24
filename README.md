@@ -190,7 +190,9 @@ Files marked "Status: planned" in their header are placeholders that fix where m
       (`SimplicialSet/CohomologyComparison.lean`); induced maps, contiguity, vertex order and
       subdivision for cohomology (`Homology/CohomologyMaps.lean`); the nerve lemma for cohomology
       over any commutative ring (`TDA/NerveLemmaCohomology.lean`).
-   5. *Stability for all interval types*.
+   5. *Stability for all interval types* (done). The stability and isometry theorems hold for
+      finite barcodes with bars of any kind: open, closed or unbounded at either end
+      (`TDA/Stability.lean`, `TDA/Isometry.lean`).
    6. *Čech and cohomology stability*, with Jung's theorem.
    7. *Morse theory*: filtered complexes, discrete Morse functions, collapses.
    8. *Computation*: verified Betti numbers and barcodes.

@@ -113,7 +113,6 @@ theorem bottleneckDist_lowerStar_le [Finite ι] {f g : ι → ℝ} {ε : ℝ≥0
     (E : BarcodeDecomposition κ'
       (persistentHomology (ModuleCat.of k k) (K.lowerStarFiltration g) n)) :
     bottleneckDist D.bar E.bar ≤ ε :=
-  (D.bottleneckDist_le_interleavingDist E (K.isIco_bar_lowerStar k f n D)
-    (K.isIco_bar_lowerStar k g n E)).trans (K.interleavingDist_lowerStar_le _ h n)
+  (D.bottleneckDist_le_interleavingDist E).trans (K.interleavingDist_lowerStar_le _ h n)
 
 end PreAbstractSimplicialComplex

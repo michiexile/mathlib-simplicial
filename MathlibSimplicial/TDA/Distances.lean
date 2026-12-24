@@ -819,7 +819,7 @@ theorem interleavingDist_eq_zero_iff [Finite ι] [Finite κ] (D : BarcodeDecompo
     interleavingDist M N = 0 ↔ Nonempty (M ≅ N) := by
   have := Fintype.ofFinite ι
   have := Fintype.ofFinite κ
-  rw [interleavingDist_eq_bottleneckDist D E hD hE, bottleneckDist_eq_zero_iff hD hE,
+  rw [interleavingDist_eq_bottleneckDist D E, bottleneckDist_eq_zero_iff hD hE,
     nonempty_iso_iff_barcode_eq D E]
   rfl
 
@@ -828,8 +828,7 @@ end BarcodeDecomposition
 /-- **The isometry theorem for persistent homology**, in terms of `persistenceBarcode`. -/
 theorem interleavingDist_persistentHomology_eq {ι κ : Type u} [LinearOrder ι] [LinearOrder κ]
     [Finite ι] [Finite κ] (k : Type u) [Field k] (F : ℝ →o PreAbstractSimplicialComplex ι)
-    (G : ℝ →o PreAbstractSimplicialComplex κ) (n : ℕ)
-    (hF : ∀ I ∈ persistenceBarcode k F n, I.IsIco) (hG : ∀ I ∈ persistenceBarcode k G n, I.IsIco) :
+    (G : ℝ →o PreAbstractSimplicialComplex κ) (n : ℕ) :
     interleavingDist (persistentHomology (ModuleCat.of k k) F n)
         (persistentHomology (ModuleCat.of k k) G n) =
       (persistenceBarcode k F n).bottleneckDist (persistenceBarcode k G n) := by
@@ -837,9 +836,7 @@ theorem interleavingDist_persistentHomology_eq {ι κ : Type u} [LinearOrder ι]
   obtain ⟨B', hB', ⟨E⟩⟩ := persistentHomology_exists_barcodeDecomposition k G n
   have := Fintype.ofFinite B
   have := Fintype.ofFinite B'
-  rw [← barcode_eq_persistenceBarcode k D] at hF ⊢
-  rw [← barcode_eq_persistenceBarcode k E] at hG ⊢
+  rw [← barcode_eq_persistenceBarcode k D]
+  rw [← barcode_eq_persistenceBarcode k E]
   rw [BarcodeDecomposition.barcode, BarcodeDecomposition.barcode, Multiset.bottleneckDist_map_univ]
   exact D.interleavingDist_eq_bottleneckDist E
-    (fun i ↦ hF _ (Multiset.mem_map_of_mem _ (Finset.mem_univ i)))
-    (fun j ↦ hG _ (Multiset.mem_map_of_mem _ (Finset.mem_univ j)))
