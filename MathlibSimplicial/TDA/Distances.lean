@@ -399,7 +399,8 @@ variable {I J : Set ℝ} {t : ℝ}
 
 theorem leftEnd_le (h : t ∈ I) : I.leftEnd ≤ t := iInf₂_le t h
 
-theorem le_rightEnd (h : t ∈ I) : (t : EReal) ≤ I.rightEnd := le_iSup₂ (f := fun (t : ℝ) (_ : t ∈ I) ↦ (t : EReal)) t h
+theorem le_rightEnd (h : t ∈ I) : (t : EReal) ≤ I.rightEnd :=
+  le_iSup₂ (f := fun (t : ℝ) (_ : t ∈ I) ↦ (t : EReal)) t h
 
 /-- A point strictly between the endpoints of an interval lies in it. -/
 theorem OrdConnected.mem_of_lt_of_lt (hI : I.OrdConnected) (h : I.leftEnd < t)
@@ -479,8 +480,8 @@ theorem Set.OrdConnected.length_le_of_erosion_eq_empty (hI : I.OrdConnected) (h�
   · rw [sub_add_cancel]
     exact hI.mem_of_lt_of_lt (hl.trans_le hle) hz'
 
-/-- If `I` has a nonempty `ε`-erosion which is contained in `J`, the endpoints of `J` are at most `ε`
-further in than those of `I`. -/
+/-- If `I` has a nonempty `ε`-erosion which is contained in `J`, the endpoints of `J` are at most
+`ε` further in than those of `I`. -/
 theorem Set.OrdConnected.endpoints_le_of_erosion_subset (hI : I.OrdConnected) (hε : 0 ≤ ε)
     (hne : (I.erosion ε).Nonempty) (h : I.erosion ε ⊆ J) :
     J.leftEnd ≤ I.leftEnd + ε ∧ I.rightEnd ≤ J.rightEnd + ε := by
