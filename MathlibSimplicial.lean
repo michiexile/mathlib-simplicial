@@ -2,6 +2,7 @@
 -- Keep the list sorted and add every new file here.
 module
 
+public import MathlibSimplicial.Algebra.Homology.CycleClass
 public import MathlibSimplicial.Algebra.Homology.EulerPoincare
 public import MathlibSimplicial.Algebra.Homology.HomCohomology
 public import MathlibSimplicial.Algebra.Homology.MorseReduction
@@ -15,6 +16,7 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Faces
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Acyclic
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.AcyclicCarrier
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.AcyclicSubcomplex
+public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.AmbientChains
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Basic
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Chains
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Cochains
@@ -49,11 +51,13 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.Relativ
 public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.UniversalCoefficient
 public import MathlibSimplicial.Analysis.InnerProductSpace.Jung
 public import MathlibSimplicial.Combinatorics.SortedMatching
+public import MathlibSimplicial.Examples.Computation
 public import MathlibSimplicial.TDA.AbsoluteRelative
 public import MathlibSimplicial.TDA.Barcode
 public import MathlibSimplicial.TDA.CechRips
 public import MathlibSimplicial.TDA.CechStability
 public import MathlibSimplicial.TDA.CohomologyStability
+public import MathlibSimplicial.TDA.Computation
 public import MathlibSimplicial.TDA.Distances
 public import MathlibSimplicial.TDA.FunctionStability
 public import MathlibSimplicial.TDA.GlobalDuality
@@ -66,6 +70,7 @@ public import MathlibSimplicial.TDA.NerveLemma
 public import MathlibSimplicial.TDA.NerveLemmaCohomology
 public import MathlibSimplicial.TDA.Persistence
 public import MathlibSimplicial.TDA.PersistenceBarcode
+public import MathlibSimplicial.TDA.PersistencePairing
 public import MathlibSimplicial.TDA.PersistentCohomology
 public import MathlibSimplicial.TDA.PersistentContiguity
 public import MathlibSimplicial.TDA.PersistentMorse

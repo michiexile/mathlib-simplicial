@@ -687,3 +687,20 @@ review after the fact. To reverse one, say so and it will be redone.
   bars between the two times would be lost.
   - Naturality is stated abstractly (`MorseReduction.Compat`): if the data of two reductions commute
     with a chain map, so do the Morse complexes and the homotopy equivalences.
+
+### Verified computation (Claude)
+- **The algorithm's output is checked, not trusted.** `FaceList.reduction` is the usual column
+  reduction. The theorems hold for every output that satisfies a decidable condition
+  (`FaceList.IsReduction`).
+  - **Alternative:** prove that the algorithm always produces such an output. That would turn
+    "if the check passes" into "always", but every concrete result needs an evaluation anyway. It
+    remains open, and is stated as such in the docstring.
+  - **Why:** the check also accepts results computed elsewhere, and the algorithm can be made faster
+    without touching the proofs.
+- **Evaluation by the kernel (`decide +kernel`), not by `native_decide`.** The latter would add an
+  axiom that says that the compiler is correct. The seven-vertex torus (42 faces) takes a few
+  seconds. Complexes with many hundreds of faces will need better data structures.
+- **Chains live in one ambient module `Finset ι →₀ R`** for these proofs, instead of one module for
+  each complex. A chain then does not change when the complex grows, and "the same cycle" makes sense
+  along a filtration.
+- **Examples are a part of the library** (`MathlibSimplicial/Examples/`), so CI checks them.
