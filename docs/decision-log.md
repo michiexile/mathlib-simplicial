@@ -670,3 +670,20 @@ review after the fact. To reverse one, say so and it will be redone.
     additive theory; substituting `r = eᵗ` reuses it.
 - **Persistent cohomology is compared after negating the parameter** (`PersistenceModule.negate`),
   so that both sides are modules over `ℝ`. The barcode statements also hold without negating.
+
+### Collapses, discrete Morse functions, Morse theory for filtrations (Claude)
+- **`K` collapses to `L` if and only if `K` has a gradient whose critical faces are exactly the
+  faces of `L`.** Collapses are defined as sequences of elementary collapses, and this theorem is
+  the bridge to gradients.
+  - **Alternative:** define collapses by gradients. Shorter, but then the usual definition would be
+    missing, and it is the one to use for constructing collapses by hand.
+- **Discrete Morse functions take values in any linear order**, not only in `ℝ`, and are defined on
+  all finite sets, with conditions only on faces.
+- **The homology of a collapse comes from acyclic carriers, not from the Morse complex.** A free
+  face and its coface have acyclic carriers, so the inclusion is a chain homotopy equivalence over
+  every ring, which also covers cohomology.
+- **The filtered Morse complex requires that the two faces of each pair appear at the same time**
+  (`DiscreteVectorField.IsCompatible`). This is the hypothesis of Mischaikow and Nanda. Without it,
+  bars between the two times would be lost.
+  - Naturality is stated abstractly (`MorseReduction.Compat`): if the data of two reductions commute
+    with a chain map, so do the Morse complexes and the homotopy equivalences.

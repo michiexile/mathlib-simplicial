@@ -6,9 +6,11 @@ public import MathlibSimplicial.Algebra.Homology.EulerPoincare
 public import MathlibSimplicial.Algebra.Homology.HomCohomology
 public import MathlibSimplicial.Algebra.Homology.MorseReduction
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Clique
+public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Collapse
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Cone
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Dimension
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.DiscreteMorse
+public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.DiscreteMorseFunction
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Faces
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Acyclic
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.AcyclicCarrier
@@ -17,6 +19,7 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Bas
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Chains
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Cochains
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.CohomologyMaps
+public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Collapse
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Computations
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.CupProduct
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.EulerPoincare
@@ -65,6 +68,7 @@ public import MathlibSimplicial.TDA.Persistence
 public import MathlibSimplicial.TDA.PersistenceBarcode
 public import MathlibSimplicial.TDA.PersistentCohomology
 public import MathlibSimplicial.TDA.PersistentContiguity
+public import MathlibSimplicial.TDA.PersistentMorse
 public import MathlibSimplicial.TDA.PersistentNerveLemma
 public import MathlibSimplicial.TDA.RelativeBarcode
 public import MathlibSimplicial.TDA.RelativeCohomology
