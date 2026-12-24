@@ -18,6 +18,7 @@ public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Coc
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Computations
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.CupProduct
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.EulerPoincare
+public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.Functoriality
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.MorseCochains
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.MorseComplex
 public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.MorseInequalities
@@ -39,12 +40,14 @@ public import MathlibSimplicial.Combinatorics.SortedMatching
 public import MathlibSimplicial.TDA.AbsoluteRelative
 public import MathlibSimplicial.TDA.Barcode
 public import MathlibSimplicial.TDA.FunctionStability
+public import MathlibSimplicial.TDA.GromovHausdorff
 public import MathlibSimplicial.TDA.InducedMatching
 public import MathlibSimplicial.TDA.Isometry
 public import MathlibSimplicial.TDA.NerveLemma
 public import MathlibSimplicial.TDA.Persistence
 public import MathlibSimplicial.TDA.PersistenceBarcode
 public import MathlibSimplicial.TDA.PersistentCohomology
+public import MathlibSimplicial.TDA.PersistentContiguity
 public import MathlibSimplicial.TDA.PersistentNerveLemma
 public import MathlibSimplicial.TDA.RipsStability
 public import MathlibSimplicial.TDA.Stability

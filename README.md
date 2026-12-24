@@ -53,6 +53,11 @@ MathlibSimplicial.lean                     root file; imports everything
 MathlibSimplicial/
   AlgebraicTopology/SimplicialSet/Homology/
     RelativeConnecting.lean  naturality of the connecting map of a pair; coker ≅ ker via δ
+  AlgebraicTopology/SimplicialSet/
+    CupProduct.lean      cup product of cochains, Leibniz rule
+    CupOne.lean          Steenrod's cup-1 product
+    CohomologyRing.lean  cup product on cohomology, graded commutativity
+    UniversalCoefficient.lean  cohomology is the dual of homology over a field
   AlgebraicTopology/SimplicialComplex/
     Faces.lean           vertices, facets, faces by dimension, f-vector, Euler characteristic
     Simplex.lean         full simplex, boundary, skeleta
@@ -70,6 +75,8 @@ MathlibSimplicial/
       Cochains.lean      cochains, cohomology, and their bridge to K.toSSet
       Computations.lean  H₀, acyclicity of simplices, spheres
       Chains.lean        the oriented chain complex and its comparison with K.toSSet
+      Functoriality.lean maps induced by simplicial maps; contiguous maps agree
+      CupProduct.lean    the cup product on the cohomology of a complex
       EulerPoincare.lean Euler–Poincaré formula
       MorseInequalities.lean  weak and strong discrete Morse inequalities
       MorseComplex.lean  the discrete Morse complex is chain homotopy equivalent to chains
@@ -86,6 +93,9 @@ MathlibSimplicial/
     Isometry.lean        the isometry theorem d_I = d_B
     FunctionStability.lean   stability of lower-star persistence
     RipsStability.lean   face filtrations; stability of Vietoris–Rips persistence
+    PersistentContiguity.lean  interleavings from vertex maps between different vertex types
+    GromovHausdorff.lean Rips stability for correspondences and Gromov–Hausdorff distance
+    PersistentCohomology.lean  persistent cohomology and its barcode
     AbsoluteRelative.lean  mortal part of Hₘ(F) ≅ nascent part of Hₘ₊₁(A, F)
   Combinatorics/
     SortedMatching.lean  rank-preserving matchings of finite families
@@ -142,8 +152,12 @@ Files marked "Status: planned" in their header are placeholders that fix where m
    persistence under perturbation of the vertex function (`TDA/FunctionStability.lean`), the
    isometry theorem `d_I = d_B` (`TDA/Isometry.lean`), and Rips stability: point clouds whose
    pairwise distances differ by at most `δ` have Rips barcodes within `δ`
-   (`TDA/RipsStability.lean`). Next: collapses, and the full
-   Gromov–Hausdorff form of Rips stability (needs invariance under duplicating points).
+   (`TDA/RipsStability.lean`). For clouds with unrelated index sets,
+   the **Gromov–Hausdorff stability theorem** `d_B(Rips X, Rips Y) ≤ 2 d_GH(X, Y)`
+   (`TDA/GromovHausdorff.lean`), from homology of arbitrary simplicial maps and its invariance
+   under contiguity (`Homology/Functoriality.lean`). **Cohomology**: the cup product with graded
+   commutativity, universal coefficients over a field, and persistent cohomology, which has the
+   same barcode as persistent homology (`TDA/PersistentCohomology.lean`). Next: collapses.
 
 Topological combinatorics (Sperner, Tucker, Kneser) is on hold for now.
 
