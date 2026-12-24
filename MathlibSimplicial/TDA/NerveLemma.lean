@@ -45,8 +45,10 @@ isomorphisms composing `nerveLemma` is natural: the subdivision isomorphisms by
 nerve lemma (`TDA/PersistentNerveLemma.lean`).
 
 The hypothesis is stated with the concrete acyclicity `IsAcyclicIn R M M`, which is equivalent
-to vanishing reduced homology (`Homology/AcyclicSubcomplex.lean`). For example it holds when
-every intersection is a cone (`isAcyclicIn_self_of_cone`).
+to being nonempty with vanishing reduced homology (`isAcyclicIn_self_iff_reducedHomology` in
+`Homology/Reduced.lean`). In practice one checks that every intersection is a cone
+(`isAcyclicIn_self_of_cone`), or that its 1-skeleton is connected and its homology vanishes in
+positive degrees (`isAcyclicIn_self_of_connected`).
 
 ## Main declarations
 
