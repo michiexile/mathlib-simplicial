@@ -18,8 +18,9 @@ homology.
 
 * For `M ≤ L`, the oriented chains of `M` include into those of `L` (`inclChains`), with image
   the chains supported on `M`. So `M` is acyclic inside `L` as soon as it is acyclic in itself
-  (`IsAcyclicIn.of_le`), and `IsAcyclicIn R M M` is equivalent to the vanishing of reduced
-  homology (`exists_boundary_of_isZero_homology`, `isZero_homology_of_exists_boundary`).
+  (`IsAcyclicIn.of_le`). In positive degrees `IsAcyclicIn R M M` amounts to the vanishing of
+  homology (`exists_boundary_of_isZero_homology`, `isZero_homology_of_exists_boundary`). The full
+  equivalence with the vanishing of reduced homology is in `Homology/Reduced.lean`.
 * Degree `0` is handled directly: in a complex where every vertex is joined to `v`, a `0`-chain
   with augmentation `0` is a boundary (`exists_boundary_zero_of_cone`), using the boundary of an
   edge (`orientedBoundary_single_pair`).

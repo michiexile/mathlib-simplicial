@@ -5,7 +5,7 @@ Authors: Mikael Vejdemo-Johansson
 -/
 module
 
-public import MathlibSimplicial.AlgebraicTopology.SimplicialSet.Homology.RelativeConnecting
+public import MathlibSimplicial.AlgebraicTopology.SimplicialComplex.Homology.MayerVietoris
 public import MathlibSimplicial.TDA.Persistence
 
 /-!
@@ -42,7 +42,7 @@ are chosen, which is why the statement is about persistence modules and not only
 
 ## Main declarations
 
-* `PreAbstractSimplicialComplex.pair`, `PreAbstractSimplicialComplex.filtrationPair`.
+* `PreAbstractSimplicialComplex.filtrationPair`.
 * `PreAbstractSimplicialComplex.relativePersistentHomology`.
 * `PreAbstractSimplicialComplex.mortalHomology`,
   `PreAbstractSimplicialComplex.nascentRelativeHomology`.
@@ -58,10 +58,6 @@ universe v u w
 namespace PreAbstractSimplicialComplex
 
 variable {ι : Type u} [LinearOrder ι] {T : Type*} [Preorder T]
-
-/-- The pair of simplicial sets `(L, K)` for complexes `K ≤ L`. -/
-noncomputable abbrev pair {K L : PreAbstractSimplicialComplex ι} (h : K ≤ L) : SSetPair.{u} :=
-  SSetPair.of (toSSetMap h)
 
 variable (A : PreAbstractSimplicialComplex ι) (F : T →o PreAbstractSimplicialComplex ι)
   (hF : ∀ t, F t ≤ A)

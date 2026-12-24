@@ -26,8 +26,9 @@ Corollaries:
   `Option ι` is ordered as `WithBot ι`.
 
 The order condition on `v` comes from the linear-order model of `K.toSSet` (see `ToSSet.lean`).
-Mathematically, any cone point would do. Removing the condition needs a comparison of
-`K.toSSet` for two different orders on `ι`. That is not done yet.
+Mathematically, any cone point would do. `Homology/AcyclicSubcomplex.lean` removes the condition
+with acyclic carriers, and `Homology/VertexOrder.lean` shows that homology does not depend on the
+order at all.
 
 ## Main declarations
 

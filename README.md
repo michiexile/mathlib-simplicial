@@ -53,6 +53,7 @@ MathlibSimplicial.lean                     root file; imports everything
 MathlibSimplicial/
   AlgebraicTopology/SimplicialSet/Homology/
     RelativeConnecting.lean  naturality of the connecting map of a pair; coker ≅ ker via δ
+    MayerVietoris.lean       Mayer–Vietoris sequence and excision for simplicial sets
   AlgebraicTopology/SimplicialSet/
     CupProduct.lean      cup product of cochains, Leibniz rule
     CupOne.lean          Steenrod's cup-1 product
@@ -76,6 +77,10 @@ MathlibSimplicial/
       Computations.lean  H₀, acyclicity of simplices, spheres
       Chains.lean        the oriented chain complex and its comparison with K.toSSet
       Functoriality.lean maps induced by simplicial maps; contiguous maps agree
+      Pushforward.lean   the chain formula [v₀,…,vₙ] ↦ [f v₀,…,f vₙ] for induced maps
+      VertexOrder.lean   homology is independent of the vertex order; the homology functor
+      Reduced.lean       reduced homology and criteria for acyclicity
+      MayerVietoris.lean Mayer–Vietoris sequence and excision for complexes
       CupProduct.lean    the cup product on the cohomology of a complex
       EulerPoincare.lean Euler–Poincaré formula
       MorseInequalities.lean  weak and strong discrete Morse inequalities
@@ -157,7 +162,25 @@ Files marked "Status: planned" in their header are placeholders that fix where m
    (`TDA/GromovHausdorff.lean`), from homology of arbitrary simplicial maps and its invariance
    under contiguity (`Homology/Functoriality.lean`). **Cohomology**: the cup product with graded
    commutativity, universal coefficients over a field, and persistent cohomology, which has the
-   same barcode as persistent homology (`TDA/PersistentCohomology.lean`). Next: collapses.
+   same barcode as persistent homology (`TDA/PersistentCohomology.lean`).
+7. **Filling the gaps** (in progress). A review of the statements proved so far found ten places
+   where they stop short of what one would expect. They are being filled in this order:
+   1. *Homology basics* (done). The Mayer–Vietoris sequence and excision
+      (`Homology/MayerVietoris.lean`); reduced homology, with practical criteria for acyclicity
+      (`Homology/Reduced.lean`); independence of the vertex order and homology as a functor
+      (`Homology/VertexOrder.lean`); the chain formula for induced maps
+      (`Homology/Pushforward.lean`).
+   2. *Distances*: the interleaving and bottleneck distances as pseudometrics.
+   3. *Duality*: the absolute/relative correspondence for barcodes, relative cohomology, and the
+      global duality over `k[t]`.
+   4. *One cohomology theory*: compare the two definitions; nerve lemma, subdivision and induced
+      maps for cohomology.
+   5. *Stability for all interval types*.
+   6. *Čech and cohomology stability*, with Jung's theorem.
+   7. *Morse theory*: filtered complexes, discrete Morse functions, collapses.
+   8. *Computation*: verified Betti numbers and barcodes.
+   9. *Crawley-Boevey's theorem* on pointwise finite-dimensional persistence modules.
+   10. *More nerve lemmas*: unions of balls, using singular homology, and persistent versions.
 
 Topological combinatorics (Sperner, Tucker, Kneser) is on hold for now.
 

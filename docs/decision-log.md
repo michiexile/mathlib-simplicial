@@ -563,3 +563,32 @@ review after the fact. To reverse one, say so and it will be redone.
   characterization of `ghDist` by correspondences; only the direction needed here is proved
   (`GromovHausdorff.exists_biTotal_abs_dist_sub_dist_le`).
 - **The factor 2** goes with the convention that `Rips(r)` has diameter `≤ r`.
+
+## 2026-12-24
+
+### Fill the gaps found in the review of the library (Mikael)
+- After a walkthrough of the statements on `main`, Mikael chose to fill all ten gaps it lists, in
+  the order now recorded in the README roadmap. Jung's theorem, Crawley-Boevey's theorem, singular
+  homology as far as the nerve lemma for unions of balls needs it, and at least one more persistent
+  nerve lemma are explicitly included.
+- **The global duality over `k[t]` is now in scope**, reversing the earlier decision. `Ext` and
+  constructible sheaves are welcome where they enrich the results and do not require building the
+  whole theory first.
+
+### Homology basics (Claude)
+- **Mayer–Vietoris and excision are proved for pushout squares of simplicial sets**, then
+  specialized to complexes.
+  - **Alternative:** an elementary proof with oriented chains.
+  - **Why:** `R ↦ ∐ R` preserves colimits, so the pushout of simplicial sets gives a pushout of
+    chain complexes at once. This works for any abelian coefficient category, and the simplicial-set
+    version can be reused for singular homology.
+- **Vertex order.** The induced map of a simplicial map never used compatibility of the two orders,
+  so the identity map compares two orders on the same vertices. Coefficients are therefore a ring,
+  as in the carrier theorem.
+- **Reduced homology is the homology of the augmented oriented complex** (Mathlib's
+  `ChainComplex.augment`).
+  - **Alternative:** the kernel of `Hₙ(K) → Hₙ(point)`.
+  - **Why:** it gives the right answer for the empty complex and matches `IsReducedCycle`, which the
+    carrier theorem uses.
+- **The chain formula is stated for arbitrary tuples of vertices** (`orientedSimplex`), with sign
+  given by `Tuple.sort`. The boundary formula for unsorted tuples is the only real computation.
