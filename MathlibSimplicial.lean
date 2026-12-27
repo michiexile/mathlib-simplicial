@@ -84,6 +84,7 @@ public import MathlibSimplicial.TDA.PersistentCohomology
 public import MathlibSimplicial.TDA.PersistentContiguity
 public import MathlibSimplicial.TDA.PersistentMorse
 public import MathlibSimplicial.TDA.PersistentNerveLemma
+public import MathlibSimplicial.TDA.RealFiltrations
 public import MathlibSimplicial.TDA.RelativeBarcode
 public import MathlibSimplicial.TDA.RelativeCohomology
 public import MathlibSimplicial.TDA.RipsStability

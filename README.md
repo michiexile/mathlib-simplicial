@@ -53,7 +53,8 @@ under `MathlibSimplicial/`.
   Čech filtration (`TDA/NerveLemma.lean`, `TDA/UnionOfBalls.lean`).
 * **Checked computation**: an implementation of the persistence algorithm whose output is verified
   inside Lean, with the torus, the projective plane over two fields, and the Rips barcode of a square
-  as examples (`TDA/Computation.lean`, `Examples/Computation.lean`).
+  as examples (`TDA/Computation.lean`, `Examples/Computation.lean`), and the stability
+  theorems apply to the computed Rips barcodes (`TDA/RealFiltrations.lean`).
 
 Underneath is the basic theory: links, joins, cones, clique and order complexes, the simplicial set
 of a complex, Mayer–Vietoris, excision, reduced homology, barycentric subdivision, and the cup

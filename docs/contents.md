@@ -76,6 +76,7 @@ MathlibSimplicial/
     RipsStability.lean   face filtrations; stability of Vietoris–Rips persistence
     PersistentContiguity.lean  interleavings from vertex maps between different vertex types
     GromovHausdorff.lean Rips stability for correspondences and Gromov–Hausdorff distance
+    RealFiltrations.lean  Rips and Čech barcodes over ℝ≥0 and over ℝ agree
     CechStability.lean   stability of Čech persistence, for the Hausdorff distance
     CechRips.lean        Čech versus Rips persistence, with the constant from Jung's theorem
     PersistentMorse.lean persistent homology from the critical faces of a filtration

@@ -774,3 +774,13 @@ review after the fact. To reverse one, say so and it will be redone.
   `docs/contents.md` and the roadmap to `docs/roadmap.md`.
 - **Version numbers are the library's own** (`v0.1.0`), not Mathlib's; `lean-toolchain` and the
   changelog give the matching Mathlib version.
+
+### Barcodes over `ℝ≥0` and over `ℝ` (Claude)
+- **Both versions of the Rips and Čech filtrations stay, with a theorem that their barcodes agree**
+  (`TDA/RealFiltrations.lean`).
+  - **Alternative:** remove the versions indexed by `ℝ≥0`.
+  - **Why:** the `ℝ≥0` versions are the natural input for computations, and stability needs `ℝ`,
+    where shifts go both ways. The proof only uses that the filtration is empty outside the range of
+    a monotone map, so it is stated for any such map.
+- **The square example now has a stability statement** (`square_barcode_one_stable`), which checks
+  that the computation and the stability theorems fit together.

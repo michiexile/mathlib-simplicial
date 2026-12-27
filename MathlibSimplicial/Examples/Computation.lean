@@ -6,6 +6,7 @@ Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 module
 
 public import MathlibSimplicial.TDA.Computation
+public import MathlibSimplicial.TDA.RealFiltrations
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
@@ -24,6 +25,8 @@ defined in this library, not only the output of a program.
 * `square_barcode_one`: the Vietoris–Rips filtration of the four corners of a unit square has
   one bar in degree one, `[1, √2)`: the loop appears when the sides do and is filled when the
   diagonals appear. In degree zero, there are three bars `[0, 1)` and the infinite bar `[0, ∞)`.
+* `square_barcode_one_stable`: the same bar is stable. If the corners move by at most `ε`, the
+  barcode in degree one stays within bottleneck distance `2ε` of `[1, √2)`.
 -/
 
 @[expose] public section
@@ -176,5 +179,21 @@ theorem square_barcode_one :
     (τ := fun j ↦ scale (squareLevel j)) square_enumerates 1, h]
   have h₂ := one_lt_sqrt_two
   simp [interval, squareLevel, scale, h₂]
+
+/-- The barcode in degree one, for the filtration indexed by `ℝ` instead of `ℝ≥0`. -/
+theorem square_barcode_one_real :
+    persistenceBarcode (ZMod 2) (vietorisRipsFiltration corner) 1 = {Set.Ico 1 √2} := by
+  rw [persistenceBarcode_vietorisRipsFiltration, square_barcode_one, Multiset.map_singleton]
+  simp [NNReal.image_coe_Ico]
+
+/-- **The computed bar is stable.** If four points of the plane are within `ε` of the corners of
+the unit square, their Vietoris–Rips barcode in degree one is within `2ε` of the single bar
+`[1, √2)`. -/
+theorem square_barcode_one_stable (q : Fin 4 → EuclideanSpace ℝ (Fin 2)) {ε : ℝ≥0}
+    (h : ∀ i, dist (corner i) (q i) ≤ ε) :
+    ({Set.Ico 1 √2} : Multiset (Set ℝ)).bottleneckDist
+      (persistenceBarcode (ZMod 2) (vietorisRipsFiltration q) 1) ≤ (2 * ε : ℝ≥0) := by
+  rw [← square_barcode_one_real]
+  exact bottleneckDist_persistenceBarcode_vietorisRips_le_of_dist_le (ZMod 2) corner q h 1
 
 end FaceList.Examples
