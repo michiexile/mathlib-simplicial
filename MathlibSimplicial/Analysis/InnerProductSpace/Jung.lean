@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -192,7 +192,7 @@ theorem exists_dist_le_of_card_le {s : Finset ι} {m : ℕ} (hs : #s ≤ m + 1) 
         · rw [sub_zero, mul_comm]
           refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg (hw₀ i) (hw₀ j))
           rw [← dist_eq_norm]
-          exact pow_le_pow_left₀ dist_nonneg (h _ i.2 _ j.2) 2
+          exact pow_le_pow_left₀ dist_nonneg (h _ i.property _ j.property) 2
       refine (sum_le_sum fun i _ ↦ sum_le_sum fun j _ ↦ h₂ i j).trans_eq ?_
       simp only [← mul_sum, sum_sub_distrib, sum_ite_eq, mem_univ, ite_true, ← sum_mul, hw₁]
       simp

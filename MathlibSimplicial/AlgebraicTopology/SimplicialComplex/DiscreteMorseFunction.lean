@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -145,22 +145,22 @@ theorem isCritical_iff (hf : K.IsDiscreteMorse f) {s : Finset ι} :
 
 /-- A discrete Morse function decreases along `V`-paths. -/
 theorem lt_of_pathRel (hf : K.IsDiscreteMorse f) {p q : hf.vectorField.pairs}
-    (h : hf.vectorField.PathRel p q) : f q.1.1 < f p.1.1 := by
+    (h : hf.vectorField.PathRel p q) : f q.val.1 < f p.val.1 := by
   obtain ⟨hne, hsub, hc⟩ := h
-  have hp := hf.mem_pairs_vectorField.1 p.2
-  have hq := hf.mem_pairs_vectorField.1 q.2
-  have hlt : f q.1.1 < f p.1.2 := by
+  have hp := hf.mem_pairs_vectorField.1 p.property
+  have hq := hf.mem_pairs_vectorField.1 q.property
+  have hlt : f q.val.1 < f p.val.2 := by
     by_contra hle
     have := hf.face_unique hp.2.1 hq.2.1 hp.1 hp.2.2.1 hsub hp.2.2.2.1 (by omega) hp.2.2.2.2
       (not_lt.1 hle)
-    exact hne (Subtype.ext (hf.vectorField.eq_of_share _ p.2 _ q.2 (.inl this)))
+    exact hne (Subtype.ext (hf.vectorField.eq_of_share _ p.property _ q.property (.inl this)))
   exact hlt.trans_le hp.2.2.2.2
 
 /-- The vector field of a discrete Morse function is a gradient. -/
 theorem isGradient (hf : K.IsDiscreteMorse f) : hf.vectorField.IsGradient := by
   rw [DiscreteVectorField.isGradient_iff]
   intro p hp
-  have key : ∀ q, Relation.TransGen hf.vectorField.PathRel p q → f q.1.1 < f p.1.1 := by
+  have key : ∀ q, Relation.TransGen hf.vectorField.PathRel p q → f q.val.1 < f p.val.1 := by
     intro q hq
     induction hq with
     | single h => exact hf.lt_of_pathRel h
@@ -302,15 +302,16 @@ theorem IsGradient.exists_isDiscreteMorse [Finite ι] (hV : V.IsGradient) :
     · exact mem_filter.2 ⟨mem_univ _, .head hpq (mem_filter.1 hx).2⟩
     · exact V.isGradient_iff.1 hV q
         (mem_filter.1 (hsub (mem_filter.2 ⟨mem_univ q, .single hpq⟩))).2
-  let f : Finset ι → ℕ := fun s ↦ if hs : ∃ p : V.pairs, p.1.1 = s ∨ p.1.2 = s then
-    N * #hs.choose.1.1 + h hs.choose else N * #s
-  have hf : ∀ (p : V.pairs) (s : Finset ι), p.1.1 = s ∨ p.1.2 = s → f s = N * #p.1.1 + h p := by
+  let f : Finset ι → ℕ := fun s ↦ if hs : ∃ p : V.pairs, p.val.1 = s ∨ p.val.2 = s then
+    N * #hs.choose.val.1 + h hs.choose else N * #s
+  have hf : ∀ (p : V.pairs) (s : Finset ι), p.val.1 = s ∨ p.val.2 = s →
+      f s = N * #p.val.1 + h p := by
     intro p s hs
-    have hex : ∃ p : V.pairs, p.1.1 = s ∨ p.1.2 = s := ⟨p, hs⟩
-    have he : hex.choose = p := Subtype.ext (V.eq_of_share _ hex.choose.2 _ p.2 (by
+    have hex : ∃ p : V.pairs, p.val.1 = s ∨ p.val.2 = s := ⟨p, hs⟩
+    have he : hex.choose = p := Subtype.ext (V.eq_of_share _ hex.choose.property _ p.property (by
       rcases hex.choose_spec with e | e <;> rcases hs with e' | e' <;> simp [e, e']))
     simp only [f, dite_eq_left hex, he]
-  have hcr : ∀ s, (¬ ∃ p : V.pairs, p.1.1 = s ∨ p.1.2 = s) → f s = N * #s := fun s hs ↦
+  have hcr : ∀ s, (¬ ∃ p : V.pairs, p.val.1 = s ∨ p.val.2 = s) → f s = N * #s := fun s hs ↦
     dite_eq_right hs
   have hmul : ∀ a, N * (a + 1) = N * a + N := fun a ↦ Nat.mul_succ N a
   -- `f` increases from `σ` to a coface `τ`, unless `(σ, τ)` is a pair of `V`.
@@ -320,31 +321,31 @@ theorem IsGradient.exists_isDiscreteMorse [Finite ι] (hV : V.IsGradient) :
     · intro hle
       by_contra hpair
       refine absurd hle (not_le.2 ?_)
-      by_cases hσ : ∃ p : V.pairs, p.1.1 = σ ∨ p.1.2 = σ
+      by_cases hσ : ∃ p : V.pairs, p.val.1 = σ ∨ p.val.2 = σ
       · obtain ⟨p, hp⟩ := hσ
         have h₁ := hN p
-        have h₂ := V.card_snd p.1 p.2
-        by_cases hτ : ∃ q : V.pairs, q.1.1 = τ ∨ q.1.2 = τ
+        have h₂ := V.card_snd p.val p.property
+        by_cases hτ : ∃ q : V.pairs, q.val.1 = τ ∨ q.val.2 = τ
         · obtain ⟨q, hq⟩ := hτ
           have h₃ : 0 < h q := Nat.succ_pos _
-          have h₄ := V.card_snd q.1 q.2
+          have h₄ := V.card_snd q.val q.property
           rw [hf p σ hp, hf q τ hq]
           rcases hp with hp | hp <;> rcases hq with hq | hq
-          · have : #q.1.1 = #p.1.1 + 1 := by rw [hp, hq, hc]
+          · have : #q.val.1 = #p.val.1 + 1 := by rw [hp, hq, hc]
             rw [this, hmul]
             omega
           · -- The only interesting case: there is a step from `q` to `p`.
-            have hcard : #q.1.1 = #p.1.1 := by rw [hq, hc, hp.symm] at h₄; omega
+            have hcard : #q.val.1 = #p.val.1 := by rw [hq, hc, hp.symm] at h₄; omega
             have hqp : V.PathRel q p := by
               refine ⟨?_, by rw [hp, hq]; exact hsub, hcard.symm⟩
               rintro rfl
-              exact hpair (by rw [← hp, ← hq]; exact q.2)
+              exact hpair (by rw [← hp, ← hq]; exact q.property)
             rw [hcard]
             exact Nat.add_lt_add_left (hlt q p hqp) _
-          · have : #q.1.1 = #p.1.1 + 1 + 1 := by rw [hq, hc, ← h₂, hp]
+          · have : #q.val.1 = #p.val.1 + 1 + 1 := by rw [hq, hc, ← h₂, hp]
             rw [this, hmul, hmul]
             omega
-          · have : #q.1.1 = #p.1.1 + 1 := by rw [hq, hc] at h₄; rw [← h₂, hp]; omega
+          · have : #q.val.1 = #p.val.1 + 1 := by rw [hq, hc] at h₄; rw [← h₂, hp]; omega
             rw [this, hmul]
             omega
         · rw [hf p σ hp, hcr τ hτ, hc]
@@ -354,15 +355,15 @@ theorem IsGradient.exists_isDiscreteMorse [Finite ι] (hV : V.IsGradient) :
           · rw [← hp, h₂, hmul, hmul]
             omega
       · rw [hcr σ hσ]
-        by_cases hτ : ∃ q : V.pairs, q.1.1 = τ ∨ q.1.2 = τ
+        by_cases hτ : ∃ q : V.pairs, q.val.1 = τ ∨ q.val.2 = τ
         · obtain ⟨q, hq⟩ := hτ
           have h₃ : 0 < h q := Nat.succ_pos _
-          have h₄ := V.card_snd q.1 q.2
+          have h₄ := V.card_snd q.val q.property
           rw [hf q τ hq]
           rcases hq with hq | hq
           · rw [hq, hc, hmul]
             omega
-          · have : #q.1.1 = #σ := by rw [hq, hc] at h₄; omega
+          · have : #q.val.1 = #σ := by rw [hq, hc] at h₄; omega
             rw [this]
             omega
         · rw [hcr τ hτ, hc, hmul]

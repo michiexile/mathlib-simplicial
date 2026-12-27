@@ -1,13 +1,14 @@
 # CLAUDE.md
 
-Conventions for working in this repository. See `README.md` for the roadmap and build steps.
+Conventions for working in this repository. See `README.md` for build steps and
+`docs/roadmap.md` for the roadmap.
 
 ## Goals and scope
 
 - Simplicial (co)homology of abstract simplicial complexes in Lean 4 on Mathlib, aimed at applied
   and combinatorial topology / TDA. Simplicial homology as an approximation to singular homology is
   not a focus (connecting theorems are fine).
-- Follow the README roadmap in order. Topological combinatorics (Sperner, Tucker, Kneser) is on
+- Follow `docs/roadmap.md` in order. Topological combinatorics (Sperner, Tucker, Kneser) is on
   hold: don't start it unless Mikael reopens it.
 - Chains **and** cochains are both first-class, each with a bridge to Mathlib's `SSet` side.
 - Build here first; upstream to Mathlib later. Don't open Mathlib PRs unless asked.
@@ -35,7 +36,13 @@ Conventions for working in this repository. See `README.md` for the roadmap and 
   derive `AbstractSimplicialComplex` results through `toPreAbstractSimplicialComplex`. (Decided by
   Mikael, 2026-11-26.)
 - Dimension convention: a face `s` has dimension `s.card - 1`.
-- New files must be added to `MathlibSimplicial.lean` (kept sorted).
+- The `Authors:` line of files Claude writes is
+  `Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)`.
+- Write `x.val` and `x.property`, not `x.1` and `x.2`, for subtypes: Mathlib's
+  `numericProjections` linter rejects the numeric form.
+- New files must be added to `MathlibSimplicial.lean` (kept sorted) and to `docs/contents.md`.
+- Keep "Main results" and "What is not proved" in `README.md` accurate when either changes, and add
+  user-visible changes to `CHANGELOG.md`.
 - No `sorry` on `main`: CI builds with `--wfail`, so any warning fails the build.
 
 ## Porting from Cunningham–Zach–Friedl (not-gary/pachner)

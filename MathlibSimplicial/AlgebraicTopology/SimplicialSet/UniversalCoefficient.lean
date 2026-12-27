@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -210,14 +210,14 @@ variable {k : Type u} [Field k] {X : SSet.{u}}
 goes to `c(z)`. -/
 noncomputable def cocycleFunctional {n : ℕ} (c : X.cocycles k n) :
     SSet.homology X (ModuleCat.of k k) n ⟶ ModuleCat.of k k :=
-  (X.chainComplex (ModuleCat.of k k)).homologyFunctional n (cochainFunctional c.1)
-    (by rw [d_comp_cochainFunctional, c.2]; ext1; simp)
+  (X.chainComplex (ModuleCat.of k k)).homologyFunctional n (cochainFunctional c.val)
+    (by rw [d_comp_cochainFunctional, c.property]; ext1; simp)
 
 @[reassoc]
 theorem homologyπ_cocycleFunctional {n : ℕ} (c : X.cocycles k n) :
     HomologicalComplex.homologyπ (X.chainComplex (ModuleCat.of k k)) n ≫ cocycleFunctional c =
       HomologicalComplex.iCycles (X.chainComplex (ModuleCat.of k k)) n ≫
-        cochainFunctional c.1 :=
+        cochainFunctional c.val :=
   ChainComplex.homologyπ_homologyFunctional _ _ _ _
 
 /-- The pairing of a cocycle with homology: the functional on `Hₙ(X; k)` induced by a cocycle. -/
@@ -252,7 +252,7 @@ theorem cocycleToDual_eq_zero_iff {n : ℕ} (c : X.cocycles k n) :
     cocycleToDual n c = 0 ↔ (c : X _⦋n⦌ → k) ∈ X.coboundaries k n := by
   have key : cocycleToDual n c = 0 ↔
       HomologicalComplex.iCycles (X.chainComplex (ModuleCat.of k k)) n ≫
-        cochainFunctional c.1 = 0 := by
+        cochainFunctional c.val = 0 := by
     rw [← ChainComplex.homologyFunctional_eq_zero_iff]
     exact ⟨fun h ↦ by ext1; exact h, fun h ↦ congrArg ModuleCat.Hom.hom h⟩
   rw [key]
@@ -268,23 +268,23 @@ theorem cocycleToDual_eq_zero_iff {n : ℕ} (c : X.cocycles k n) :
     rw [ChainComplex.iCycles_comp_eq_zero_iff _ (m + 1) m (by simp)]
     constructor
     · intro h
-      have hmem : ((X.chainsDualEquiv (m + 1)).symm c.1) ∈
+      have hmem : ((X.chainsDualEquiv (m + 1)).symm c.val) ∈
           (LinearMap.ker ((X.chainComplex (ModuleCat.of k k)).d (m + 1) m).hom).dualAnnihilator :=
         (Submodule.mem_dualAnnihilator _).2 fun x hx ↦ h x hx
       rw [← LinearMap.range_dualMap_eq_dualAnnihilator_ker] at hmem
       obtain ⟨ψ, hψ⟩ := hmem
       refine ⟨X.chainsDualEquiv m ψ, ?_⟩
       have hψ' : ψ ∘ₗ ((X.chainComplex (ModuleCat.of k k)).d (m + 1) m).hom =
-          (X.chainsDualEquiv (m + 1)).symm c.1 := hψ
+          (X.chainsDualEquiv (m + 1)).symm c.val := hψ
       rw [← chainsDualEquiv_comp_d, hψ', LinearEquiv.apply_symm_apply]
     · rintro ⟨b, hb⟩ x hx
-      have : (X.chainsDualEquiv (m + 1)).symm c.1 =
+      have : (X.chainsDualEquiv (m + 1)).symm c.val =
           ((X.chainsDualEquiv m).symm b) ∘ₗ
             ((X.chainComplex (ModuleCat.of k k)).d (m + 1) m).hom := by
         apply (X.chainsDualEquiv (m + 1)).injective
         rw [chainsDualEquiv_comp_d, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply,
           hb]
-      change ((X.chainsDualEquiv (m + 1)).symm c.1) x = 0
+      change ((X.chainsDualEquiv (m + 1)).symm c.val) x = 0
       rw [this, LinearMap.comp_apply, hx, map_zero]
 
 variable (X k) in
@@ -340,7 +340,8 @@ theorem cohomologyToDual_map {Y : SSet.{u}} (f : X ⟶ Y) {n : ℕ} (a : Y.Cohom
       (Y.cohomologyToDual k n a) ∘ₗ (SSet.homologyMap f (ModuleCat.of k k) n).hom := by
   obtain ⟨c, rfl⟩ := Cohomology.mk_surjective n a
   rw [Cohomology.map_mk, cohomologyToDual_mk, cohomologyToDual_mk]
-  let c' : X.cocycles k n := ⟨cochainMap k f n c.1, Cohomology.cochainMap_mem_cocycles f c.2⟩
+  let c' : X.cocycles k n :=
+      ⟨cochainMap k f n c.val, Cohomology.cochainMap_mem_cocycles f c.property⟩
   suffices H : cocycleFunctional c' =
       SSet.homologyMap f (ModuleCat.of k k) n ≫ cocycleFunctional c from
     congrArg ModuleCat.Hom.hom H

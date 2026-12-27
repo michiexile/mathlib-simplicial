@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -117,15 +117,15 @@ noncomputable def nerveLabelling (hfin : ∀ x, {i | x ∈ U i}.Finite) :
     ChainComplex.NerveLabelling (C := smallSingularChains R U)
       (SSet.chainBasis (smallSingular U : SSet.{u}) R)
       (SSet.augmentation (smallSingular U : SSet.{u}) R) (nerve U) where
-  label _ x := smallLabel hfin x.1
+  label _ x := smallLabel hfin x.val
   label_mem _ x := by
-    obtain ⟨i, hi⟩ := x.2
-    exact ⟨⟨i, mem_smallLabel.2 hi⟩, simplexMap x.1 (StdSimplex.single 0),
+    obtain ⟨i, hi⟩ := x.property
+    exact ⟨⟨i, mem_smallLabel.2 hi⟩, simplexMap x.val (StdSimplex.single 0),
       fun j hj ↦ mem_smallLabel.1 hj ⟨_, rfl⟩⟩
   boundary_mem n x := by
     rw [SSet.boundary_chainBasis]
     refine sum_mem fun i _ ↦ zsmul_mem (Submodule.subset_span ?_) _
-    exact ⟨(smallSingular U : SSet.{u}).δ i x, smallLabel_δ hfin x.1 i, rfl⟩
+    exact ⟨(smallSingular U : SSet.{u}).δ i x, smallLabel_δ hfin x.val i, rfl⟩
   augmentation_basis x := SSet.augmentation_chainBasis R x
   augmentation_boundary x := SSet.augmentation_boundary R x
 
@@ -139,7 +139,7 @@ abbrev interSpace (U : ι → Set X) (J : Finset ι) : TopCat.{u} := TopCat.of (
 
 /-- The inclusion of the intersection of the `U i`, `i ∈ J`. -/
 def interSpaceInclusion (U : ι → Set X) (J : Finset ι) : interSpace U J ⟶ X :=
-  TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
 
 /-- The singular simplices of an intersection of members of the cover are small. -/
 noncomputable def interSpaceToSmall {J : Finset ι} (hJ : J.Nonempty) :
@@ -149,29 +149,29 @@ noncomputable def interSpaceToSmall {J : Finset ι} (hJ : J.Nonempty) :
     obtain ⟨i, hi⟩ := hJ
     refine ⟨i, ?_⟩
     rintro _ ⟨z, rfl⟩
-    exact ((interSpace U J).toSSetObjEquiv n x z).2 i hi)
+    exact ((interSpace U J).toSSetObjEquiv n x z).property i hi)
 
 theorem interSpaceToSmall_injective {J : Finset ι} (hJ : J.Nonempty) (n : ℕ) :
     Function.Injective ((interSpaceToSmall (U := U) hJ).app (Opposite.op ⦋n⦌)) := by
   intro x y h
   refine ((interSpace U J).toSSetObjEquiv _).injective (ContinuousMap.ext fun z ↦ Subtype.ext ?_)
-  exact congrArg (fun s : (smallSingular U).obj (Opposite.op ⦋n⦌) ↦ X.toSSetObjEquiv _ s.1 z) h
+  exact congrArg (fun s : (smallSingular U).obj (Opposite.op ⦋n⦌) ↦ X.toSSetObjEquiv _ s.val z) h
 
 variable (hfin : ∀ x, {i | x ∈ U i}.Finite)
 
 theorem subset_smallLabel_interSpaceToSmall {J : Finset ι} (hJ : J.Nonempty) {n : ℕ}
     (x : toSSet.obj (interSpace U J) _⦋n⦌) :
-    J ⊆ smallLabel hfin ((interSpaceToSmall hJ).app (Opposite.op ⦋n⦌) x).1 := by
+    J ⊆ smallLabel hfin ((interSpaceToSmall hJ).app (Opposite.op ⦋n⦌) x).val := by
   intro i hi
   refine mem_smallLabel.2 ?_
   rintro _ ⟨z, rfl⟩
-  exact ((interSpace U J).toSSetObjEquiv _ x z).2 i hi
+  exact ((interSpace U J).toSSetObjEquiv _ x z).property i hi
 
 theorem exists_interSpaceToSmall_eq {J : Finset ι} (hJ : J.Nonempty) {n : ℕ}
-    (y : (smallSingular U).obj (Opposite.op ⦋n⦌)) (hy : J ⊆ smallLabel hfin y.1) :
+    (y : (smallSingular U).obj (Opposite.op ⦋n⦌)) (hy : J ⊆ smallLabel hfin y.val) :
     ∃ x, (interSpaceToSmall hJ).app (Opposite.op ⦋n⦌) x = y := by
-  have h : ∀ z, ∀ i ∈ J, simplexMap y.1 z ∈ U i := fun z i hi ↦ mem_smallLabel.1 (hy hi) ⟨z, rfl⟩
-  refine ⟨ofSimplexMap (X := interSpace U J) ⟨fun z ↦ ⟨simplexMap y.1 z, h z⟩, by fun_prop⟩, ?_⟩
+  have h : ∀ z, ∀ i ∈ J, simplexMap y.val z ∈ U i := fun z i hi ↦ mem_smallLabel.1 (hy hi) ⟨z, rfl⟩
+  refine ⟨ofSimplexMap (X := interSpace U J) ⟨fun z ↦ ⟨simplexMap y.val z, h z⟩, by fun_prop⟩, ?_⟩
   refine Subtype.ext ((X.toSSetObjEquiv _).injective (ContinuousMap.ext fun z ↦ ?_))
   rfl
 
@@ -263,7 +263,7 @@ theorem range_simplexMap_map_subset {n : ℕ} {x : toSSet.obj X _⦋n⦌} {i : �
 noncomputable def smallSingularMap : (smallSingular U : SSet.{u}) ⟶ (smallSingular U' : SSet.{u}) :=
   Subfunctor.lift ((smallSingular U).ι ≫ toSSet.map f) (by
     rintro n _ ⟨x, rfl⟩
-    obtain ⟨i, hi⟩ := x.2
+    obtain ⟨i, hi⟩ := x.property
     refine ⟨i, ?_⟩
     rintro _ ⟨z, rfl⟩
     exact hf i (hi ⟨z, rfl⟩))
@@ -291,7 +291,7 @@ theorem nerveComparison_naturality (n : ℕ) (a : (X.singularChains R).homology 
   have h₂ := (nerveLabelling R hfin).toNerve_naturality (nerveLabelling R hfin') φ
     (nerve_le_of_mapsTo hf) (fun k x ↦ ?_) (fun x ↦ SSet.augmentation_chainComplexMap R _ x) n b
   · rw [h₁, nerveComparison, nerveComparison, LinearMap.comp_apply, LinearMap.comp_apply,
-      LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+      LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       LinearEquiv.symm_apply_apply]
     exact h₂
   · refine Submodule.subset_span ⟨_, ?_, (SSet.chainComplexMap_chainBasis R _ x).symm⟩

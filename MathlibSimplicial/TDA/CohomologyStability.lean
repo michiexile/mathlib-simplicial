@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -281,7 +281,7 @@ variable (A : PreAbstractSimplicialComplex ι) {F G : ℝ →o PreAbstractSimpli
 
 /-- The pairs `(A, K)` for `K ≤ A`, as a functor of `K`. -/
 noncomputable def pairFunctor : Set.Iic A ⥤ SSetPair.{u} :=
-  filtrationPair A (T := Set.Iic A) ⟨Subtype.val, fun _ _ h ↦ h⟩ fun K ↦ K.2
+  filtrationPair A (T := Set.Iic A) ⟨Subtype.val, fun _ _ h ↦ h⟩ fun K ↦ K.property
 
 /-- `ε`-interleaved filtrations inside `A` have `ε`-interleaved relative persistent homology, with
 any coefficients. -/

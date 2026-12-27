@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -97,53 +97,54 @@ variable (V : K.DiscreteVectorField)
 /-! ### Faces of pairs -/
 
 theorem bottomFace_injective (n : ℕ) : Function.Injective (V.bottomFace (n := n)) :=
-  fun p q h ↦ Subtype.ext (V.eq_of_share _ (mem_filter.1 p.2).1 _ (mem_filter.1 q.2).1
+  fun p q h ↦ Subtype.ext (V.eq_of_share _ (mem_filter.1 p.property).1 _ (mem_filter.1 q.property).1
     (.inl (congrArg Subtype.val h)))
 
 theorem topFace_injective (n : ℕ) : Function.Injective (V.topFace (n := n)) :=
-  fun p q h ↦ Subtype.ext (V.eq_of_share _ (mem_filter.1 p.2).1 _ (mem_filter.1 q.2).1
+  fun p q h ↦ Subtype.ext (V.eq_of_share _ (mem_filter.1 p.property).1 _ (mem_filter.1 q.property).1
     (.inr (.inr (.inr (congrArg Subtype.val h)))))
 
 theorem topFace_ne_bottomFace {n : ℕ} (p : V.pairsOfDim n) (q : V.pairsOfDim (n + 1)) :
     V.topFace p ≠ V.bottomFace q := fun h ↦
-  V.fst_ne_snd_of_mem (mem_filter.1 q.2).1 (mem_filter.1 p.2).1 (congrArg Subtype.val h).symm
+  V.fst_ne_snd_of_mem (mem_filter.1 q.property).1 (mem_filter.1 p.property).1
+    (congrArg Subtype.val h).symm
 
 theorem bottomFace_subset_topFace {n : ℕ} (p : V.pairsOfDim n) :
-    (V.bottomFace p).1 ⊆ (V.topFace p).1 :=
-  V.fst_subset_snd _ (mem_filter.1 p.2).1
+    (V.bottomFace p).val ⊆ (V.topFace p).val :=
+  V.fst_subset_snd _ (mem_filter.1 p.property).1
 
 /-- A matched vertex is the bottom of a pair. -/
-theorem exists_bottomFace_of_isMatched_zero (s : K.facesOfDim 0) (h : V.IsMatched s.1) :
+theorem exists_bottomFace_of_isMatched_zero (s : K.facesOfDim 0) (h : V.IsMatched s.val) :
     ∃ q, V.bottomFace q = s := by
   obtain ⟨p, hp, h | h⟩ := h
-  · exact ⟨⟨p, mem_filter.2 ⟨hp, by rw [h]; exact s.2.2⟩⟩, Subtype.ext h⟩
+  · exact ⟨⟨p, mem_filter.2 ⟨hp, by rw [h]; exact s.property.2⟩⟩, Subtype.ext h⟩
   · have h1 := V.card_snd p hp
     have h2 := (K.nonempty_of_mem (V.fst_mem p hp)).card_pos
-    have h3 := s.2.2
+    have h3 := s.property.2
     rw [← h] at h3
     omega
 
 /-- A matched `(m+1)`-face is the bottom of a pair in dimension `m + 1` or the top of a pair in
 dimension `m`. -/
-theorem exists_of_isMatched_succ {m : ℕ} (s : K.facesOfDim (m + 1)) (h : V.IsMatched s.1) :
+theorem exists_of_isMatched_succ {m : ℕ} (s : K.facesOfDim (m + 1)) (h : V.IsMatched s.val) :
     (∃ q, V.bottomFace q = s) ∨ ∃ q : V.pairsOfDim m, V.topFace q = s := by
   obtain ⟨p, hp, h | h⟩ := h
-  · exact .inl ⟨⟨p, mem_filter.2 ⟨hp, by rw [h]; exact s.2.2⟩⟩, Subtype.ext h⟩
+  · exact .inl ⟨⟨p, mem_filter.2 ⟨hp, by rw [h]; exact s.property.2⟩⟩, Subtype.ext h⟩
   · refine .inr ⟨⟨p, mem_filter.2 ⟨hp, ?_⟩⟩, Subtype.ext h⟩
     have h1 := V.card_snd p hp
-    have h3 := s.2.2
+    have h3 := s.property.2
     rw [← h] at h3
     omega
 
 /-- The critical `n`-faces of `V`, as a type. -/
-abbrev CritFace (n : ℕ) : Type u := {s : K.facesOfDim n // V.IsCritical s.1}
+abbrev CritFace (n : ℕ) : Type u := {s : K.facesOfDim n // V.IsCritical s.val}
 
 theorem not_isCritical_bottomFace {n : ℕ} (q : V.pairsOfDim n) :
-    ¬ V.IsCritical (V.bottomFace q).1 :=
-  fun h ↦ h.2 ⟨q.1, (mem_filter.1 q.2).1, .inl rfl⟩
+    ¬ V.IsCritical (V.bottomFace q).val :=
+  fun h ↦ h.2 ⟨q.val, (mem_filter.1 q.property).1, .inl rfl⟩
 
-theorem not_isCritical_topFace {n : ℕ} (q : V.pairsOfDim n) : ¬ V.IsCritical (V.topFace q).1 :=
-  fun h ↦ h.2 ⟨q.1, (mem_filter.1 q.2).1, .inr rfl⟩
+theorem not_isCritical_topFace {n : ℕ} (q : V.pairsOfDim n) : ¬ V.IsCritical (V.topFace q).val :=
+  fun h ↦ h.2 ⟨q.val, (mem_filter.1 q.property).1, .inr rfl⟩
 
 /-- On a finite complex, `V`-paths of a gradient can also not be followed forwards forever. -/
 theorem IsGradient.wellFounded_flip [Finite ι] {V : K.DiscreteVectorField} (hV : V.IsGradient) :
@@ -190,12 +191,12 @@ theorem topChain_single {n : ℕ} (p : V.pairsOfDim n) (r : R) :
 
 @[simp]
 theorem critIncl_single {n : ℕ} (s : V.CritFace n) (r : R) :
-    V.critIncl R n (Finsupp.single s r) = Finsupp.single s.1 r := by
+    V.critIncl R n (Finsupp.single s r) = Finsupp.single s.val r := by
   simp [critIncl]
 
 @[simp]
 theorem critProj_apply {n : ℕ} (x : K.facesOfDim n →₀ R) (s : V.CritFace n) :
-    V.critProj R n x s = x s.1 := by
+    V.critProj R n x s = x s.val := by
   simp [critProj]
 
 variable (R)
@@ -203,7 +204,7 @@ variable (R)
 open scoped Classical in
 theorem critIncl_critProj_single {n : ℕ} (s : K.facesOfDim n) (r : R) :
     V.critIncl R n (V.critProj R n (Finsupp.single s r)) =
-      if V.IsCritical s.1 then Finsupp.single s r else 0 := by
+      if V.IsCritical s.val then Finsupp.single s r else 0 := by
   classical
   split_ifs with h
   · have : V.critProj R n (Finsupp.single s r) = Finsupp.single ⟨s, h⟩ r := by
@@ -212,8 +213,8 @@ theorem critIncl_critProj_single {n : ℕ} (s : K.facesOfDim n) (r : R) :
     rw [this, critIncl_single]
   · have : V.critProj R n (Finsupp.single s r) = 0 := by
       ext a
-      rw [critProj_apply, Finsupp.single_eq_of_ne' (fun e : s = a.1 ↦ h (e ▸ a.2)),
-        Finsupp.coe_zero, Pi.zero_apply]
+      rw [critProj_apply, Finsupp.single_eq_of_ne' (fun e : s = a.val ↦ h (e ▸ a.property)),
+        FunLike.coe_zero, Pi.zero_apply]
     rw [this, map_zero]
 
 theorem critProj_critIncl (n : ℕ) : V.critProj R n ∘ₗ V.critIncl R n = LinearMap.id := by
@@ -225,22 +226,23 @@ theorem bottomCoeffs_critIncl (n : ℕ) : V.bottomCoeffs R n ∘ₗ V.critIncl R
   classical
   ext s q
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, critIncl_single, bottomCoeffs_apply,
-    LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply, Finsupp.single_apply]
-  exact ite_eq_right fun e : s.1 = V.bottomFace q ↦ V.not_isCritical_bottomFace q (e ▸ s.2)
+    LinearMap.zero_apply, FunLike.coe_zero, Pi.zero_apply, Finsupp.single_apply]
+  exact ite_eq_right fun e : V.bottomFace q = s.val ↦
+    V.not_isCritical_bottomFace q (e.symm ▸ s.property)
 
 theorem critProj_topChain (n : ℕ) : V.critProj R (n + 1) ∘ₗ V.topChain R n = 0 := by
   classical
   ext p s
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, topChain_single, critProj_apply,
-    LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply, Finsupp.single_apply]
-  exact ite_eq_right fun e : V.topFace p = s.1 ↦ V.not_isCritical_topFace p (e ▸ s.2)
+    LinearMap.zero_apply, FunLike.coe_zero, Pi.zero_apply, Finsupp.single_apply]
+  exact ite_eq_right fun e : s.val = V.topFace p ↦ V.not_isCritical_topFace p (e.symm ▸ s.property)
 
 theorem bottomCoeffs_topChain (n : ℕ) : V.bottomCoeffs R (n + 1) ∘ₗ V.topChain R n = 0 := by
   classical
   ext p q
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, topChain_single, bottomCoeffs_apply,
-    LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply, Finsupp.single_apply]
-  exact ite_eq_right (V.topFace_ne_bottomFace p q)
+    LinearMap.zero_apply, FunLike.coe_zero, Pi.zero_apply, Finsupp.single_apply]
+  exact ite_eq_right (V.topFace_ne_bottomFace p q).symm
 
 variable [LinearOrder ι]
 
@@ -248,16 +250,16 @@ variable [LinearOrder ι]
 /-- If the `n`-face `s` is contained in the `(n+1)`-face `t`, it appears in `∂t` with a unit
 coefficient (namely `±1`), over any ring. -/
 theorem _root_.PreAbstractSimplicialComplex.isUnit_orientedBoundary_single_apply {n : ℕ}
-    (t : K.facesOfDim (n + 1)) (s : K.facesOfDim n) (h : s.1 ⊆ t.1) :
+    (t : K.facesOfDim (n + 1)) (s : K.facesOfDim n) (h : s.val ⊆ t.val) :
     IsUnit (K.orientedBoundary R n (Finsupp.single t 1) s) := by
   obtain ⟨i₀, hi₀⟩ := exists_faceErase_eq t s h
-  rw [orientedBoundary_single, Finsupp.finsetSum_apply, sum_eq_single i₀]
-  · rw [Finsupp.smul_apply, Finsupp.single_apply, ite_eq_left hi₀, zsmul_eq_mul, mul_one]
+  rw [orientedBoundary_single, sum_apply, sum_eq_single i₀]
+  · rw [smul_apply, Finsupp.single_apply, ite_eq_left hi₀.symm, zsmul_eq_mul, mul_one]
     push_cast
     exact isUnit_one.neg.pow _
   · intro i _ hi
-    rw [Finsupp.smul_apply, Finsupp.single_apply,
-      ite_eq_right fun e ↦ hi (faceErase_injective t (e.trans hi₀.symm)), smul_zero]
+    rw [smul_apply, Finsupp.single_apply,
+      ite_eq_right fun e ↦ hi (faceErase_injective t (e.symm.trans hi₀.symm)), smul_zero]
   · intro h; exact absurd (mem_univ _) h
 
 /-- The block of the boundary from the top faces to the bottom faces of the pairs in dimension
@@ -269,7 +271,7 @@ theorem matchingMatrix_single_apply {n : ℕ} (p q : V.pairsOfDim n) (r : R) :
     V.matchingMatrix R n (Finsupp.single p r) q =
       r * K.orientedBoundary R n (Finsupp.single (V.topFace p) 1) (V.bottomFace q) := by
   rw [matchingMatrix, LinearMap.comp_apply, LinearMap.comp_apply, topChain_single,
-    bottomCoeffs_apply, ← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul]
+    bottomCoeffs_apply, ← Finsupp.smul_single_one, map_smul, smul_apply, smul_eq_mul]
 
 theorem isUnit_matchingMatrix_single_apply_self {n : ℕ} (p : V.pairsOfDim n) :
     IsUnit (V.matchingMatrix R n (Finsupp.single p 1) p) := by
@@ -277,7 +279,7 @@ theorem isUnit_matchingMatrix_single_apply_self {n : ℕ} (p : V.pairsOfDim n) :
   exact isUnit_orientedBoundary_single_apply R _ _ (V.bottomFace_subset_topFace p)
 
 /-- The pairs in dimension `n`, as pairs of `V`. -/
-def pairsOfDimIncl {n : ℕ} (p : V.pairsOfDim n) : V.pairs := ⟨p.1, (mem_filter.1 p.2).1⟩
+def pairsOfDimIncl {n : ℕ} (p : V.pairsOfDim n) : V.pairs := ⟨p.val, (mem_filter.1 p.property).1⟩
 
 /-- An off-diagonal entry of the matching matrix is zero unless it is a `V`-path step. -/
 theorem pathRel_of_matchingMatrix_single_apply_ne_zero {n : ℕ} {p q : V.pairsOfDim n} (hpq : p ≠ q)
@@ -289,8 +291,8 @@ theorem pathRel_of_matchingMatrix_single_apply_ne_zero {n : ℕ} {p q : V.pairsO
     rw [matchingMatrix_single_apply, orientedBoundary_single_apply_eq_zero R _ _ hsub,
       mul_zero] at h
     exact h rfl
-  · change q.1.1.card = p.1.1.card
-    rw [(mem_filter.1 q.2).2, (mem_filter.1 p.2).2]
+  · change q.val.1.card = p.val.1.card
+    rw [(mem_filter.1 q.property).2, (mem_filter.1 p.property).2]
 
 theorem matchingMatrix_injective [Finite ι] {V : K.DiscreteVectorField} (hV : V.IsGradient)
     (n : ℕ) : Function.Injective (V.matchingMatrix R n) := by
@@ -303,14 +305,14 @@ theorem matchingMatrix_injective [Finite ι] {V : K.DiscreteVectorField} (hV : V
   obtain ⟨m, hm, hmin⟩ := hwf.has_min {p | x p ≠ 0}
     (by by_contra h; exact hne (Finsupp.ext fun p ↦ by by_contra hp; exact h ⟨p, hp⟩))
   have h := congrArg (fun c ↦ c m) hx
-  simp only [Finsupp.coe_zero, Pi.zero_apply] at h
+  simp only [FunLike.coe_zero, Pi.zero_apply] at h
   conv at h => lhs; rw [← Finsupp.sum_single x, map_finsuppSum, Finsupp.sum_apply, Finsupp.sum]
   rw [sum_eq_single m] at h
-  · rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul] at h
+  · rw [← Finsupp.smul_single_one, map_smul, smul_apply, smul_eq_mul] at h
     exact hm ((V.isUnit_matchingMatrix_single_apply_self R m).mul_left_eq_zero.1 h)
   · intro p _ hpm
     by_contra hp
-    exact hmin p (fun e ↦ hp (by rw [e, Finsupp.single_zero, map_zero, Finsupp.coe_zero,
+    exact hmin p (fun e ↦ hp (by rw [e, Finsupp.single_zero, map_zero, FunLike.coe_zero,
       Pi.zero_apply])) (V.pathRel_of_matchingMatrix_single_apply_ne_zero R hpm hp)
   · intro hms
     exact absurd (Finsupp.notMem_support_iff.1 hms) hm
@@ -392,7 +394,7 @@ omit [LinearOrder ι] in
 theorem bottomCoeffs_single_of_forall_ne {n : ℕ} {s : K.facesOfDim n}
     (hs : ∀ q, V.bottomFace q ≠ s) (r : R) : V.bottomCoeffs R n (Finsupp.single s r) = 0 := by
   ext q
-  rw [bottomCoeffs_apply, Finsupp.single_eq_of_ne' (hs q).symm, Finsupp.coe_zero, Pi.zero_apply]
+  rw [bottomCoeffs_apply, Finsupp.single_eq_of_ne' (hs q).symm, FunLike.coe_zero, Pi.zero_apply]
 
 /-- **Forman's vector field operator** `V : Cₙ → Cₙ₊₁`. It sends the bottom `σ` of a pair
 `(σ, τ)` to `-⟨∂τ, σ⟩⁻¹ τ` (`vectorFieldMap_single_bottomFace`), and every other `n`-face to `0`
@@ -431,8 +433,8 @@ theorem pathStep_single_bottomFace_apply_self {n : ℕ} (p : V.pairsOfDim n) (r 
     V.pathStep R n (Finsupp.single (V.bottomFace p) r) (V.bottomFace p) = 0 := by
   have h := V.matchingMatrix_diagInv_single_self R p r
   rw [diagInv_single, matchingMatrix_single_apply] at h
-  rw [pathStep_single_bottomFace, Finsupp.sub_apply, Finsupp.single_eq_same,
-    ← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul, h, sub_self]
+  rw [pathStep_single_bottomFace, sub_apply, Finsupp.single_eq_same,
+    ← Finsupp.smul_single_one, map_smul, smul_apply, smul_eq_mul, h, sub_self]
 
 theorem pathStep_single_of_forall_ne {n : ℕ} {s : K.facesOfDim n}
     (hs : ∀ q, V.bottomFace q ≠ s) (r : R) :
@@ -466,7 +468,7 @@ theorem pathRel_of_pairStep_single_apply_ne_zero {n : ℕ} {p q : V.pairsOfDim n
     (h : V.pairStep R n (Finsupp.single p r) q ≠ 0) :
     V.PathRel (V.pairsOfDimIncl p) (V.pairsOfDimIncl q) := by
   rw [pairStep, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.comp_apply,
-    Finsupp.sub_apply] at h
+    sub_apply] at h
   rcases eq_or_ne p q with rfl | hpq
   · rw [Finsupp.single_eq_same, matchingMatrix_diagInv_single_self, sub_self] at h
     exact absurd rfl h
@@ -581,7 +583,7 @@ theorem topChain_sub_nullMap (m : ℕ) (z : V.pairsOfDim m →₀ R) :
   rw [nullMap_succ_apply, h1, h2, map_zero, add_zero, sub_self]
 
 /-- `e = 𝟙 - (∂h + h∂)` kills every matched face that is not the bottom of a pair. -/
-theorem single_sub_nullMap_of_isMatched (i : ℕ) (s : K.facesOfDim i) (hm : V.IsMatched s.1)
+theorem single_sub_nullMap_of_isMatched (i : ℕ) (s : K.facesOfDim i) (hm : V.IsMatched s.val)
     (hnb : ∀ q, V.bottomFace q ≠ s) (r : R) :
     Finsupp.single s r - nullMap R hV i (Finsupp.single s r) = 0 := by
   cases i with
@@ -609,11 +611,11 @@ theorem sub_nullMap_noncritical (i : ℕ) (w : K.facesOfDim i →₀ R)
       critIncl_critProj_single]
     split_ifs with hc
     · rw [sub_self, map_zero, sub_zero]
-    · have hm : V.IsMatched s.1 := by
+    · have hm : V.IsMatched s.val := by
         by_contra h
-        exact hc ⟨s.2.1, h⟩
+        exact hc ⟨s.property.1, h⟩
       have hnb : ∀ q, V.bottomFace q ≠ s := fun q e ↦ Finsupp.mem_support_iff.1 hs (by
-        rw [← e, ← V.bottomCoeffs_apply, hw, Finsupp.coe_zero, Pi.zero_apply])
+        rw [← e, ← V.bottomCoeffs_apply, hw, FunLike.coe_zero, Pi.zero_apply])
       rw [sub_zero]
       exact single_sub_nullMap_of_isMatched R hV i s hm hnb _
   change L w = 0
@@ -761,7 +763,7 @@ theorem pairStep_pow_eq_zero (n : ℕ) {M : ℕ} (hM : Fintype.card (V.pairsOfDi
       have := ht_lt p' q hrel
       exact ⟨p, hp, by omega⟩
   refine LinearMap.ext fun x ↦ Finsupp.ext fun q ↦ ?_
-  rw [LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply]
+  rw [LinearMap.zero_apply, FunLike.coe_zero, Pi.zero_apply]
   by_contra h
   obtain ⟨p, -, hle⟩ := hsupp M x q h
   have := ht_card p
@@ -843,9 +845,10 @@ theorem nat_card_critFace [Fintype ι] [DecidableEq ι] [DecidablePred (· ∈ K
     Nat.card (V.CritFace n) = V.criticalCount n := by
   rw [criticalCount, ← Nat.card_eq_finsetCard]
   exact Nat.card_congr
-    { toFun := fun s ↦ ⟨s.1.1, V.mem_criticalFaces.2 ⟨s.2, s.1.2.2⟩⟩
-      invFun := fun s ↦ ⟨⟨s.1, (V.mem_criticalFaces.1 s.2).1.1, (V.mem_criticalFaces.1 s.2).2⟩,
-        (V.mem_criticalFaces.1 s.2).1⟩
+    { toFun := fun s ↦ ⟨s.val.val, V.mem_criticalFaces.2 ⟨s.property, s.val.property.2⟩⟩
+      invFun := fun s ↦ ⟨⟨s.val, (V.mem_criticalFaces.1 s.property).1.1,
+          (V.mem_criticalFaces.1 s.property).2⟩,
+        (V.mem_criticalFaces.1 s.property).1⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
 

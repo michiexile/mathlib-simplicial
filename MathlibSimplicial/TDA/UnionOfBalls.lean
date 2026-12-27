@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -138,11 +138,11 @@ def openNerveFiltration (U : T →o (ι → Set X)) : T →o PreAbstractSimplici
 
 /-- The cover `V i` of the union of the `V i`, as subsets of the union. -/
 def restrictedCover (V : ι → Set X) (i : ι) : Set (TopCat.of (⋃ i, V i : Set X)) :=
-  {x | x.1 ∈ V i}
+  {x | x.val ∈ V i}
 
 theorem iUnion_restrictedCover (V : ι → Set X) : ⋃ i, restrictedCover V i = Set.univ :=
   Set.eq_univ_of_forall fun x ↦
-    let ⟨i, hi⟩ := Set.mem_iUnion.1 (show x.1 ∈ ⋃ i, V i from Subtype.prop x)
+    let ⟨i, hi⟩ := Set.mem_iUnion.1 (show x.val ∈ ⋃ i, V i from Subtype.prop x)
     Set.mem_iUnion.2 ⟨i, hi⟩
 
 theorem nerve_restrictedCover (V : ι → Set X) : nerve (restrictedCover V) = nerve V := by
@@ -154,8 +154,8 @@ theorem nerve_restrictedCover (V : ι → Set X) : nerve (restrictedCover V) = n
 def interSpaceIso (V : ι → Set X) {J : Finset ι} (hJ : J.Nonempty) :
     interSpace (X := TopCat.of X) V J ≅ interSpace (restrictedCover V) J :=
   TopCat.isoOfHomeo
-    { toFun x := ⟨⟨x.1, Set.mem_iUnion.2 ⟨hJ.choose, x.2 _ hJ.choose_spec⟩⟩, x.2⟩
-      invFun y := ⟨y.1.1, y.2⟩
+    { toFun x := ⟨⟨x.val, Set.mem_iUnion.2 ⟨hJ.choose, x.property _ hJ.choose_spec⟩⟩, x.property⟩
+      invFun y := ⟨y.val.val, y.property⟩
       left_inv _ := rfl
       right_inv _ := rfl
       continuous_toFun := by fun_prop
@@ -170,8 +170,8 @@ noncomputable def unionNerveIso {V : ι → Set X} (hfin : ∀ x, {i | x ∈ V i
     ((TopCat.of (⋃ i, V i : Set X)).singularChains R).homology n ≅
       PreAbstractSimplicialComplex.homology (C := ModuleCat.{u} R) (ModuleCat.of R R)
         (nerve (restrictedCover V)) n :=
-  (LinearEquiv.ofBijective (nerveComparison R (U := restrictedCover V) (fun x ↦ hfin x.1)
-    (fun i ↦ (hV i).preimage continuous_subtype_val) (iUnion_restrictedCover V) n)
+  (LinearEquiv.ofBijective (nerveComparison R (U := restrictedCover V) (fun x ↦ hfin x.val)
+    (fun i ↦ (hV i).preimage continuous_subtypeVal) (iUnion_restrictedCover V) n)
     (nerveComparison_bijective R _ _ _ n fun J hJ ↦
       (h J (nerve_restrictedCover V ▸ hJ)).of_iso (interSpaceIso V hJ.1))).toModuleIso
 
@@ -190,9 +190,9 @@ noncomputable def persistentNerveIso (U : T →o (ι → Set X)) (hfin : ∀ t x
     fun {s t} f ↦ by
       have hst : ∀ i, U s i ⊆ U t i := U.monotone (leOfHom f)
       have key := nerveComparison_naturality R (U := restrictedCover (U s))
-        (U' := restrictedCover (U t)) (fun x ↦ hfin s x.1)
-        (fun i ↦ (hU s i).preimage continuous_subtype_val) (iUnion_restrictedCover (U s))
-        (fun x ↦ hfin t x.1) (fun i ↦ (hU t i).preimage continuous_subtype_val)
+        (U' := restrictedCover (U t)) (fun x ↦ hfin s x.val)
+        (fun i ↦ (hU s i).preimage continuous_subtypeVal) (iUnion_restrictedCover (U s))
+        (fun x ↦ hfin t x.val) (fun i ↦ (hU t i).preimage continuous_subtypeVal)
         (iUnion_restrictedCover (U t))
         ((Set.toTopCatFunctor X).map (homOfLE (Set.iUnion_mono hst))) (fun i x hx ↦ hst i hx) n
       have e : (singularPersistentHomology R (coverUnion U) n).map f ≫

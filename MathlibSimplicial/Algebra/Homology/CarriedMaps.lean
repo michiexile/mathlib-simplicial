@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -115,7 +115,7 @@ theorem homologyMap_cycleClass {n : ℕ} (hn : n < N) (z : C.cycleSubmodule n) :
       (C.cycleClass n z) = Submodule.Quotient.mk z := by
     rw [LinearEquiv.symm_apply_eq]
     rfl
-  rw [homologyMap, LinearMap.comp_apply, LinearEquiv.coe_coe, this]
+  rw [homologyMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, this]
   rfl
 
 theorem homologyMap_eq_iff {n : ℕ} (hn : n < N) {φ : C.homology n →ₗ[R] D.homology n} :
@@ -129,7 +129,7 @@ end CarriedMap
 
 /-- Two cycles that differ by a boundary have the same class. -/
 theorem cycleClass_eq_of_boundary {n : ℕ} {z z' : C.cycleSubmodule n}
-    (h : ∃ w, C.boundary n w = z.1 - z'.1) : C.cycleClass n z = C.cycleClass n z' := by
+    (h : ∃ w, C.boundary n w = z.val - z'.val) : C.cycleClass n z = C.cycleClass n z' := by
   rw [← sub_eq_zero, ← map_sub]
   exact cycleClass_eq_zero_iff.2 h
 

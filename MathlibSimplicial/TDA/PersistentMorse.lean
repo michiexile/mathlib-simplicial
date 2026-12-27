@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -85,7 +85,7 @@ variable {V : L.DiscreteVectorField} {V' : L'.DiscreteVectorField}
 
 /-- The inclusion of the pairs of `V` into those of `V'`. -/
 def pairMap (h : V.IsRestriction V') {n : ℕ} (p : V.pairsOfDim n) : V'.pairsOfDim n :=
-  ⟨p.1, mem_filter.2 ⟨((h p.1).1 (mem_filter.1 p.2).1).1, (mem_filter.1 p.2).2⟩⟩
+  ⟨p.val, mem_filter.2 ⟨((h p.val).1 (mem_filter.1 p.property).1).1, (mem_filter.1 p.property).2⟩⟩
 
 theorem isCritical_iff (h : V.IsRestriction V') (hL : L ≤ L') {s : Finset ι} (hs : s ∈ L) :
     V.IsCritical s ↔ V'.IsCritical s := by
@@ -100,7 +100,7 @@ theorem isCritical_iff (h : V.IsRestriction V') (hL : L ≤ L') {s : Finset ι} 
 
 /-- The inclusion of the critical faces of `V` into those of `V'`. -/
 def critMap (h : V.IsRestriction V') (hL : L ≤ L') {n : ℕ} (s : V.CritFace n) : V'.CritFace n :=
-  ⟨Set.inclusion (facesOfDim_mono hL n) s.1, (h.isCritical_iff hL s.2.1).1 s.2⟩
+  ⟨Set.inclusion (facesOfDim_mono hL n) s.val, (h.isCritical_iff hL s.property.1).1 s.property⟩
 
 variable [LinearOrder ι] (R : Type u) [Ring R] (h : V.IsRestriction V') (hL : L ≤ L')
 
@@ -141,9 +141,9 @@ theorem bottomCoeffs_inclChains (n : ℕ) :
     exact V'.bottomCoeffs_single_bottomFace R (h.pairMap q) r
   · rw [V.bottomCoeffs_single_of_forall_ne R (not_exists.1 hs), map_zero]
     refine V'.bottomCoeffs_single_of_forall_ne R (fun q hq ↦ hs ?_) r
-    have hqs : q.1.1 = s.1 := congrArg Subtype.val hq
-    have hqV := (mem_filter.1 q.2)
-    exact ⟨⟨q.1, mem_filter.2 ⟨(h q.1).2 ⟨hqV.1, hqs ▸ s.2.1⟩, hqV.2⟩⟩, Subtype.ext hqs⟩
+    have hqs : q.val.1 = s.val := congrArg Subtype.val hq
+    have hqV := (mem_filter.1 q.property)
+    exact ⟨⟨q.val, mem_filter.2 ⟨(h q.val).2 ⟨hqV.1, hqs ▸ s.property.1⟩, hqV.2⟩⟩, Subtype.ext hqs⟩
 
 include hL in
 theorem matchingMatrix_inclPairs (n : ℕ) :
@@ -173,22 +173,22 @@ theorem critProj_inclChains (n : ℕ) :
   refine Finsupp.lhom_ext fun s r ↦ ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, inclChains_single]
   have key : ∀ {M : PreAbstractSimplicialComplex ι} (W : M.DiscreteVectorField)
-      (t : M.facesOfDim n) (ht : W.IsCritical t.1),
+      (t : M.facesOfDim n) (ht : W.IsCritical t.val),
       W.critProj R n (Finsupp.single t r) = Finsupp.single ⟨t, ht⟩ r := by
     intro M W t ht
     ext a
     simp only [critProj_apply, Finsupp.single_apply, Subtype.ext_iff]
   have key' : ∀ {M : PreAbstractSimplicialComplex ι} (W : M.DiscreteVectorField)
-      (t : M.facesOfDim n) (_ : ¬ W.IsCritical t.1), W.critProj R n (Finsupp.single t r) = 0 := by
+      (t : M.facesOfDim n) (_ : ¬ W.IsCritical t.val), W.critProj R n (Finsupp.single t r) = 0 := by
     intro M W t ht
     ext a
-    rw [critProj_apply, Finsupp.single_eq_of_ne' (fun e : t = a.1 ↦ ht (e ▸ a.2))]
+    rw [critProj_apply, Finsupp.single_eq_of_ne' (fun e : t = a.val ↦ ht (e ▸ a.property))]
     rfl
-  by_cases hs : V.IsCritical s.1
+  by_cases hs : V.IsCritical s.val
   · rw [key V s hs, inclCrit_single]
-    exact key V' _ ((h.isCritical_iff hL s.2.1).1 hs)
+    exact key V' _ ((h.isCritical_iff hL s.property.1).1 hs)
   · rw [key' V s hs, map_zero]
-    exact key' V' _ (hs ∘ (h.isCritical_iff hL s.2.1).2)
+    exact key' V' _ (hs ∘ (h.isCritical_iff hL s.property.1).2)
 
 variable [Finite ι] (hV : V.IsGradient) (hV' : V'.IsGradient)
 

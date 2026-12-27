@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -118,15 +118,15 @@ theorem simplexOfFinset_obj {n : ℕ} (t : Finset ι) (ht : t.card = n + 1) :
 of `K`: a strictly monotone map is determined by its image. -/
 noncomputable def nonDegenerateEquiv (n : ℕ) :
     K.toSSet.nonDegenerate n ≃ K.facesOfDim n where
-  toFun s := ⟨univ.image s.1.val.obj, s.1.2, by
-    rw [card_image_of_injective _ ((K.mem_nonDegenerate_toSSet_iff s.1).1 s.2).injective,
+  toFun s := ⟨univ.image s.val.val.obj, s.val.property, by
+    rw [card_image_of_injective _ ((K.mem_nonDegenerate_toSSet_iff s.val).1 s.property).injective,
       card_univ, Fintype.card_fin]⟩
-  invFun t := ⟨⟨simplexOfFinset t.1 t.2.2, by
-      simpa [mem_nerveSubcomplex, image_orderEmbOfFin_univ] using t.2.1⟩, by
+  invFun t := ⟨⟨simplexOfFinset t.val t.property.2, by
+      simpa [mem_nerveSubcomplex, image_orderEmbOfFin_univ] using t.property.1⟩, by
     rw [mem_nonDegenerate_toSSet_iff]
-    exact (t.1.orderEmbOfFin t.2.2).strictMono⟩
+    exact (t.val.orderEmbOfFin t.property.2).strictMono⟩
   left_inv s := by
-    have hs := (K.mem_nonDegenerate_toSSet_iff s.1).1 s.2
+    have hs := (K.mem_nonDegenerate_toSSet_iff s.val).1 s.property
     apply Subtype.ext
     apply Subtype.ext
     apply nerve.ext_of_isThin
@@ -154,7 +154,7 @@ theorem hasDimensionLT_toSSet {d : ℕ} (h : ∀ s ∈ K, s.card ≤ d) :
     rw [SSet.mem_degenerate_iff_notMem_nonDegenerate, mem_nonDegenerate_toSSet_iff]
     intro hx
     have h1 := card_image_of_injective univ hx.injective
-    have h2 := h _ x.2
+    have h2 := h _ x.property
     simp only [card_univ, Fintype.card_fin] at h1
     omega
 
@@ -169,11 +169,11 @@ theorem mem_nerveSubcomplex_zero (x : (nerve ι) _⦋0⦌) :
 
 /-- The vertex of `K` underlying a `0`-simplex of `K.toSSet`. -/
 def vertexOfSimplex (x : K.toSSet _⦋0⦌) : K.vertices :=
-  ⟨x.1.obj 0, (K.mem_nerveSubcomplex_zero x.1).1 x.2⟩
+  ⟨x.val.obj 0, (K.mem_nerveSubcomplex_zero x.val).1 x.property⟩
 
 /-- The `0`-simplex of `K.toSSet` given by a vertex of `K`. -/
 def simplexOfVertex (a : K.vertices) : K.toSSet _⦋0⦌ :=
-  ⟨(ComposableArrows.mk₀ a.1 : (nerve ι) _⦋0⦌), (K.mem_nerveSubcomplex_zero _).2 a.2⟩
+  ⟨(ComposableArrows.mk₀ a.val : (nerve ι) _⦋0⦌), (K.mem_nerveSubcomplex_zero _).2 a.property⟩
 
 @[simp]
 theorem simplexOfVertex_vertexOfSimplex (x : K.toSSet _⦋0⦌) :
@@ -197,7 +197,7 @@ def edgeSimplex {a b : ι} (hab : a ≤ b) (h : {a, b} ∈ K) : K.toSSet _⦋1�
       simp [Fin.exists_fin_two, eq_comm]
     exact (congrArg (· ∈ K) e).mpr h)⟩
 
-theorem δ_one_edgeSimplex {a b : K.vertices} (hab : a.1 ≤ b.1) (h : {a.1, b.1} ∈ K) :
+theorem δ_one_edgeSimplex {a b : K.vertices} (hab : a.val ≤ b.val) (h : {a.val, b.val} ∈ K) :
     K.toSSet.δ 1 (K.edgeSimplex hab h) = K.simplexOfVertex a := by
   apply Subtype.ext
   apply nerve.ext_of_isThin
@@ -205,7 +205,7 @@ theorem δ_one_edgeSimplex {a b : K.vertices} (hab : a.1 ≤ b.1) (h : {a.1, b.1
   fin_cases j
   rfl
 
-theorem δ_zero_edgeSimplex {a b : K.vertices} (hab : a.1 ≤ b.1) (h : {a.1, b.1} ∈ K) :
+theorem δ_zero_edgeSimplex {a b : K.vertices} (hab : a.val ≤ b.val) (h : {a.val, b.val} ∈ K) :
     K.toSSet.δ 0 (K.edgeSimplex hab h) = K.simplexOfVertex b := by
   apply Subtype.ext
   apply nerve.ext_of_isThin

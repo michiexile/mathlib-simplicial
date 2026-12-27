@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -110,7 +110,7 @@ noncomputable def homotopyOfLE {K L : PreAbstractSimplicialComplex ι} (h : K �
       change inclChains R h n (Finsupp.single s 1) ∈ _
       rw [inclChains_single]
       refine single_mem_chainsIn R (t := Set.inclusion (facesOfDim_mono h n) s)
-        (mem_simplex.2 ⟨K.nonempty_of_mem s.2.1, ?_⟩) 1
+        (mem_simplex.2 ⟨K.nonempty_of_mem s.property.1, ?_⟩) 1
       simp)
     (AcyclicCarrier.augmentation_comp_chainMap _) (augmentation_comp_inclChains R h)
 

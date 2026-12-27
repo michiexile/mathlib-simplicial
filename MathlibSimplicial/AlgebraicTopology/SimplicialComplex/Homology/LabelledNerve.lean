@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -91,7 +91,7 @@ theorem IsAcyclicIn.isAcyclicAt {M : PreAbstractSimplicialComplex κ} (h : IsAcy
 
 /-- The boundary of a face is a combination of its facets. -/
 theorem orientedBasis_boundary_mem {n : ℕ} (t : L.facesOfDim (n + 1))
-    {P : Set (L.facesOfDim n)} (hP : ∀ s : L.facesOfDim n, s.1 ⊆ t.1 → s ∈ P) :
+    {P : Set (L.facesOfDim n)} (hP : ∀ s : L.facesOfDim n, s.val ⊆ t.val → s ∈ P) :
     (L.orientedChainComplex R).boundary n (L.orientedBasis R (n + 1) t) ∈
       Submodule.span R (L.orientedBasis R n '' P) := by
   have key : L.orientedBoundary R n (Finsupp.single t 1) ∈
@@ -190,18 +190,18 @@ noncomputable def toNerveSubdivision (n : ℕ) :
 
 /-- The smallest member of a chain of faces. -/
 noncomputable def bottom {n : ℕ} (t : N.barycentricSubdivision.facesOfDim n) : Finset ι :=
-  ofColex (t.1.min' t.2.1.1)
+  ofColex (t.val.min' t.property.1.1)
 
 theorem bottom_mem {n : ℕ} (t : N.barycentricSubdivision.facesOfDim n) : bottom t ∈ N :=
-  t.2.1.2.1 _ (t.1.min'_mem _)
+  t.property.1.2.1 _ (t.val.min'_mem _)
 
 theorem bottom_anti {n m : ℕ} {s : N.barycentricSubdivision.facesOfDim n}
-    {t : N.barycentricSubdivision.facesOfDim m} (h : s.1 ⊆ t.1) : bottom t ⊆ bottom s :=
-  ofColex_min'_subset t.2.1 (h (s.1.min'_mem _))
+    {t : N.barycentricSubdivision.facesOfDim m} (h : s.val ⊆ t.val) : bottom t ⊆ bottom s :=
+  ofColex_min'_subset t.property.1 (h (s.val.min'_mem _))
 
 theorem mem_above_bottom {n : ℕ} (t : N.barycentricSubdivision.facesOfDim n) :
-    t.1 ∈ N.barycentricSubdivisionAbove (bottom t) :=
-  ⟨t.2.1, fun _ hx ↦ ofColex_min'_subset t.2.1 hx⟩
+    t.val ∈ N.barycentricSubdivisionAbove (bottom t) :=
+  ⟨t.property.1, fun _ hx ↦ ofColex_min'_subset t.property.1 hx⟩
 
 theorem isCarrier_piece : IsCarrier (N.barycentricSubdivision.orientedBasis R)
     fun _ t ↦ σ.piece (bottom t) := fun _ t ↦
@@ -230,14 +230,14 @@ theorem ofSubdivision_mem_piece {k m : ℕ}
     g x ∈ σ.piece (σ.label k i) m := by
   have hx' : x ∈ Submodule.span R ((fun t ↦ (Finsupp.single t 1 : _ →₀ R)) ''
       {t : N.barycentricSubdivision.facesOfDim m |
-        t.1 ∈ N.barycentricSubdivisionAbove (σ.label k i)}) := by
+        t.val ∈ N.barycentricSubdivisionAbove (σ.label k i)}) := by
     rw [← Finsupp.supported_eq_span_single]
     exact hx
   refine (Submodule.span_le (p := (σ.piece (σ.label k i) m).comap g)).2 ?_ hx'
   rintro _ ⟨t, ht, rfl⟩
   have := hg t
   rw [orientedBasis_apply] at this
-  exact σ.piece_anti (ht.2 _ (t.1.min'_mem t.2.1.1)) m this
+  exact σ.piece_anti (ht.2 _ (t.val.min'_mem t.property.1.1)) m this
 
 /-- The composite `sd N → C → sd N` maps each chain of faces into the chains above its smallest
 member. -/
@@ -274,7 +274,7 @@ theorem toNerveSubdivision_bijective (n : ℕ) (hne : ∀ J ∈ N, ∃ v ∈ σ.
       (fun _ _ _ ↦ rfl) (fun k hk i ↦ ofSubdivision_mem_piece (hg k (by omega)) i
         (hf k (by omega) i))
       (fun k _ i ↦ σ.basis_mem_piece subset_rfl) (fun k i ↦ ?_)
-      (fun k hk i ↦ h _ (σ.label_mem k i) k hk) z.2
+      (fun k hk i ↦ h _ (σ.label_mem k i) k hk) z.property
     refine Submodule.span_mono (Set.image_mono ?_) (σ.boundary_mem k i)
     exact fun _ hj m ↦ σ.piece_anti hj m
   have h₂ : ∀ x, f.homologyMap n.lt_succ_self (g.homologyMap n.lt_succ_self x) = x := by
@@ -292,7 +292,8 @@ theorem toNerveSubdivision_bijective (n : ℕ) (hne : ∀ J ∈ N, ∃ v ∈ σ.
       (fun k hk x ↦ (f.comm (by omega) _).trans (congrArg _ (g.comm (by omega) x)))
       (fun _ _ _ ↦ rfl) (fun k hk t ↦ toSubdivision_mem_above (by omega) (hg k (by omega) t))
       (fun k _ t ↦ ?_) (fun k t ↦ ?_)
-      (fun k hk t ↦ (isAcyclicIn_barycentricSubdivisionAbove R (bottom_mem t)).isAcyclicAt k) z.2
+      (fun k hk t ↦ (isAcyclicIn_barycentricSubdivisionAbove R (bottom_mem t)).isAcyclicAt k)
+      z.property
     · rw [LinearMap.id_apply, orientedBasis_apply]
       exact single_mem_chainsIn R (mem_above_bottom t) 1
     · exact orientedBasis_boundary_mem t fun _ hs m ↦
@@ -349,7 +350,7 @@ theorem toNerveSubdivision_naturality (n : ℕ) (x : C.homology n) :
       (congrArg (j.f k) (f.comm (by omega) x)))
     (fun k hk i ↦ ?_) (fun k hk i ↦ ?_) (fun k i ↦ ?_)
     (fun k hk i ↦ (isAcyclicIn_barycentricSubdivisionAbove R
-      (hN (σ.label_mem k i))).isAcyclicAt k) z.2
+      (hN (σ.label_mem k i))).isAcyclicAt k) z.property
   · exact toSubdivision_mem_above (σ := σ') (by omega) (hφ k i)
   · have h₁ : (f.toFun k (b k i)) ∈ σ.above k i k := σ.toSubdivision_mem (by omega) i
     refine chainsIn_mono R (?_ : N.barycentricSubdivisionAbove (σ.label k i) ≤ _) k

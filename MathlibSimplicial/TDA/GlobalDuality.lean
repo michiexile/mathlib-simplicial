@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -117,7 +117,7 @@ theorem hom_free_naturality {V : T ⥤ ModuleCat.{u} k} {s : T} (η : V ⟶ free
 
 theorem hom_free_eq_zero {V : T ⥤ ModuleCat.{u} k} {s t : T} (h : ¬ s ≤ t) (η : V ⟶ free k s) :
     η.app t ≫ freeι s t = 0 := by
-  exact ModuleCat.hom_ext (LinearMap.ext fun x ↦ (η.app t x).2 h)
+  exact ModuleCat.hom_ext (LinearMap.ext fun x ↦ (η.app t x).property h)
 
 theorem hom_free_ext {V : T ⥤ ModuleCat.{u} k} {s : T} {η θ : V ⟶ free k s}
     (h : ∀ t, η.app t ≫ freeι s t = θ.app t ≫ freeι s t) : η = θ := by
@@ -240,22 +240,23 @@ variable {ι : Type u} [LinearOrder ι] {T : Type w} [LinearOrder T]
 def openFiltration (F : T →o PreAbstractSimplicialComplex ι) :
     T →o PreAbstractSimplicialComplex ι where
   toFun s := ⨆ t : {t // t < s}, F t
-  monotone' _ _ h := iSup_le fun t ↦ le_iSup (fun t : {t // t < _} ↦ F t.1) ⟨t.1, t.2.trans_le h⟩
+  monotone' _ _ h := iSup_le fun t ↦
+    le_iSup (fun t : {t // t < _} ↦ F t.val) ⟨t.val, t.property.trans_le h⟩
 
 omit [LinearOrder ι] in
 theorem le_openFiltration (F : T →o PreAbstractSimplicialComplex ι) {t s : T} (h : t < s) :
     F t ≤ openFiltration F s :=
-  le_iSup (fun t : {t // t < s} ↦ F t.1) ⟨t, h⟩
+  le_iSup (fun t : {t // t < s} ↦ F t.val) ⟨t, h⟩
 
 omit [LinearOrder ι] in
 theorem mem_openFiltration {F : T →o PreAbstractSimplicialComplex ι} {s : T} {σ : Finset ι} :
     σ ∈ openFiltration F s ↔ ∃ t < s, σ ∈ F t := by
-  change σ ∈ (⨆ t : {t // t < s}, F t.1) ↔ _
-  have h : σ ∈ (⨆ t : {t // t < s}, F t.1) ↔
-      σ ∈ ⋃ K ∈ Set.range (fun t : {t // t < s} ↦ F t.1), K.faces := Iff.rfl
+  change σ ∈ (⨆ t : {t // t < s}, F t.val) ↔ _
+  have h : σ ∈ (⨆ t : {t // t < s}, F t.val) ↔
+      σ ∈ ⋃ K ∈ Set.range (fun t : {t // t < s} ↦ F t.val), K.faces := Iff.rfl
   rw [h]
   simp only [Set.mem_iUnion, Set.mem_range, exists_prop]
-  exact ⟨fun ⟨_, ⟨t, rfl⟩, h⟩ ↦ ⟨t.1, t.2, h⟩, fun ⟨t, ht, h⟩ ↦ ⟨_, ⟨⟨t, ht⟩, rfl⟩, h⟩⟩
+  exact ⟨fun ⟨_, ⟨t, rfl⟩, h⟩ ↦ ⟨t.val, t.property, h⟩, fun ⟨t, ht, h⟩ ↦ ⟨_, ⟨⟨t, ht⟩, rfl⟩, h⟩⟩
 
 omit [LinearOrder ι] in
 theorem openFiltration_le {A : PreAbstractSimplicialComplex ι}
@@ -312,11 +313,11 @@ theorem ker_toRelativeOpenChains (n : ℕ) (s : T) :
   rw [← hker]
   apply le_antisymm
   · -- A simplex of `F_{<s}` is a simplex of some `F t` with `t < s`.
-    set N := ⨆ t : {t // t < s}, LinearMap.range (filteredChainsι k F hF n t.1).hom with hN
+    set N := ⨆ t : {t // t < s}, LinearMap.range (filteredChainsι k F hF n t.val).hom with hN
     have h0 : j ≫ ModuleCat.ofHom N.mkQ = 0 := by
       refine SSet.chainComplex_hom_ext fun x ↦ ?_
-      obtain ⟨t, ht, hx⟩ := mem_openFiltration.1 x.2
-      let y : (F t).toSSet _⦋n⦌ := ⟨x.1, hx⟩
+      obtain ⟨t, ht, hx⟩ := mem_openFiltration.1 x.property
+      let y : (F t).toSSet _⦋n⦌ := ⟨x.val, hx⟩
       have e : (openFiltration F s).toSSet.ιChainComplex (R := ModuleCat.of k k) x ≫ j =
           (F t).toSSet.ιChainComplex y ≫ filteredChainsι k F hF n t :=
         (SSet.ι_chainComplexMap_f _ _ _ _ x).trans 
@@ -328,11 +329,12 @@ theorem ker_toRelativeOpenChains (n : ℕ) (s : T) :
     rintro _ ⟨x, rfl⟩
     exact (Submodule.Quotient.mk_eq_zero _).1 (congrArg (fun f ↦ f.hom x) h0)
   · refine iSup_le fun t ↦ ?_
-    have : filteredChainsι k F hF n t.1 =
-        (SSet.chainComplexMap (toSSetMap (le_openFiltration F t.2)) (ModuleCat.of k k)).f n ≫ j :=
+    have : filteredChainsι k F hF n t.val =
+        (SSet.chainComplexMap (toSSetMap (le_openFiltration F t.property)) (ModuleCat.of k k)).f n
+          ≫ j :=
       congrArg (fun f ↦ HomologicalComplex.Hom.f f n)
         (((SSet.chainComplexFunctor (ModuleCat.{u} k)).obj (ModuleCat.of k k)).map_comp
-          (toSSetMap (le_openFiltration F t.2)) (toSSetMap (openFiltration_le hF s)))
+          (toSSetMap (le_openFiltration F t.property)) (toSSetMap (openFiltration_le hF s)))
     rw [this]
     exact LinearMap.range_comp_le_range _ _
 

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -62,10 +62,10 @@ variable {U : I → PreAbstractSimplicialComplex ι} {K : PreAbstractSimplicialC
 /-- The labelling of the faces of `K` by the members of the cover that contain them. -/
 noncomputable def coverLabelling :
     ChainComplex.NerveLabelling (K.orientedBasis R) (K.orientedAugmentation R) (coverNerve U) where
-  label _ s := coverIndex U s.1
-  label_mem _ s := coverIndex_mem_coverNerve hcov s.2.1
+  label _ s := coverIndex U s.val
+  label_mem _ s := coverIndex_mem_coverNerve hcov s.property.1
   boundary_mem _ s := orientedBasis_boundary_mem s fun t ht ↦
-    coverIndex_anti (K.nonempty_of_mem t.2.1) ht
+    coverIndex_anti (K.nonempty_of_mem t.property.1) ht
   augmentation_basis s := by
     rw [orientedBasis_apply]
     exact augmentation_single K R s 1
@@ -88,10 +88,10 @@ theorem coverLabelling_piece (J : Finset I) (k : ℕ) :
     funext fun s ↦ K.orientedBasis_apply R s
   rw [ChainComplex.NerveLabelling.piece, e]
   refine Eq.trans (congrArg _ ?_) (Finsupp.supported_eq_span_single R {t : K.facesOfDim k |
-    t.1 ∈ coverInter U J}).symm
+    t.val ∈ coverInter U J}).symm
   congr 1
   ext s
-  exact ⟨fun h ↦ ⟨K.nonempty_of_mem s.2.1, fun i hi ↦ mem_coverIndex.1 (h hi)⟩,
+  exact ⟨fun h ↦ ⟨K.nonempty_of_mem s.property.1, fun i hi ↦ mem_coverIndex.1 (h hi)⟩,
     fun h i hi ↦ mem_coverIndex.2 (h.2 i hi)⟩
 
 /-- **The nerve lemma with highly connected intersections.** If `K` is covered by finitely many

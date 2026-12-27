@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -123,7 +123,7 @@ theorem chainsEquivFinsupp_chainComplexMap (f : X ⟶ Y) {n : ℕ} (c : (X.modul
       Z.chainsEquivFinsupp R n (Z.chainBasis R n z) = Finsupp.single z 1 := fun Z z ↦
     (Z.chainBasis R n).repr_self z
   refine (X.chainBasis R n).ext fun x ↦ ?_
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, e, Finsupp.lmapDomain_apply,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, e, Finsupp.lmapDomain_apply,
     Finsupp.mapDomain_single]
   exact (congrArg _ (chainComplexMap_chainBasis R f x)).trans (e _ _)
 

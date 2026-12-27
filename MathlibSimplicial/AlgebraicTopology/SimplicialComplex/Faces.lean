@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -15,7 +15,7 @@ public import Mathlib.Data.Fintype.Powerset
 Mathlib's `PreAbstractSimplicialComplex ι` (in
 `Mathlib/AlgebraicTopology/SimplicialComplex/Basic.lean`) is a downward-closed family of nonempty
 `Finset ι`s, with a complete-lattice structure and nothing else. This file starts the basic API
-(step 1 of the roadmap in `README.md`): vertices, facets, the faces of a given dimension, and for
+(step 1 of `docs/roadmap.md`): vertices, facets, the faces of a given dimension, and for
 finite vertex types the f-vector and the combinatorial Euler characteristic.
 
 We work with `PreAbstractSimplicialComplex` rather than `AbstractSimplicialComplex` because its

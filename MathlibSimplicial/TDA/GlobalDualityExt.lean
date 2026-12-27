@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -102,12 +102,12 @@ theorem hom_ext_free {V : T ⥤ ModuleCat.{u} k} {s : T} {f g : free k s ⟶ V}
   ext t : 2
   refine ModuleCat.hom_ext (LinearMap.ext fun c ↦ ?_)
   by_cases ht : s ≤ t
-  · have hc : c = c.1 • gen ht := Subtype.ext (mul_one c.1).symm
+  · have hc : c = c.val • gen ht := Subtype.ext (mul_one c.val).symm
     have key (f : free k s ⟶ V) : (f.app t).hom (gen ht) =
         (V.map (homOfLE ht)).hom ((f.app s).hom (gen le_rfl)) :=
       congrArg (fun φ ↦ φ.hom (gen le_rfl)) (f.naturality (homOfLE ht))
     rw [hc, map_smul, map_smul, key f, key g, h]
-  · have hc : c = 0 := Subtype.ext (c.2 ht)
+  · have hc : c = 0 := Subtype.ext (c.property ht)
     rw [hc, map_zero, map_zero]
 
 open scoped Classical in
@@ -123,9 +123,10 @@ noncomputable def freeDesc {V : T ⥤ ModuleCat.{u} k} {s : T} (x : V.obj s) : f
       have : (V.map f).hom ((V.map (homOfLE ht)).hom x) = (V.map (homOfLE ht')).hom x :=
         congrArg (fun φ ↦ φ.hom x) (V.map_comp (homOfLE ht) f).symm
       simp only [ht, ht', dite_true]
-      change c.1 • (V.map (homOfLE ht')).hom x = (V.map f).hom (c.1 • (V.map (homOfLE ht)).hom x)
+      change c.val • (V.map (homOfLE ht')).hom x =
+        (V.map f).hom (c.val • (V.map (homOfLE ht)).hom x)
       rw [map_smul, this]
-    · have hc : c = 0 := Subtype.ext (c.2 ht)
+    · have hc : c = 0 := Subtype.ext (c.property ht)
       rw [hc, map_zero, map_zero]
 
 @[simp]
@@ -182,11 +183,11 @@ theorem freeMap_comp_injective {b d s : T} (h : b ≤ d) :
     Function.Injective fun f : free k b ⟶ free k s ↦ freeMap k h ≫ f := by
   intro f g hfg
   refine hom_ext_free (Subtype.ext ?_)
-  have key (f : free k b ⟶ free k s) : ((f.app b).hom (gen le_rfl)).1 =
-      (((freeMap k h ≫ f).app d).hom (gen le_rfl)).1 :=
-    (congrArg (fun φ ↦ (φ.hom (gen le_rfl)).1) (f.naturality (homOfLE h))).symm
+  have key (f : free k b ⟶ free k s) : ((f.app b).hom (gen le_rfl)).val =
+      (((freeMap k h ≫ f).app d).hom (gen le_rfl)).val :=
+    (congrArg (fun φ ↦ (φ.hom (gen le_rfl)).val) (f.naturality (homOfLE h))).symm
   rw [key f, key g]
-  exact congrArg (fun f : free k d ⟶ free k s ↦ ((f.app d).hom (gen le_rfl)).1) hfg
+  exact congrArg (fun f : free k d ⟶ free k s ↦ ((f.app d).hom (gen le_rfl)).val) hfg
 
 /-- A bounded bar has no nonzero map to a free module. -/
 theorem hom_bar_free_eq_zero {b d s : T} (h : b ≤ d) (f : bar k h ⟶ free k s) : f = 0 := by
@@ -198,7 +199,7 @@ theorem hom_bar_free_eq_zero {b d s : T} (h : b ≤ d) (f : bar k h ⟶ free k s
 /-- `Hom(free k b, free k s) = 0` for `b < s`: the generator would have to go to a class that is
 not born yet. -/
 theorem hom_free_free_eq_zero {b s : T} (h : b < s) (f : free k b ⟶ free k s) : f = 0 :=
-  hom_ext_free (Subtype.ext (((f.app b).hom (gen le_rfl)).2 (not_le.2 h)))
+  hom_ext_free (Subtype.ext (((f.app b).hom (gen le_rfl)).property (not_le.2 h)))
 
 /-- `Hom(free k d, free k s) ≃ k` for `s ≤ d`. -/
 noncomputable def homFreeFreeEquiv {d s : T} (h : s ≤ d) : (free k d ⟶ free k s) ≃ₗ[k] k :=
@@ -225,15 +226,15 @@ theorem subsingleton_ext_bar {b d s : T} (h : b ≤ d) (hs : ¬ (b < s ∧ s ≤
   refine (ext_bar_eq_zero_iff h s f).2 ?_
   by_cases hsd : s ≤ d
   · have hsb : s ≤ b := not_lt.1 fun h' ↦ hs ⟨h', hsd⟩
-    let c : k := ((f.app d).hom (gen le_rfl)).1
+    let c : k := ((f.app d).hom (gen le_rfl)).val
     let g : free k b ⟶ free k s := freeDesc ⟨c, fun h' ↦ absurd hsb h'⟩
     refine ⟨g, hom_ext_free (Subtype.ext ?_)⟩
     have hg : (g.app b).hom (gen le_rfl) = ⟨c, fun h' ↦ absurd hsb h'⟩ := freeDesc_app_gen _
-    have hg' : ((g.app b).hom (gen le_rfl)).1 = c := congrArg Subtype.val hg
+    have hg' : ((g.app b).hom (gen le_rfl)).val = c := congrArg Subtype.val hg
     have : (g.app d).hom (gen h) = ((free k s).map (homOfLE h)).hom ((g.app b).hom (gen le_rfl)) :=
       congrArg (fun φ ↦ φ.hom (gen le_rfl)) (g.naturality (homOfLE h))
     exact (congrArg Subtype.val this).trans hg'
-  · exact ⟨0, hom_ext_free (Subtype.ext (((f.app d).hom (gen le_rfl)).2 hsd).symm)⟩
+  · exact ⟨0, hom_ext_free (Subtype.ext (((f.app d).hom (gen le_rfl)).property hsd).symm)⟩
 
 /-- **A bounded bar moves up by one degree**: `Ext¹(k[b, d), free k s) ≃ k` for `b < s ≤ d`. So
 `[b, d)` in degree `n` becomes the bar `(b, d]` in degree `n + 1`. -/

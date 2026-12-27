@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -66,12 +66,12 @@ variable (L M : PreAbstractSimplicialComplex κ)
 
 /-- The oriented `n`-chains of `L` supported on faces of `M`. -/
 def chainsIn (n : ℕ) : Submodule R (L.facesOfDim n →₀ R) :=
-  Finsupp.supported R R {t | t.1 ∈ M}
+  Finsupp.supported R R {t | t.val ∈ M}
 
 variable {L M}
 
 omit [LinearOrder κ] in
-theorem single_mem_chainsIn {n : ℕ} {t : L.facesOfDim n} (ht : t.1 ∈ M) (r : R) :
+theorem single_mem_chainsIn {n : ℕ} {t : L.facesOfDim n} (ht : t.val ∈ M) (r : R) :
     Finsupp.single t r ∈ chainsIn R L M n :=
   Finsupp.single_mem_supported R r ht
 
@@ -88,7 +88,7 @@ theorem orientedBoundary_mem_chainsIn {n : ℕ} {c : L.facesOfDim (n + 1) →₀
   refine Submodule.sum_mem _ fun i _ ↦ Submodule.smul_of_tower_mem _ _ ?_
   refine single_mem_chainsIn R
     (M.mem_of_subset (hc (Finsupp.mem_support_iff.2 ht)) (erase_subset _ _) ?_) _
-  exact L.nonempty_of_mem (faceErase t i).2.1
+  exact L.nonempty_of_mem (faceErase t i).property.1
 
 variable (L) in
 /-- A reduced cycle in degree `n`: a `0`-chain with augmentation `0`, or a cycle in positive
@@ -108,7 +108,7 @@ variable (L M) in
 supported on `M` bounds a chain supported on `M`. For `M ≤ L` this says that `M` has the
 reduced homology of a point. -/
 structure IsAcyclicIn : Prop where
-  exists_vertex : ∃ t : L.facesOfDim 0, t.1 ∈ M
+  exists_vertex : ∃ t : L.facesOfDim 0, t.val ∈ M
   exists_boundary (n : ℕ) (c : L.facesOfDim n →₀ R) :
     c ∈ chainsIn R L M n → L.IsReducedCycle R n c →
       ∃ b ∈ chainsIn R L M (n + 1), L.orientedBoundary R n b = c
@@ -169,7 +169,7 @@ theorem isAcyclicIn {s : Finset ι} (hs : s ∈ K) : IsAcyclicIn R L (Φ s) := �
 /-- A linear map from `n`-chains of `K` to `m`-chains of `L` is carried by `Φ` if it sends each
 face `s` to a chain supported on `Φ s`. -/
 def Carries {n m : ℕ} (f : (K.facesOfDim n →₀ R) →ₗ[R] (L.facesOfDim m →₀ R)) : Prop :=
-  ∀ s : K.facesOfDim n, f (Finsupp.single s 1) ∈ chainsIn R L (Φ s.1) m
+  ∀ s : K.facesOfDim n, f (Finsupp.single s 1) ∈ chainsIn R L (Φ s.val) m
 
 variable {Φ} in
 theorem Carries.comp_orientedBoundary {n m : ℕ}
@@ -179,7 +179,8 @@ theorem Carries.comp_orientedBoundary {n m : ℕ}
   refine Submodule.sum_mem _ fun i _ ↦ ?_
   rw [map_zsmul]
   exact Submodule.smul_of_tower_mem _ _
-    (chainsIn_mono R (Φ.mono (faceErase s i).2.1 s.2.1 (erase_subset _ _)) m (hf (faceErase s i)))
+    (chainsIn_mono R (Φ.mono (faceErase s i).property.1 s.property.1 (erase_subset _ _)) m
+      (hf (faceErase s i)))
 
 omit [LinearOrder ι] in
 variable {Φ} in
@@ -187,7 +188,7 @@ variable {Φ} in
 of the faces in its support. -/
 theorem Carries.apply_mem {n m : ℕ} {f : (K.facesOfDim n →₀ R) →ₗ[R] (L.facesOfDim m →₀ R)}
     (hf : Φ.Carries f) {c : K.facesOfDim n →₀ R} {N : PreAbstractSimplicialComplex κ}
-    (hN : ∀ t ∈ c.support, Φ t.1 ≤ N) : f c ∈ chainsIn R L N m := by
+    (hN : ∀ t ∈ c.support, Φ t.val ≤ N) : f c ∈ chainsIn R L N m := by
   rw [← Finsupp.sum_single c, map_finsuppSum]
   refine Submodule.finsuppSum_mem _ _ _ _ fun t ht ↦ ?_
   rw [← Finsupp.smul_single_one, map_smul]
@@ -196,7 +197,7 @@ theorem Carries.apply_mem {n m : ℕ} {f : (K.facesOfDim n →₀ R) →ₗ[R] (
 omit [LinearOrder ι] in
 variable {Φ} in
 theorem Carries.mono {n m : ℕ} {f : (K.facesOfDim n →₀ R) →ₗ[R] (L.facesOfDim m →₀ R)}
-    (hf : Φ.Carries f) {Ψ : AcyclicCarrier R K L} (h : ∀ s : K.facesOfDim n, Φ s.1 ≤ Ψ s.1) :
+    (hf : Φ.Carries f) {Ψ : AcyclicCarrier R K L} (h : ∀ s : K.facesOfDim n, Φ s.val ≤ Ψ s.val) :
     Ψ.Carries f :=
   fun s ↦ chainsIn_mono R (h s) m (hf s)
 
@@ -214,7 +215,7 @@ def IsGood (n : ℕ) (f : (K.facesOfDim n →₀ R) →ₗ[R] (L.facesOfDim n �
 theorem exists_isGood_zero :
     ∃ f : (K.facesOfDim 0 →₀ R) →ₗ[R] (L.facesOfDim 0 →₀ R),
       Φ.IsGood 0 f ∧ L.augmentation R ∘ₗ f = K.augmentation R := by
-  choose w hw using fun s : K.facesOfDim 0 ↦ (Φ.isAcyclicIn s.2.1).exists_vertex
+  choose w hw using fun s : K.facesOfDim 0 ↦ (Φ.isAcyclicIn s.property.1).exists_vertex
   have haug : L.augmentation R ∘ₗ
       Finsupp.linearCombination R (fun s ↦ Finsupp.single (w s) 1) = K.augmentation R :=
     Finsupp.lhom_ext' fun s ↦ LinearMap.ext_ring (by simp)
@@ -227,8 +228,8 @@ theorem exists_isGood_succ {n : ℕ} {f : (K.facesOfDim n →₀ R) →ₗ[R] (L
     (hf : Φ.IsGood n f) :
     ∃ f' : (K.facesOfDim (n + 1) →₀ R) →ₗ[R] (L.facesOfDim (n + 1) →₀ R),
       Φ.IsGood (n + 1) f' ∧ L.orientedBoundary R n ∘ₗ f' = f ∘ₗ K.orientedBoundary R n := by
-  obtain ⟨h, hcar, hcomm⟩ := exists_lift R (fun s : K.facesOfDim (n + 1) ↦ Φ s.1)
-    (fun s ↦ Φ.isAcyclicIn s.2.1) (f ∘ₗ K.orientedBoundary R n) hf.1.comp_orientedBoundary
+  obtain ⟨h, hcar, hcomm⟩ := exists_lift R (fun s : K.facesOfDim (n + 1) ↦ Φ s.val)
+    (fun s ↦ Φ.isAcyclicIn s.property.1) (f ∘ₗ K.orientedBoundary R n) hf.1.comp_orientedBoundary
     (fun s ↦ hf.2 _ (isReducedCycle_orientedBoundary R _))
   refine ⟨h, ⟨hcar, fun c hc ↦ ?_⟩, hcomm⟩
   change L.orientedBoundary R n (h c) = 0
@@ -239,26 +240,26 @@ theorem exists_isGood_succ {n : ℕ} {f : (K.facesOfDim n →₀ R) →ₗ[R] (L
 noncomputable def chainMapAux : (n : ℕ) →
     {f : (K.facesOfDim n →₀ R) →ₗ[R] (L.facesOfDim n →₀ R) // Φ.IsGood n f}
   | 0 => ⟨_, Φ.exists_isGood_zero.choose_spec.1⟩
-  | n + 1 => ⟨_, (Φ.exists_isGood_succ (chainMapAux n).2).choose_spec.1⟩
+  | n + 1 => ⟨_, (Φ.exists_isGood_succ (chainMapAux n).property).choose_spec.1⟩
 
 theorem chainMapAux_comm (n : ℕ) :
-    L.orientedBoundary R n ∘ₗ (Φ.chainMapAux (n + 1)).1 =
-      (Φ.chainMapAux n).1 ∘ₗ K.orientedBoundary R n :=
-  (Φ.exists_isGood_succ (Φ.chainMapAux n).2).choose_spec.2
+    L.orientedBoundary R n ∘ₗ (Φ.chainMapAux (n + 1)).val =
+      (Φ.chainMapAux n).val ∘ₗ K.orientedBoundary R n :=
+  (Φ.exists_isGood_succ (Φ.chainMapAux n).property).choose_spec.2
 
 theorem augmentation_comp_chainMapAux_zero :
-    L.augmentation R ∘ₗ (Φ.chainMapAux 0).1 = K.augmentation R :=
+    L.augmentation R ∘ₗ (Φ.chainMapAux 0).val = K.augmentation R :=
   Φ.exists_isGood_zero.choose_spec.2
 
 /-- A chain map carried by an acyclic carrier, preserving augmentations. -/
 noncomputable def chainMap : K.orientedChainComplex R ⟶ L.orientedChainComplex R where
-  f n := ModuleCat.ofHom (Φ.chainMapAux n).1
+  f n := ModuleCat.ofHom (Φ.chainMapAux n).val
   comm' := by
     rintro _ n rfl
     exact ModuleCat.hom_ext (Φ.chainMapAux_comm n)
 
 theorem carries_chainMap (n : ℕ) : Φ.Carries (orientedComponent Φ.chainMap n) :=
-  (Φ.chainMapAux n).2.1
+  (Φ.chainMapAux n).property.1
 
 theorem augmentation_comp_chainMap :
     L.augmentation R ∘ₗ orientedComponent Φ.chainMap 0 = K.augmentation R :=
@@ -281,7 +282,7 @@ include hf hg hfa hga
 theorem exists_homotopy_zero :
     ∃ h : (K.facesOfDim 0 →₀ R) →ₗ[R] (L.facesOfDim 1 →₀ R), Φ.Carries h ∧
       L.orientedBoundary R 0 ∘ₗ h = orientedComponent f 0 - orientedComponent g 0 :=
-  exists_lift R (fun s : K.facesOfDim 0 ↦ Φ s.1) (fun s ↦ Φ.isAcyclicIn s.2.1) _
+  exists_lift R (fun s : K.facesOfDim 0 ↦ Φ s.val) (fun s ↦ Φ.isAcyclicIn s.property.1) _
     ((hf 0).sub (hg 0)) fun s ↦ by
       change L.augmentation R _ = 0
       rw [LinearMap.sub_apply, map_sub, ← LinearMap.comp_apply, ← LinearMap.comp_apply, hfa, hga,
@@ -295,7 +296,8 @@ theorem exists_homotopy_succ {n : ℕ} {h : (K.facesOfDim n →₀ R) →ₗ[R] 
       L.orientedBoundary R (n + 1) ∘ₗ h' =
         orientedComponent f (n + 1) - orientedComponent g (n + 1) -
           h ∘ₗ K.orientedBoundary R n := by
-  refine exists_lift R (fun s : K.facesOfDim (n + 1) ↦ Φ s.1) (fun s ↦ Φ.isAcyclicIn s.2.1) _
+  refine exists_lift R (fun s : K.facesOfDim (n + 1) ↦ Φ s.val)
+    (fun s ↦ Φ.isAcyclicIn s.property.1) _
     (((hf _).sub (hg _)).sub hh.comp_orientedBoundary) fun s ↦ ?_
   have key : L.orientedBoundary R n ∘ₗ (orientedComponent f (n + 1) -
       orientedComponent g (n + 1) - h ∘ₗ K.orientedBoundary R n) = 0 := by
@@ -314,8 +316,9 @@ def IsGoodHomotopy (n : ℕ) (h : (K.facesOfDim n →₀ R) →ₗ[R] (L.facesOf
 /-- The inductive step of the construction of a chain homotopy. -/
 noncomputable def homotopyStep {n : ℕ} (h : {h // Φ.IsGoodHomotopy (f := f) (g := g) n h}) :
     {h' // Φ.IsGoodHomotopy (f := f) (g := g) (n + 1) h'} :=
-  ⟨_, (Φ.exists_homotopy_succ hf hg h.2.1 h.2.2).choose_spec.1, by
-    rw [← LinearMap.comp_assoc, (Φ.exists_homotopy_succ hf hg h.2.1 h.2.2).choose_spec.2,
+  ⟨_, (Φ.exists_homotopy_succ hf hg h.property.1 h.property.2).choose_spec.1, by
+    rw [← LinearMap.comp_assoc,
+      (Φ.exists_homotopy_succ hf hg h.property.1 h.property.2).choose_spec.2,
       LinearMap.sub_comp, LinearMap.comp_assoc, orientedBoundary_comp_orientedBoundary',
       LinearMap.comp_zero]
     exact sub_zero (G := (K.facesOfDim (n + 2) →₀ R) →ₗ[R] (L.facesOfDim (n + 1) →₀ R)) _⟩
@@ -327,16 +330,16 @@ noncomputable def homotopyAux : (n : ℕ) → {h // Φ.IsGoodHomotopy (f := f) (
   | n + 1 => Φ.homotopyStep hf hg (homotopyAux n)
 
 theorem homotopyAux_zero :
-    L.orientedBoundary R 0 ∘ₗ (Φ.homotopyAux hf hg hfa hga 0).1 =
+    L.orientedBoundary R 0 ∘ₗ (Φ.homotopyAux hf hg hfa hga 0).val =
       orientedComponent f 0 - orientedComponent g 0 :=
   (Φ.exists_homotopy_zero hf hg hfa hga).choose_spec.2
 
 theorem homotopyAux_succ (n : ℕ) :
-    L.orientedBoundary R (n + 1) ∘ₗ (Φ.homotopyAux hf hg hfa hga (n + 1)).1 =
+    L.orientedBoundary R (n + 1) ∘ₗ (Φ.homotopyAux hf hg hfa hga (n + 1)).val =
       orientedComponent f (n + 1) - orientedComponent g (n + 1) -
-        (Φ.homotopyAux hf hg hfa hga n).1 ∘ₗ K.orientedBoundary R n :=
-  (Φ.exists_homotopy_succ hf hg (Φ.homotopyAux hf hg hfa hga n).2.1
-    (Φ.homotopyAux hf hg hfa hga n).2.2).choose_spec.2
+        (Φ.homotopyAux hf hg hfa hga n).val ∘ₗ K.orientedBoundary R n :=
+  (Φ.exists_homotopy_succ hf hg (Φ.homotopyAux hf hg hfa hga n).property.1
+    (Φ.homotopyAux hf hg hfa hga n).property.2).choose_spec.2
 
 /-- **Acyclic carrier theorem, uniqueness**: two augmentation-preserving chain maps carried by
 the same acyclic carrier are chain homotopic. -/
@@ -349,19 +352,19 @@ noncomputable def homotopy : Homotopy f g :=
         (fun l hl ↦ by simp at hl)]
       refine ModuleCat.hom_ext ?_
       change orientedComponent f 0 - orientedComponent g 0 =
-        L.orientedBoundary R 0 ∘ₗ (Φ.homotopyAux hf hg hfa hga 0).1
+        L.orientedBoundary R 0 ∘ₗ (Φ.homotopyAux hf hg hfa hga 0).val
       exact (Φ.homotopyAux_zero hf hg hfa hga).symm
     | succ n =>
       rw [Homotopy.nullHomotopicMap'_f (show (ComplexShape.down ℕ).Rel (n + 2) (n + 1) from rfl)
         (show (ComplexShape.down ℕ).Rel (n + 1) n from rfl)]
       refine ModuleCat.hom_ext ?_
       change orientedComponent f (n + 1) - orientedComponent g (n + 1) =
-        (Φ.homotopyAux hf hg hfa hga n).1 ∘ₗ K.orientedBoundary R n +
-          L.orientedBoundary R (n + 1) ∘ₗ (Φ.homotopyAux hf hg hfa hga (n + 1)).1
+        (Φ.homotopyAux hf hg hfa hga n).val ∘ₗ K.orientedBoundary R n +
+          L.orientedBoundary R (n + 1) ∘ₗ (Φ.homotopyAux hf hg hfa hga (n + 1)).val
       rw [Φ.homotopyAux_succ hf hg hfa hga n]
       abel)).trans
     (Homotopy.nullHomotopy' fun i j (r : (ComplexShape.down ℕ).Rel j i) ↦
-      ModuleCat.ofHom (Φ.homotopyAux hf hg hfa hga i).1 ≫
+      ModuleCat.ofHom (Φ.homotopyAux hf hg hfa hga i).val ≫
         eqToHom (congrArg (L.orientedChainComplex R).X (r : i + 1 = j))))
 
 end Homotopy
@@ -378,12 +381,12 @@ theorem Carries.comp {Ψ : AcyclicCarrier R L K'} {Θ : AcyclicCarrier R K K'} {
     {f : (K.facesOfDim n →₀ R) →ₗ[R] (L.facesOfDim m →₀ R)}
     {g : (L.facesOfDim m →₀ R) →ₗ[R] (K'.facesOfDim p →₀ R)} (hf : Φ.Carries f)
     (hg : Ψ.Carries g) (h : ∀ s ∈ K, ∀ t ∈ L, t ∈ Φ s → Ψ t ≤ Θ s) : Θ.Carries (g ∘ₗ f) :=
-  fun s ↦ hg.apply_mem fun t ht ↦ h s.1 s.2.1 t.1 t.2.1 (hf s ht)
+  fun s ↦ hg.apply_mem fun t ht ↦ h s.val s.property.1 t.val t.property.1 (hf s ht)
 
 /-- The identity is carried by any carrier `Θ` with `s ∈ Θ s`. -/
 theorem carries_id {Θ : AcyclicCarrier R K K} (h : ∀ s ∈ K, s ∈ Θ s) (n : ℕ) :
     Θ.Carries (orientedComponent (𝟙 (K.orientedChainComplex R)) n) :=
-  fun s ↦ single_mem_chainsIn R (h s.1 s.2.1) 1
+  fun s ↦ single_mem_chainsIn R (h s.val s.property.1) 1
 
 end Comp
 

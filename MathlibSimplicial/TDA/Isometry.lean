@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -63,7 +63,7 @@ open scoped Classical in
 `0` otherwise. -/
 noncomputable def matchingMap (t : T) : V.obj t →ₗ[k] W.obj (α t) :=
   (D.basis t).constr k fun i ↦
-    if h : ∃ j, R i.1 j ∧ α t ∈ E.bar j then E.basis (α t) ⟨h.choose, h.choose_spec.2⟩ else 0
+    if h : ∃ j, R i.val j ∧ α t ∈ E.bar j then E.basis (α t) ⟨h.choose, h.choose_spec.2⟩ else 0
 
 variable {D E R α}
 
@@ -78,9 +78,9 @@ theorem matchingMap_basis_of (hR : Relator.RightUnique R) {t : T} {i : ι} {j : 
   exact Subtype.ext (hR h.choose_spec.1 hij)
 
 theorem matchingMap_basis_of_forall (t : T) (i : {i // t ∈ D.bar i})
-    (h : ∀ j, R i.1 j → α t ∉ E.bar j) : D.matchingMap E R α t (D.basis t i) = 0 := by
+    (h : ∀ j, R i.val j → α t ∉ E.bar j) : D.matchingMap E R α t (D.basis t i) = 0 := by
   classical
-  have h' : ¬ ∃ j, R i.1 j ∧ α t ∈ E.bar j := fun ⟨j, hij, hj⟩ ↦ h j hij hj
+  have h' : ¬ ∃ j, R i.val j ∧ α t ∈ E.bar j := fun ⟨j, hij, hj⟩ ↦ h j hij hj
   rw [matchingMap, Basis.constr_basis]
   simp only [h', ↓reduceDIte]
 
@@ -93,12 +93,12 @@ theorem matchingMap_naturality (hR : Relator.RightUnique R)
   refine (D.basis s).ext fun i ↦ ?_
   simp only [LinearMap.comp_apply]
   rw [D.map_basis h i]
-  by_cases hp : ∃ j, R i.1 j
+  by_cases hp : ∃ j, R i.val j
   · obtain ⟨j, hij⟩ := hp
     by_cases hαs : α s ∈ E.bar j
-    · rw [matchingMap_basis_of hR hij i.2 hαs, E.map_basis]
+    · rw [matchingMap_basis_of hR hij i.property hαs, E.map_basis]
       by_cases hαt : α t ∈ E.bar j
-      · have ht := (N1 _ _ hij s t h i.2 hαt).2 hαs
+      · have ht := (N1 _ _ hij s t h i.property hαt).2 hαs
         rw [dite_eq_left hαt, dite_eq_left ht, matchingMap_basis_of hR hij ht hαt]
       · rw [dite_eq_right hαt]
         split_ifs with ht
@@ -108,7 +108,7 @@ theorem matchingMap_naturality (hR : Relator.RightUnique R)
       split_ifs with ht
       · refine (matchingMap_basis_of_forall t _ fun j' hij' hαt ↦ ?_).symm
         rw [← hR hij hij'] at hαt
-        exact hαs ((N1 _ _ hij s t h i.2 hαt).1 ht)
+        exact hαs ((N1 _ _ hij s t h i.property hαt).1 ht)
       · exact (map_zero _).symm
   · push Not at hp
     rw [matchingMap_basis_of_forall s i fun j hij ↦ absurd hij (hp j), map_zero]
@@ -126,14 +126,14 @@ theorem matchingMap_comp (hR : Relator.BiUnique R) (β : T →o T) (hα : ∀ t,
   refine (D.basis t).ext fun i ↦ ?_
   simp only [LinearMap.comp_apply]
   rw [D.map_basis]
-  by_cases hβα : β (α t) ∈ D.bar i.1
-  · obtain ⟨j, hij, hαt⟩ := C1 i.1 t i.2 hβα
-    rw [dite_eq_left hβα, matchingMap_basis_of hR.2 hij i.2 hαt,
+  by_cases hβα : β (α t) ∈ D.bar i.val
+  · obtain ⟨j, hij, hαt⟩ := C1 i.val t i.property hβα
+    rw [dite_eq_left hβα, matchingMap_basis_of hR.2 hij i.property hαt,
       matchingMap_basis_of (R := flip R) (fun _ _ _ h h' ↦ hR.1 h h') hij hαt hβα]
   · rw [dite_eq_right hβα]
-    by_cases hp : ∃ j, R i.1 j ∧ α t ∈ E.bar j
+    by_cases hp : ∃ j, R i.val j ∧ α t ∈ E.bar j
     · obtain ⟨j, hij, hαt⟩ := hp
-      rw [matchingMap_basis_of hR.2 hij i.2 hαt]
+      rw [matchingMap_basis_of hR.2 hij i.property hαt]
       exact matchingMap_basis_of_forall (R := flip R) _ _ fun i' hi' ↦ hR.1 hi' hij ▸ hβα
     · push Not at hp
       rw [matchingMap_basis_of_forall t i hp, map_zero]
@@ -214,9 +214,10 @@ noncomputable def interleavingOfBarcodeMatching (D : BarcodeDecomposition ι M)
   refine interleavingOfRel (D := D) (E := E) (R := R) (Real.shift ε) _ _
     ⟨fun i i' j h h' ↦ m.biUnique.1 h.1 h'.1, fun i j j' h h' ↦ m.biUnique.2 h.1 h'.1⟩
     (fun i j hij s t hst hs ht ↦ (D.ordConnected_bar i).mem_iff_of_erosion (E.ordConnected_bar j)
-      ε.2 (m.erosion_left_subset hij.1) (m.erosion_right_subset hij.1) hij.2 hst hs ht)
+      ε.val_nonneg (m.erosion_left_subset hij.1) (m.erosion_right_subset hij.1) hij.2 hst hs ht)
     (fun i j hij s t hst hs ht ↦ (E.ordConnected_bar j).mem_iff_of_erosion (D.ordConnected_bar i)
-      ε.2 (m.erosion_right_subset hij.1) (m.erosion_left_subset hij.1) hij.2.symm hst hs ht)
+      ε.val_nonneg (m.erosion_right_subset hij.1) (m.erosion_left_subset hij.1)
+        hij.2.symm hst hs ht)
     (fun i t ht ht' ↦ ?_) (fun j t ht ht' ↦ ?_)
   · -- A bar alive at `t` and `t + 2ε` is long, so it has a partner containing `t + ε`.
     change t + ε + ε ∈ D.bar i at ht'

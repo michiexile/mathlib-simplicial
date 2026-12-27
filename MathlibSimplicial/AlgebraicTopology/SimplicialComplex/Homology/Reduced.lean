@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -98,8 +98,8 @@ omit [LinearOrder ι] in
 theorem nonempty_facesOfDim_zero_iff : Nonempty (K.facesOfDim 0) ↔ K.vertices.Nonempty := by
   constructor
   · rintro ⟨t⟩
-    obtain ⟨v, hv⟩ := card_eq_one.1 t.2.2
-    exact ⟨v, show {v} ∈ K from hv ▸ t.2.1⟩
+    obtain ⟨v, hv⟩ := card_eq_one.1 t.property.2
+    exact ⟨v, show {v} ∈ K from hv ▸ t.property.1⟩
   · rintro ⟨v, hv⟩
     exact ⟨⟨{v}, hv, card_singleton v⟩⟩
 
@@ -114,7 +114,7 @@ theorem isAcyclicIn_self_iff_reducedHomology : IsAcyclicIn R K K ↔
         (h.exists_boundary n c (mem_chainsIn_self R c) hc).imp fun _ ↦ And.right⟩
   · rintro ⟨hne, h⟩
     obtain ⟨t⟩ := nonempty_facesOfDim_zero_iff.2 hne
-    refine ⟨⟨t, t.2.1⟩, fun n c _ hc ↦ ?_⟩
+    refine ⟨⟨t, t.property.1⟩, fun n c _ hc ↦ ?_⟩
     obtain ⟨b, hb⟩ := (isZero_reducedHomology_iff R).1 (h n) c hc
     exact ⟨b, mem_chainsIn_self R b, hb⟩
 
@@ -124,13 +124,13 @@ section Connected
 
 /-- The `0`-chain consisting of one vertex. -/
 noncomputable def vertexChain (v : K.vertices) : K.facesOfDim 0 →₀ R :=
-  Finsupp.single ⟨{v.1}, v.2, card_singleton _⟩ 1
+  Finsupp.single ⟨{v.val}, v.property, card_singleton _⟩ 1
 
 omit [LinearOrder ι] in
 theorem exists_eq_vertexChain (t : K.facesOfDim 0) :
     ∃ v, Finsupp.single t (1 : R) = vertexChain R v := by
-  obtain ⟨v, hv⟩ := card_eq_one.1 t.2.2
-  exact ⟨⟨v, show {v} ∈ K from hv ▸ t.2.1⟩, by
+  obtain ⟨v, hv⟩ := card_eq_one.1 t.property.2
+  exact ⟨⟨v, show {v} ∈ K from hv ▸ t.property.1⟩, by
     rw [vertexChain]
     congr 1
     exact Subtype.ext hv⟩
@@ -141,14 +141,14 @@ theorem vertexChain_sub_mem_range {v w : K.vertices} (h : K.vertexGraph.Reachabl
   induction p with
   | nil => simp
   | @cons a b c hadj _ ih =>
-    have hab : {a.1, b.1} ∈ K := (K.graph_adj.1 hadj).2
-    have hne : a.1 ≠ b.1 := (K.graph_adj.1 hadj).1
+    have hab : {a.val, b.val} ∈ K := (K.graph_adj.1 hadj).2
+    have hne : a.val ≠ b.val := (K.graph_adj.1 hadj).1
     have hedge : vertexChain R b - vertexChain R a ∈
         LinearMap.range (K.orientedBoundary R 0) := by
       rcases lt_or_gt_of_ne hne with hlt | hlt
       · exact ⟨_, orientedBoundary_single_pair R hlt hab 1⟩
       · have : vertexChain R a - vertexChain R b ∈ LinearMap.range (K.orientedBoundary R 0) :=
-          ⟨_, orientedBoundary_single_pair R hlt (pair_comm a.1 b.1 ▸ hab) 1⟩
+          ⟨_, orientedBoundary_single_pair R hlt (pair_comm a.val b.val ▸ hab) 1⟩
         simpa using Submodule.neg_mem _ this
     simpa using Submodule.add_mem _ ih hedge
 
@@ -180,7 +180,8 @@ theorem isZero_reducedHomology_zero (h : K.vertexGraph.Connected) :
 in positive degrees. This is what has to be checked to apply the nerve lemma. -/
 theorem isAcyclicIn_self_of_connected (h : K.vertexGraph.Connected)
     (h' : ∀ n, IsZero (K.homology (ModuleCat.of R R) (n + 1))) : IsAcyclicIn R K K :=
-  (isAcyclicIn_self_iff_reducedHomology R).2 ⟨h.nonempty.elim fun v ↦ ⟨v.1, v.2⟩, fun n ↦ by
+  (isAcyclicIn_self_iff_reducedHomology R).2
+    ⟨h.nonempty.elim fun v ↦ ⟨v.val, v.property⟩, fun n ↦ by
     cases n with
     | zero => exact isZero_reducedHomology_zero R h
     | succ n => exact (h' n).of_iso (K.reducedHomologySuccIso R n)⟩
@@ -193,7 +194,7 @@ theorem IsAcyclicIn.connected [Nontrivial R] (h : IsAcyclicIn R K K) : K.vertexG
   by_contra hvw
   -- the function counting the vertices in the component of `v` vanishes on boundaries
   let φ : (K.facesOfDim 0 →₀ R) →ₗ[R] R := Finsupp.linearCombination R fun t ↦
-    if ∃ x : K.vertices, t.1 = {x.1} ∧ K.vertexGraph.Reachable v x then 1 else 0
+    if ∃ x : K.vertices, t.val = {x.val} ∧ K.vertexGraph.Reachable v x then 1 else 0
   have hφv (x : K.vertices) : φ (vertexChain R x) =
       if K.vertexGraph.Reachable v x then 1 else 0 := by
     simp only [φ, vertexChain, Finsupp.linearCombination_single, one_smul]

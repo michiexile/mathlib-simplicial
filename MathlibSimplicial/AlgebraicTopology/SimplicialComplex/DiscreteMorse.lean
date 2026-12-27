@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -94,7 +94,7 @@ def IsCritical (s : Finset ι) : Prop := s ∈ K ∧ ¬ V.IsMatched s
 /-- One step of a `V`-path, from the pair `p = (σ, τ)` to the pair `q = (σ', τ')`: the bottom
 face `σ'` of `q` is a face of `τ` of the same dimension as `σ`, and `q ≠ p`. -/
 def PathRel (p q : V.pairs) : Prop :=
-  p ≠ q ∧ q.1.1 ⊆ p.1.2 ∧ q.1.1.card = p.1.1.card
+  p ≠ q ∧ q.val.1 ⊆ p.val.2 ∧ q.val.1.card = p.val.1.card
 
 /-- `V` is a gradient vector field when `V`-paths cannot be followed backwards forever: every
 nonempty set of pairs has a pair that no other pair in the set steps to. For a finite complex
@@ -140,8 +140,8 @@ variable {V} in
 theorem IsGradient.restrict (hV : V.IsGradient) (L : PreAbstractSimplicialComplex ι) :
     (V.restrict L).IsGradient :=
   Subrelation.wf (r := InvImage V.PathRel
-    fun p : (V.restrict L).pairs ↦ ⟨p.1, (V.mem_pairs_restrict.1 p.2).1⟩)
-    (fun h ↦ ⟨fun e ↦ h.1 (Subtype.ext (congrArg (fun q : V.pairs ↦ q.1) e)), h.2⟩)
+    fun p : (V.restrict L).pairs ↦ ⟨p.val, (V.mem_pairs_restrict.1 p.property).1⟩)
+    (fun h ↦ ⟨fun e ↦ h.1 (Subtype.ext (congrArg (fun q : V.pairs ↦ q.val) e)), h.2⟩)
     (InvImage.wf _ hV)
 
 /-- `V` is compatible with the subcomplex `L` if no pair of `V` has exactly one face in `L`. Since

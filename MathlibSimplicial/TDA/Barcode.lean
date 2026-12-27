@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -123,7 +123,7 @@ structure BarcodeDecomposition (ι : Type w) [Preorder T] (V : T ⥤ ModuleCat.{
   /-- The basis of `V t`, indexed by the bars alive at `t`. -/
   basis (t : T) : Basis {i // t ∈ bar i} k (V.obj t)
   map_basis ⦃s t : T⦄ (h : s ≤ t) (i : {i // s ∈ bar i}) :
-    (V.map (homOfLE h)).hom (basis s i) = if hi : t ∈ bar i.1 then basis t ⟨i.1, hi⟩ else 0
+    (V.map (homOfLE h)).hom (basis s i) = if hi : t ∈ bar i.val then basis t ⟨i.val, hi⟩ else 0
 
 namespace BarcodeDecomposition
 
@@ -151,28 +151,28 @@ be infinitely many bars in total. -/
 theorem finrank_range_map {s t : T} (h : s ≤ t) [Finite {i // t ∈ D.bar i}] :
     finrank k (LinearMap.range (V.map (homOfLE h)).hom) =
       Nat.card {i // s ∈ D.bar i ∧ t ∈ D.bar i} := by
-  let e : {j : {i // t ∈ D.bar i} // s ∈ D.bar j.1} ≃ {i // s ∈ D.bar i ∧ t ∈ D.bar i} :=
-    { toFun j := ⟨j.1.1, j.2, j.1.2⟩
-      invFun i := ⟨⟨i.1, i.2.2⟩, i.2.1⟩
+  let e : {j : {i // t ∈ D.bar i} // s ∈ D.bar j.val} ≃ {i // s ∈ D.bar i ∧ t ∈ D.bar i} :=
+    { toFun j := ⟨j.val.val, j.property, j.val.property⟩
+      invFun i := ⟨⟨i.val, i.property.2⟩, i.property.1⟩
       left_inv _ := rfl
       right_inv _ := rfl }
-  have : Fintype {j : {i // t ∈ D.bar i} // s ∈ D.bar j.1} := Fintype.ofFinite _
+  have : Fintype {j : {i // t ∈ D.bar i} // s ∈ D.bar j.val} := Fintype.ofFinite _
   have hrange : LinearMap.range (V.map (homOfLE h)).hom =
-      Submodule.span k (Set.range fun j : {j : {i // t ∈ D.bar i} // s ∈ D.bar j.1} ↦
-        D.basis t j.1) := by
+      Submodule.span k (Set.range fun j : {j : {i // t ∈ D.bar i} // s ∈ D.bar j.val} ↦
+        D.basis t j.val) := by
     apply le_antisymm
     · rw [LinearMap.range_eq_map, ← (D.basis s).span_eq, Submodule.map_span, Submodule.span_le]
       rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
       rw [SetLike.mem_coe, D.map_basis h i]
       split_ifs with hi
-      · exact Submodule.subset_span ⟨⟨⟨i.1, hi⟩, i.2⟩, rfl⟩
+      · exact Submodule.subset_span ⟨⟨⟨i.val, hi⟩, i.property⟩, rfl⟩
       · exact Submodule.zero_mem _
     · rw [Submodule.span_le]
       rintro _ ⟨j, rfl⟩
-      refine ⟨D.basis s ⟨j.1.1, j.2⟩, ?_⟩
-      rw [D.map_basis h, dite_eq_left j.1.2]
-  rw [hrange, finrank_span_eq_card (b := fun j : {j : {i // t ∈ D.bar i} // s ∈ D.bar j.1} ↦
-      D.basis t j.1) ((D.basis t).linearIndependent.comp _ Subtype.val_injective),
+      refine ⟨D.basis s ⟨j.val.val, j.property⟩, ?_⟩
+      rw [D.map_basis h, dite_eq_left j.val.property]
+  rw [hrange, finrank_span_eq_card (b := fun j : {j : {i // t ∈ D.bar i} // s ∈ D.bar j.val} ↦
+      D.basis t j.val) ((D.basis t).linearIndependent.comp _ Subtype.val_injective),
     ← Nat.card_eq_fintype_card, Nat.card_congr e]
 
 /-- Transport a barcode decomposition along an isomorphism of persistence modules. -/
@@ -195,19 +195,19 @@ theorem barcode_ofIso [Fintype ι] {W : T ⥤ ModuleCat.{v} k} (e : V ≅ W) :
 preimages of the old bars; bars whose preimage is empty are dropped. -/
 noncomputable def comp {T' : Type*} [Preorder T'] (π : T' →o T) :
     BarcodeDecomposition {i // (π ⁻¹' D.bar i).Nonempty} (π.monotone.functor ⋙ V) where
-  bar i := π ⁻¹' D.bar i.1
-  nonempty_bar i := i.2
+  bar i := π ⁻¹' D.bar i.val
+  nonempty_bar i := i.property
   basis t := (D.basis (π t)).reindex
-    { toFun i := ⟨⟨i.1, t, i.2⟩, i.2⟩
-      invFun i := ⟨i.1.1, i.2⟩
+    { toFun i := ⟨⟨i.val, t, i.property⟩, i.property⟩
+      invFun i := ⟨i.val.val, i.property⟩
       left_inv _ := rfl
       right_inv _ := rfl }
   map_basis s t h i := by
     simp only [Basis.reindex_apply, Equiv.coe_fn_symm_mk, Set.mem_preimage]
-    exact D.map_basis (π.monotone h) ⟨i.1.1, i.2⟩
+    exact D.map_basis (π.monotone h) ⟨i.val.val, i.property⟩
 
 theorem comp_bar {T' : Type*} [Preorder T'] (π : T' →o T) (i : {i // (π ⁻¹' D.bar i).Nonempty}) :
-    (D.comp π).bar i = π ⁻¹' D.bar i.1 :=
+    (D.comp π).bar i = π ⁻¹' D.bar i.val :=
   rfl
 
 end Preorder
@@ -366,7 +366,7 @@ theorem exists_of_finite [Finite T] [∀ t, FiniteDimensional k (V.obj t)] :
   classical
   obtain ⟨m, bar, vec, hne, hli, hsp, hmap⟩ :=
     exists_bars_of_stable V (fun _ ↦ ⊤) fun _ _ _ _ _ ↦ Submodule.mem_top
-  have hli' : ∀ t, LinearIndependent k (fun i : {i // t ∈ bar i} ↦ vec i.1 t) := fun t ↦ hli t
+  have hli' : ∀ t, LinearIndependent k (fun i : {i // t ∈ bar i} ↦ vec i.val t) := fun t ↦ hli t
   refine ⟨m, ⟨{
       bar := bar
       nonempty_bar := hne
@@ -375,7 +375,7 @@ theorem exists_of_finite [Finite T] [∀ t, FiniteDimensional k (V.obj t)] :
   · refine (hsp t).symm.le.trans (Submodule.span_mono ?_)
     rintro _ ⟨i, hi, rfl⟩
     exact ⟨⟨i, hi⟩, rfl⟩
-  · rw [Basis.mk_apply, hmap h i.1 i.2]
+  · rw [Basis.mk_apply, hmap h i.val i.property]
     split_ifs
     · rw [Basis.mk_apply]
     · rfl

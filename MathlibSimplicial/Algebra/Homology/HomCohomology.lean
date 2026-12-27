@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -266,17 +266,17 @@ theorem homologyFunctional_smul (a : k) {φ : C.X n ⟶ ModuleCat.of k k}
 /-- The pairing of cocycles with homology: `φ` sends the class of a cycle `z` to `φ z`. -/
 noncomputable def homCocyclesToDual :
     C.homCocycles k (ModuleCat.of k k) n →ₗ[k] Module.Dual k (C.homology n) where
-  toFun φ := (C.homologyFunctional n φ.1 φ.2).hom
-  map_add' φ ψ := congrArg ModuleCat.Hom.hom (C.homologyFunctional_add n φ.2 ψ.2)
-  map_smul' a φ := congrArg ModuleCat.Hom.hom (C.homologyFunctional_smul n a φ.2)
+  toFun φ := (C.homologyFunctional n φ.val φ.property).hom
+  map_add' φ ψ := congrArg ModuleCat.Hom.hom (C.homologyFunctional_add n φ.property ψ.property)
+  map_smul' a φ := congrArg ModuleCat.Hom.hom (C.homologyFunctional_smul n a φ.property)
 
 theorem homCocyclesToDual_eq_zero_iff (φ : C.homCocycles k (ModuleCat.of k k) n) :
-    C.homCocyclesToDual n φ = 0 ↔ φ.1 ∈ C.homCoboundaries k (ModuleCat.of k k) n := by
-  have key : C.homCocyclesToDual n φ = 0 ↔ C.iCycles n ≫ φ.1 = 0 := by
-    rw [← C.homologyFunctional_eq_zero_iff n _ φ.2]
+    C.homCocyclesToDual n φ = 0 ↔ φ.val ∈ C.homCoboundaries k (ModuleCat.of k k) n := by
+  have key : C.homCocyclesToDual n φ = 0 ↔ C.iCycles n ≫ φ.val = 0 := by
+    rw [← C.homologyFunctional_eq_zero_iff n _ φ.property]
     exact ⟨fun h ↦ by ext1; exact h, fun h ↦ congrArg ModuleCat.Hom.hom h⟩
-  have key' : φ.1 ∈ C.homCoboundaries k (ModuleCat.of k k) n ↔
-      φ.1.hom ∈ LinearMap.range (C.d n ((ComplexShape.down ℕ).next n)).hom.dualMap :=
+  have key' : φ.val ∈ C.homCoboundaries k (ModuleCat.of k k) n ↔
+      φ.val.hom ∈ LinearMap.range (C.d n ((ComplexShape.down ℕ).next n)).hom.dualMap :=
     ⟨fun ⟨ψ, hψ⟩ ↦ ⟨ψ.hom, congrArg ModuleCat.Hom.hom hψ⟩,
       fun ⟨ψ, hψ⟩ ↦ ⟨ModuleCat.ofHom ψ, by ext1; exact hψ⟩⟩
   rw [key, key', C.iCycles_comp_eq_zero_iff n _ rfl,

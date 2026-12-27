@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -269,21 +269,22 @@ variable (R) {K : PreAbstractSimplicialComplex ι} (f : K →ˢ L)
 /-- The vertices of the face `t`, in increasing order, followed by `f`: the tuple
 `(f v₀, …, f vₙ)`. -/
 noncomputable def faceTuple {n : ℕ} (t : K.facesOfDim n) : Fin (n + 1) → κ :=
-  f ∘ t.1.orderEmbOfFin t.2.2
+  f ∘ t.val.orderEmbOfFin t.property.2
 
 theorem image_faceTuple {n : ℕ} (t : K.facesOfDim n) :
-    univ.image (f.faceTuple t) = t.1.image f := by
+    univ.image (f.faceTuple t) = t.val.image f := by
   rw [faceTuple, ← image_image, image_orderEmbOfFin_univ]
 
 omit [LinearOrder κ] in
 theorem faceTuple_faceErase {n : ℕ} (t : K.facesOfDim (n + 1)) (i : Fin (n + 2)) :
     f.faceTuple (faceErase t i) = f.faceTuple t ∘ i.succAbove := by
-  have h : t.1.orderEmbOfFin t.2.2 ∘ i.succAbove =
-      (faceErase t i).1.orderEmbOfFin (faceErase t i).2.2 :=
-    orderEmbOfFin_unique (faceErase t i).2.2
-      (fun j ↦ mem_erase.2 ⟨fun h ↦ Fin.succAbove_ne i j ((t.1.orderEmbOfFin t.2.2).injective h),
+  have h : t.val.orderEmbOfFin t.property.2 ∘ i.succAbove =
+      (faceErase t i).val.orderEmbOfFin (faceErase t i).property.2 :=
+    orderEmbOfFin_unique (faceErase t i).property.2
+      (fun j ↦ mem_erase.2
+        ⟨fun h ↦ Fin.succAbove_ne i j ((t.val.orderEmbOfFin t.property.2).injective h),
         orderEmbOfFin_mem _ _ _⟩)
-      ((t.1.orderEmbOfFin t.2.2).strictMono.comp (Fin.strictMono_succAbove i))
+      ((t.val.orderEmbOfFin t.property.2).strictMono.comp (Fin.strictMono_succAbove i))
   rw [faceTuple, ← h]
   rfl
 
@@ -303,7 +304,7 @@ theorem orientedBoundary_comp_pushforwardLinear (n : ℕ) :
   Finsupp.lhom_ext' fun t ↦ LinearMap.ext_ring (by
     simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, pushforwardLinear_single, one_smul,
       orientedBoundary_single, map_sum, map_zsmul, faceTuple_faceErase]
-    exact orientedBoundary_orientedSimplex (f.image_faceTuple t ▸ f.image_mem t.2.1))
+    exact orientedBoundary_orientedSimplex (f.image_faceTuple t ▸ f.image_mem t.property.1))
 
 /-- **The chain map of a simplicial map**, `f_# [v₀, …, vₙ] = [f v₀, …, f vₙ]`. -/
 noncomputable def pushforward : K.orientedChainComplex R ⟶ L.orientedChainComplex R where
@@ -326,13 +327,13 @@ theorem homologyMap_eq_pushforward (n : ℕ) :
         change f.pushforwardLinear R n (Finsupp.single t 1) ∈ _
         rw [pushforwardLinear_single, one_smul]
         exact orientedSimplex_mem_chainsIn
-          (f.image_faceTuple t ▸ self_mem_simplex ((K.nonempty_of_mem t.2.1).image f)))
+          (f.image_faceTuple t ▸ self_mem_simplex ((K.nonempty_of_mem t.property.1).image f)))
       (AcyclicCarrier.augmentation_comp_chainMap _)
       (Finsupp.lhom_ext' fun t ↦ LinearMap.ext_ring (by
         change L.augmentation R (f.pushforwardLinear R 0 (Finsupp.single t 1)) =
           K.augmentation R (Finsupp.single t 1)
         rw [pushforwardLinear_single, one_smul, augmentation_single]
-        exact augmentation_orientedSimplex (f.image_faceTuple t ▸ f.image_mem t.2.1)))
+        exact augmentation_orientedSimplex (f.image_faceTuple t ▸ f.image_mem t.property.1)))
   rw [SimplicialMap.homologyMap, H.homologyMap_eq n]
 
 end SimplicialMap

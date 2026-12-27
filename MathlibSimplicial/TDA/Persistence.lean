@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -161,7 +161,7 @@ noncomputable def cechRipsInterleaving {M : Type*} [PseudoMetricSpace M] (p : ι
     (fun r : ℝ≥0 ↦ (cech_le_vietorisRips p r).trans_eq (by
       change _ = vietorisRips p ((2 * r : ℝ≥0) : ℝ)
       simp))
-    (fun r : ℝ≥0 ↦ vietorisRips_le_cech p r.2) n
+    (fun r : ℝ≥0 ↦ vietorisRips_le_cech p r.val_nonneg) n
 
 /-- The persistent Betti number `β_n^{s,t}` of a filtration over a field `k`: the rank of the
 map `Hₙ(F s; k) → Hₙ(F t; k)`, i.e. the number of classes born by `s` that are still alive at
