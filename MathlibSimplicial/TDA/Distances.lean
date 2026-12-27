@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -321,7 +321,7 @@ theorem bottleneckDist_triangle {A : ι → Set ℝ} (B : κ → Set ℝ) {C : �
   simp only [ENNReal.iInf_add, ENNReal.add_iInf]
   refine le_iInf₂ fun δ ⟨m'⟩ ↦ le_iInf₂ fun ε ⟨m⟩ ↦ ?_
   rw [← ENNReal.coe_add]
-  exact bottleneckDist_le ⟨m.trans ε.2 δ.2 hA hC m'⟩
+  exact bottleneckDist_le ⟨m.trans ε.val_nonneg δ.val_nonneg hA hC m'⟩
 
 /-- Reindexing the first family of an `ε`-matching. -/
 def BarcodeMatching.reindexLeft {ι' : Type*} {A : ι → Set ℝ} {B : κ → Set ℝ} {ε : ℝ}
@@ -358,7 +358,7 @@ theorem Fintype.exists_equiv_of_map_univ_eq {ι ι' α : Type*} [Fintype ι] [Fi
     exact this
   let e := (Equiv.sigmaFiberEquiv A).symm.trans
     ((Equiv.sigmaCongrRight fun b ↦ (key b).some).trans (Equiv.sigmaFiberEquiv A'))
-  exact ⟨e, funext fun i ↦ ((key (A i)).some ⟨i, rfl⟩).2⟩
+  exact ⟨e, funext fun i ↦ ((key (A i)).some ⟨i, rfl⟩).property⟩
 
 /-- The bottleneck distance only depends on the *multisets* of bars. -/
 theorem bottleneckDist_congr_left {ι' : Type*} [Fintype ι] [Fintype ι'] {A : ι → Set ℝ}
@@ -606,11 +606,11 @@ def BarcodeMatching.toEndpointMatching (m : BarcodeMatching ε A B) (hε : 0 ≤
     rightEnd_le' i j h := (key i j h).2.2
     length_left_le _ hi := (hA _).length_le_of_erosion_eq_empty hε (by
       by_contra hne
-      have hne := Set.nonempty_iff_ne_empty.2 hne
+      have hne := Set.ne_empty_iff_nonempty.1 hne
       exact hne.ne_empty (m.erosion_left_eq_empty _ fun j hj ↦ hi j ⟨hj, .inl hne⟩))
     length_right_le _ hj := (hB _).length_le_of_erosion_eq_empty hε (by
       by_contra hne
-      have hne := Set.nonempty_iff_ne_empty.2 hne
+      have hne := Set.ne_empty_iff_nonempty.1 hne
       exact hne.ne_empty (m.erosion_right_eq_empty _ fun i hi ↦ hj i ⟨hi, .inr hne⟩)) }
 
 /-- **The bottleneck distance in terms of endpoints.** -/
@@ -618,7 +618,7 @@ theorem bottleneckDist_eq_iInf_endpointMatching (hA : ∀ i, (A i).OrdConnected)
     (hB : ∀ j, (B j).OrdConnected) :
     bottleneckDist A B = ⨅ (ε : ℝ≥0) (_ : Nonempty (EndpointMatching ε A B)), (ε : ℝ≥0∞) := by
   refine le_antisymm (le_iInf₂ fun ε ⟨m⟩ ↦ ?_)
-    (le_iInf₂ fun ε ⟨m⟩ ↦ iInf₂_le ε ⟨m.toEndpointMatching ε.2 hA hB⟩)
+    (le_iInf₂ fun ε ⟨m⟩ ↦ iInf₂_le ε ⟨m.toEndpointMatching ε.val_nonneg hA hB⟩)
   refine ENNReal.le_of_forall_pos_le_add fun δ hδ _ ↦ ?_
   rw [← ENNReal.coe_add]
   exact bottleneckDist_le ⟨m.toBarcodeMatching (by simpa using hδ) hA hB⟩
@@ -654,7 +654,7 @@ theorem exists_endpointMatching_bottleneckDist [Finite ι] [Finite κ] (hA : ∀
     rw [bottleneckDist] at hlt
     simp only [iInf_lt_iff] at hlt
     obtain ⟨ε, ⟨m⟩, hε⟩ := hlt
-    exact ⟨_, (m.toEndpointMatching ε.2 hA hB).mono (show (ε : ℝ) ≤ r from
+    exact ⟨_, (m.toEndpointMatching ε.val_nonneg hA hB).mono (show (ε : ℝ) ≤ r from
       (ENNReal.coe_lt_coe.1 hε).le), rfl⟩
   choose R m hm using h1
   obtain ⟨R₀, hR₀⟩ := Finite.exists_infinite_fiber R
@@ -793,11 +793,11 @@ noncomputable def isoOfEquiv {T : Type*} [Preorder T] {V W : T ⥤ ModuleCat.{v}
       change V.map (homOfLE (leOfHom f)) ≫ _ = _ ≫ W.map (homOfLE (leOfHom f))
       refine ModuleCat.hom_ext ((D.basis s).ext fun i ↦ ?_)
       classical
-      have hi : t ∈ E.bar (e i.1) ↔ t ∈ D.bar i.1 := by rw [h]
+      have hi : t ∈ E.bar (e i.val) ↔ t ∈ D.bar i.val := by rw [h]
       simp only [ModuleCat.hom_comp, LinearMap.comp_apply, LinearEquiv.toModuleIso_hom,
-        ModuleCat.hom_ofHom, LinearEquiv.coe_coe]
+        ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap]
       rw [D.map_basis, Module.Basis.equiv_apply]
-      by_cases ht : t ∈ D.bar i.1
+      by_cases ht : t ∈ D.bar i.val
       · rw [dite_eq_left ht, Module.Basis.equiv_apply]
         exact ((E.map_basis _ _).trans (dite_eq_left (hi.2 ht))).symm
       · rw [dite_eq_right ht, map_zero]

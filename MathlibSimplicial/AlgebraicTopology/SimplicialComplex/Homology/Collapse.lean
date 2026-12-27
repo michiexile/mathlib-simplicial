@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -87,7 +87,7 @@ noncomputable def homotopyEquivOfRetraction (h : L ≤ K) (Φ : AcyclicCarrier R
       rw [← LinearMap.comp_assoc, Φ.augmentation_comp_chainMap, augmentation_comp_inclChains])
     (LinearMap.comp_id _)
   homotopyInvHomId := Θ.homotopy
-    (fun n s ↦ chainsIn_mono R (hΦΘ s.1 s.2.1) n
+    (fun n s ↦ chainsIn_mono R (hΦΘ s.val s.property.1) n
       (inclChains_mem_chainsIn_of_mem R h (Φ.carries_chainMap n s)))
     (AcyclicCarrier.carries_id hΘ)
     (by

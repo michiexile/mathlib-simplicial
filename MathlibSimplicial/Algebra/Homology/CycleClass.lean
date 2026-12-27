@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -54,10 +54,10 @@ theorem mem_cycleSubmodule_zero (z : C.X 0) : z ∈ C.cycleSubmodule 0 := by
 /-- The cycles, as a morphism into Mathlib's abstract object of cycles. -/
 noncomputable def toAbstractCycles : ModuleCat.of R (C.cycleSubmodule n) ⟶ C.cycles n :=
   C.liftCycles (ModuleCat.ofHom (C.cycleSubmodule n).subtype) _ rfl
-    (by ext z; exact z.2)
+    (by ext z; exact z.property)
 
 theorem iCycles_toAbstractCycles (z : C.cycleSubmodule n) :
-    C.iCycles n (C.toAbstractCycles n z) = z.1 :=
+    C.iCycles n (C.toAbstractCycles n z) = z.val :=
   ConcreteCategory.congr_hom (C.liftCycles_i
     (ModuleCat.ofHom (C.cycleSubmodule n).subtype) _ rfl _) z
 
@@ -80,7 +80,7 @@ theorem cycleClass_surjective : Function.Surjective (C.cycleClass n) := by
 variable {C n} in
 /-- The class of a cycle is zero if and only if the cycle is a boundary. -/
 theorem cycleClass_eq_zero_iff {z : C.cycleSubmodule n} :
-    C.cycleClass n z = 0 ↔ ∃ c, C.d (n + 1) n c = z.1 := by
+    C.cycleClass n z = 0 ↔ ∃ c, C.d (n + 1) n c = z.val := by
   have hprev : (ComplexShape.down ℕ).prev n = n + 1 := ChainComplex.prev ℕ n
   constructor
   · intro h
@@ -108,9 +108,9 @@ variable {C C'} in
 /-- The map induced by a chain map sends the class of `z` to the class of the image of `z`. -/
 theorem homologyMap_cycleClass (f : C ⟶ C') (z : C.cycleSubmodule n) :
     HomologicalComplex.homologyMap f n (C.cycleClass n z) =
-      C'.cycleClass n ⟨f.f n z.1, map_mem_cycleSubmodule n f z.2⟩ := by
+      C'.cycleClass n ⟨f.f n z.val, map_mem_cycleSubmodule n f z.property⟩ := by
   have e : HomologicalComplex.cyclesMap f n (C.toAbstractCycles n z) =
-      C'.toAbstractCycles n ⟨f.f n z.1, map_mem_cycleSubmodule n f z.2⟩ := by
+      C'.toAbstractCycles n ⟨f.f n z.val, map_mem_cycleSubmodule n f z.property⟩ := by
     apply C'.iCycles_injective n
     rw [iCycles_toAbstractCycles]
     exact (ConcreteCategory.congr_hom (HomologicalComplex.cyclesMap_i f n) _).trans

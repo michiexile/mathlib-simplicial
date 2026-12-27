@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -83,7 +83,7 @@ theorem continuous_affineMapMk {n m : ℕ} (w : Fin (m + 1) → StdSimplex ℝ (
   rw [(StdSimplex.isEmbedding_toFun_comp_weights ℝ (Fin (n + 1))).continuous_iff]
   refine continuous_pi fun i ↦ ?_
   refine StdSimplex.continuous_of_isAffineMap (R := ℝ) (E := ℝ) _ ?_
-  have h := (IsAffineMap.linearMap (R := ℝ) (Finsupp.lapply (R := ℝ) (M := ℝ) i)).comp
+  have h := (IsAffineMap.linearMap (R := ℝ) (FunLike.evalLinearMap ℝ (Fin (n + 1) →₀ ℝ) i)).comp
     ((StdSimplex.isAffineMap_weights ℝ (Fin (n + 1))).comp
       (StdSimplex.affineMapMk (R := ℝ) w).isAffineMap)
   exact h
@@ -445,7 +445,7 @@ theorem homologyMap_smallSingular_bijective (hU : ∀ i, IsOpen (U i)) (hcov : �
     fun hc ↦ SSet.exists_chainComplexMap_eq R (f := (smallSingular U).ι)
       (fun y hy ↦ ⟨⟨y, hy⟩, rfl⟩) hc
   have hjs : ∀ {k} (c), j.f k c ∈ smallChains R U k := fun c ↦
-    SSet.chainComplexMap_mem_span R (f := (smallSingular U).ι) (fun x _ ↦ x.2)
+    SSet.chainComplexMap_mem_span R (f := (smallSingular U).ι) (fun x _ ↦ x.property)
       (SSet.mem_span_chainBasis_univ R c)
   have comm : ∀ k c, (X.singularChains R).boundary k (j.f (k + 1) c) =
       j.f k ((SSet.moduleChainComplex (smallSingular U) R).boundary k c) := fun k c ↦
@@ -457,8 +457,8 @@ theorem homologyMap_smallSingular_bijective (hU : ∀ i, IsOpen (U i)) (hcov : �
     obtain ⟨c, hc⟩ := ha
     obtain ⟨m, hm⟩ := exists_subdivision_mem_small R hU hcov c
     obtain ⟨c', hc'⟩ := hj' hm
-    have hz : j.f n z.1 ∈ (X.singularChains R).cycleSubmodule n :=
-      ChainComplex.map_mem_cycleSubmodule n j z.2
+    have hz : j.f n z.val ∈ (X.singularChains R).cycleSubmodule n :=
+      ChainComplex.map_mem_cycleSubmodule n j z.property
     obtain ⟨w, hw, hw'⟩ := exists_boundary_eq_sub_subdivision_pow (U := U) R hz m
     obtain ⟨w', rfl⟩ := hj' (hw (hjs _))
     have hpow : ∀ m, (X.singularChains R).boundary n ((singularSubdivision R X (n + 1) ^ m) c) =
@@ -476,13 +476,13 @@ theorem homologyMap_smallSingular_bijective (hU : ∀ i, IsOpen (U i)) (hcov : �
     exact sub_add_cancel _ _
   · intro a
     obtain ⟨z, rfl⟩ := ChainComplex.cycleClass_surjective _ n a
-    obtain ⟨m, hm⟩ := exists_subdivision_mem_small R hU hcov z.1
+    obtain ⟨m, hm⟩ := exists_subdivision_mem_small R hU hcov z.val
     obtain ⟨c, hc⟩ := hj' hm
-    obtain ⟨w, -, hw⟩ := exists_boundary_eq_sub_subdivision_pow (U := U) R z.2 m
-    have hcyc : ∀ m, (singularSubdivision R X n ^ m) z.1 ∈
+    obtain ⟨w, -, hw⟩ := exists_boundary_eq_sub_subdivision_pow (U := U) R z.property m
+    have hcyc : ∀ m, (singularSubdivision R X n ^ m) z.val ∈
         (X.singularChains R).cycleSubmodule n := fun m ↦ by
       induction m with
-      | zero => exact z.2
+      | zero => exact z.property
       | succ m ih =>
         rw [pow_succ' (singularSubdivision R X n), mul_apply_eq_comp]
         exact singularSubdivision_mem_cycleSubmodule R ih
@@ -497,6 +497,6 @@ theorem homologyMap_smallSingular_bijective (hU : ∀ i, IsOpen (U i)) (hcov : �
     refine ⟨ChainComplex.cycleClass _ n ⟨c, hc'⟩, ?_⟩
     rw [ChainComplex.homologyMap_cycleClass]
     refine (ChainComplex.cycleClass_eq_of_boundary ⟨w, hw.trans ?_⟩).symm
-    exact congrArg (z.1 - ·) hc.symm
+    exact congrArg (z.val - ·) hc.symm
 
 end TopCat

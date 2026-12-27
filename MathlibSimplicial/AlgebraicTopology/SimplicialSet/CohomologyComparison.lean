@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -77,7 +77,7 @@ noncomputable def toCycles :
     AddCommGrpCat.of (C.homCocycles R M n) ⟶ (C.homCochainComplex M).cycles n :=
   (C.homCochainComplex M).liftCycles
     (AddCommGrpCat.ofHom (C.homCocycles R M n).subtype.toAddMonoidHom) (n + 1) symm_next
-    (by ext φ; exact φ.2)
+    (by ext φ; exact φ.property)
 
 variable (C M n) in
 /-- The class of a cocycle in the abstract homology of `Hom(C, M)`. -/
@@ -85,7 +85,7 @@ noncomputable def toHomology : C.homCocycles R M n →+ (C.homCochainComplex M).
   (toCycles R C M n ≫ (C.homCochainComplex M).homologyπ n).hom
 
 theorem iCycles_toCycles (φ : C.homCocycles R M n) :
-    (C.homCochainComplex M).iCycles n (toCycles R C M n φ) = φ.1 :=
+    (C.homCochainComplex M).iCycles n (toCycles R C M n φ) = φ.val :=
   ConcreteCategory.congr_hom ((C.homCochainComplex M).liftCycles_i
     (AddCommGrpCat.ofHom (C.homCocycles R M n).subtype.toAddMonoidHom) (n + 1) symm_next _) φ
 
@@ -104,7 +104,7 @@ theorem toHomology_surjective : Function.Surjective (toHomology R C M n) := by
   exact iCycles_injective (iCycles_toCycles R _)
 
 theorem toHomology_eq_zero_iff (φ : C.homCocycles R M n) :
-    toHomology R C M n φ = 0 ↔ φ.1 ∈ C.homCoboundaries R M n := by
+    toHomology R C M n φ = 0 ↔ φ.val ∈ C.homCoboundaries R M n := by
   have hprev : (ComplexShape.down ℕ).symm.prev n = (ComplexShape.down ℕ).next n := rfl
   constructor
   · intro h
@@ -233,7 +233,7 @@ noncomputable def equivHomCohomology :
       ext φ
       rw [Submodule.mem_map_equiv, Submodule.mem_comap, Submodule.mem_comap]
       refine (cochainEquivHom_mem_homCoboundaries_iff _).symm.trans ?_
-      exact (congrArg (· ∈ _) (LinearEquiv.apply_symm_apply (cochainEquivHom X R n) φ.1)).to_iff)
+      exact (congrArg (· ∈ _) (LinearEquiv.apply_symm_apply (cochainEquivHom X R n) φ.val)).to_iff)
 
 variable {X n}
 
@@ -243,7 +243,7 @@ theorem equivHomCohomology_map (f : X ⟶ Y) (a : Y.Cohomology R n) :
       ChainComplex.HomCohomology.map R (chainComplexMap f (ModuleCat.of R R)) _ n
         (equivHomCohomology Y R n a) := by
   obtain ⟨c, rfl⟩ := mk_surjective n a
-  exact congrArg Submodule.Quotient.mk (Subtype.ext (cochainEquivHom_cochainMap f c.1))
+  exact congrArg Submodule.Quotient.mk (Subtype.ext (cochainEquivHom_cochainMap f c.val))
 
 variable (X n)
 

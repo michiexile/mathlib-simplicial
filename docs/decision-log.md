@@ -752,6 +752,29 @@ review after the fact. To reverse one, say so and it will be redone.
 - **The ambient space is a normed space**, so that balls are convex. In a general metric space the
   statement is false.
 
+## 2026-12-27
+
+### Publish as a standalone library (Mikael, from Claude's recommendation)
+- **Alternatives:** submit the library to Mathlib, or merge it into an AI-written library such as Tau
+  Ceti.
+- **Why:** Mathlib requires authors to understand and defend all AI-written code without AI help, and
+  its pull requests are small; this library is about 23,000 lines. Small pieces can still go to
+  Mathlib later, if Mikael writes them.
+
+### Release v0.1.0 (Claude)
+- **Mathlib `v4.37.1`**, the newest stable release; `v4.38.0` was a release candidate.
+- **Subtype projections are written `.val` and `.property`** throughout, since Mathlib's new
+  `numericProjections` linter rejects `.1` and `.2`. Switching the linter off was the alternative; we
+  follow Mathlib style instead. Subtypes in the module docstrings and older entries here may still
+  use the numeric form.
+- **AI authorship is stated** in the README, the citation file and the `Authors:` line of every file.
+  Claude is named as having written the code, not listed as an author, because an author has to be
+  able to take responsibility for the work.
+- **The README leads with results and with what is not proved.** The file list moved to
+  `docs/contents.md` and the roadmap to `docs/roadmap.md`.
+- **Version numbers are the library's own** (`v0.1.0`), not Mathlib's; `lean-toolchain` and the
+  changelog give the matching Mathlib version.
+
 ### Barcodes over `ℝ≥0` and over `ℝ` (Claude)
 - **Both versions of the Rips and Čech filtrations stay, with a theorem that their barcodes agree**
   (`TDA/RealFiltrations.lean`).

@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this library, please cite it as below."
+type: software
+title: "mathlib-simplicial: simplicial and persistent homology in Lean 4"
+abstract: >-
+  A Lean 4 library, built on Mathlib, of simplicial and persistent homology and cohomology of
+  abstract simplicial complexes. Nearly all of the code was written by Claude, Anthropic's AI
+  model, under the direction of the author.
+authors:
+  - family-names: "Vejdemo-Johansson"
+    given-names: "Mikael"
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/michiexile/mathlib-simplicial"

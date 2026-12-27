@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -82,15 +82,15 @@ noncomputable abbrev ambientChainsEquiv : K.ambientChains R n ≃ₗ[R] (K.faces
 
 /-- The boundary in the ambient module agrees with the boundary of oriented chains. -/
 theorem ambientBoundary_ambientChainsEquiv_symm (c : K.facesOfDim (n + 1) →₀ R) :
-    ambientBoundary R ((K.ambientChainsEquiv R (n + 1)).symm c).1 =
-      ((K.ambientChainsEquiv R n).symm (K.orientedBoundary R n c)).1 := by
+    ambientBoundary R ((K.ambientChainsEquiv R (n + 1)).symm c).val =
+      ((K.ambientChainsEquiv R n).symm (K.orientedBoundary R n c)).val := by
   have : ambientBoundary R ∘ₗ (K.ambientChains R (n + 1)).subtype ∘ₗ
         (K.ambientChainsEquiv R (n + 1)).symm.toLinearMap =
       (K.ambientChains R n).subtype ∘ₗ (K.ambientChainsEquiv R n).symm.toLinearMap ∘ₗ
         K.orientedBoundary R n := by
     refine Finsupp.lhom_ext fun t r ↦ ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Submodule.subtype_apply]
-    rw [Finsupp.supportedEquivFinsupp_symm_single, ambientBoundary_single R t.2.2 (by omega),
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Submodule.subtype_apply]
+    rw [Finsupp.supportedEquivFinsupp_symm_single, ambientBoundary_single R t.property.2 (by omega),
       orientedBoundary_single, map_sum, Submodule.coe_sum]
     refine sum_congr rfl fun i _ ↦ ?_
     rw [map_zsmul, Submodule.coe_smul_of_tower, Finsupp.supportedEquivFinsupp_symm_single]
@@ -113,11 +113,11 @@ noncomputable def ambientCycles : Submodule R (Finset ι →₀ R) :=
 variable {K n} in
 theorem ambientChainsEquiv_mem_cycleSubmodule {x : K.ambientChains R n} :
     (show (K.orientedChainComplex R).X n from K.ambientChainsEquiv R n x) ∈
-      (K.orientedChainComplex R).cycleSubmodule n ↔ ambientBoundary R x.1 = 0 := by
+      (K.orientedChainComplex R).cycleSubmodule n ↔ ambientBoundary R x.val = 0 := by
   cases n with
   | zero =>
     exact iff_of_true (ChainComplex.mem_cycleSubmodule_zero _)
-      (K.ambientBoundary_eq_zero_of_mem R x.2)
+      (K.ambientBoundary_eq_zero_of_mem R x.property)
   | succ n =>
     refine ChainComplex.mem_cycleSubmodule_succ.trans ?_
     have h := K.ambientBoundary_ambientChainsEquiv_symm R n (K.ambientChainsEquiv R (n + 1) x)
@@ -131,12 +131,13 @@ noncomputable def ambientCyclesMap :
   LinearMap.codRestrict _
     ((K.ambientChainsEquiv R n).toLinearMap ∘ₗ Submodule.inclusion inf_le_left :
       K.ambientCycles R n →ₗ[R] (K.orientedChainComplex R).X n)
-    fun z ↦ (ambientChainsEquiv_mem_cycleSubmodule R).2 z.2.2
+    fun z ↦ (ambientChainsEquiv_mem_cycleSubmodule R).2 z.property.2
 
 theorem ambientCyclesMap_surjective : Function.Surjective (K.ambientCyclesMap R n) := fun z ↦ by
-  have h := (K.ambientChainsEquiv R n).apply_symm_apply z.1
-  exact ⟨⟨((K.ambientChainsEquiv R n).symm z.1).1, ((K.ambientChainsEquiv R n).symm z.1).2,
-    (ambientChainsEquiv_mem_cycleSubmodule R).1 (by rw [h]; exact z.2)⟩, Subtype.ext h⟩
+  have h := (K.ambientChainsEquiv R n).apply_symm_apply z.val
+  exact ⟨⟨((K.ambientChainsEquiv R n).symm z.val).val,
+     ((K.ambientChainsEquiv R n).symm z.val).property,
+    (ambientChainsEquiv_mem_cycleSubmodule R).1 (by rw [h]; exact z.property)⟩, Subtype.ext h⟩
 
 /-- The homology class of a cycle. -/
 noncomputable def ambientClass : K.ambientCycles R n →ₗ[R]
@@ -152,18 +153,18 @@ theorem ambientClass_surjective : Function.Surjective (K.ambientClass R n) :=
 variable {K n} in
 /-- A cycle has class zero if and only if it is the boundary of a chain of `K`. -/
 theorem ambientClass_eq_zero_iff {z : K.ambientCycles R n} :
-    K.ambientClass R n z = 0 ↔ ∃ c ∈ K.ambientChains R (n + 1), ambientBoundary R c = z.1 := by
+    K.ambientClass R n z = 0 ↔ ∃ c ∈ K.ambientChains R (n + 1), ambientBoundary R c = z.val := by
   have h₁ : K.ambientClass R n z = 0 ↔
       (K.orientedChainComplex R).cycleClass n (K.ambientCyclesMap R n z) = 0 :=
     (K.homologyIsoOriented R n).symm.toLinearEquiv.map_eq_zero_iff
   rw [h₁, ChainComplex.cycleClass_eq_zero_iff]
-  have h₂ : ((K.ambientChainsEquiv R n).symm (K.ambientCyclesMap R n z).1).1 = z.1 :=
-    congrArg Subtype.val ((K.ambientChainsEquiv R n).symm_apply_apply ⟨z.1, z.2.1⟩)
+  have h₂ : ((K.ambientChainsEquiv R n).symm (K.ambientCyclesMap R n z).val).val = z.val :=
+    congrArg Subtype.val ((K.ambientChainsEquiv R n).symm_apply_apply ⟨z.val, z.property.1⟩)
   constructor
   · rintro ⟨c, hc⟩
-    refine ⟨_, ((K.ambientChainsEquiv R (n + 1)).symm c).2, ?_⟩
+    refine ⟨_, ((K.ambientChainsEquiv R (n + 1)).symm c).property, ?_⟩
     exact (K.ambientBoundary_ambientChainsEquiv_symm R n c).trans
-      ((congrArg (fun y ↦ ((K.ambientChainsEquiv R n).symm y).1) hc).trans h₂)
+      ((congrArg (fun y ↦ ((K.ambientChainsEquiv R n).symm y).val) hc).trans h₂)
   · rintro ⟨c, hc, hcz⟩
     refine ⟨K.ambientChainsEquiv R (n + 1) ⟨c, hc⟩, ?_⟩
     have h := K.ambientBoundary_ambientChainsEquiv_symm R n (K.ambientChainsEquiv R (n + 1) ⟨c, hc⟩)
@@ -182,7 +183,7 @@ theorem ambientCycles_mono (h : K ≤ L) : K.ambientCycles R n ≤ L.ambientCycl
 /-- The map induced by an inclusion sends the class of `z` to the class of `z`. -/
 theorem homologyMap_ambientClass (h : K ≤ L) (z : K.ambientCycles R n) :
     PreAbstractSimplicialComplex.homologyMap (ModuleCat.of R R) h n (K.ambientClass R n z) =
-      L.ambientClass R n ⟨z.1, ambientCycles_mono R n h z.2⟩ := by
+      L.ambientClass R n ⟨z.val, ambientCycles_mono R n h z.property⟩ := by
   have h₁ : PreAbstractSimplicialComplex.homologyMap (ModuleCat.of R R) h n =
       (K.homologyIsoOriented R n).hom ≫
         HomologicalComplex.homologyMap (orientedInclusion R h) n ≫
@@ -190,7 +191,7 @@ theorem homologyMap_ambientClass (h : K ≤ L) (z : K.ambientCycles R n) :
     rw [← Category.assoc, Iso.eq_comp_inv]
     exact homologyMap_comp_homologyIsoOriented_hom R h n
   have h₂ : ∀ y : K.ambientChains R n, inclChains R h n (K.ambientChainsEquiv R n y) =
-      L.ambientChainsEquiv R n ⟨y.1, ambientChains_mono R n h y.2⟩ := by
+      L.ambientChainsEquiv R n ⟨y.val, ambientChains_mono R n h y.property⟩ := by
     intro y
     obtain ⟨c, rfl⟩ := (K.ambientChainsEquiv R n).symm.surjective y
     rw [LinearEquiv.apply_symm_apply, ← LinearEquiv.symm_apply_eq]
@@ -199,7 +200,7 @@ theorem homologyMap_ambientClass (h : K ≤ L) (z : K.ambientCycles R n) :
         inclChains R h n = (K.ambientChains R n).subtype ∘ₗ
           (K.ambientChainsEquiv R n).symm.toLinearMap := by
       refine Finsupp.lhom_ext fun t r ↦ ?_
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Submodule.subtype_apply]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Submodule.subtype_apply]
       rw [inclChains_single, Finsupp.supportedEquivFinsupp_symm_single,
         Finsupp.supportedEquivFinsupp_symm_single]
     exact LinearMap.congr_fun this c
@@ -210,6 +211,6 @@ theorem homologyMap_ambientClass (h : K ≤ L) (z : K.ambientCycles R n) :
     (L.homologyIsoOriented R n).inv ((L.orientedChainComplex R).cycleClass n _)
   rw [Iso.inv_hom_id_apply, ChainComplex.homologyMap_cycleClass]
   exact congrArg (fun y ↦ (L.homologyIsoOriented R n).inv
-    ((L.orientedChainComplex R).cycleClass n y)) (Subtype.ext (h₂ ⟨z.1, z.2.1⟩))
+    ((L.orientedChainComplex R).cycleClass n y)) (Subtype.ext (h₂ ⟨z.val, z.property.1⟩))
 
 end PreAbstractSimplicialComplex

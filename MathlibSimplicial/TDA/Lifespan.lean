@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -52,14 +52,14 @@ variable {k : Type u} [Field k] {T : Type*} [Preorder T] {V K Q : T ⥤ ModuleCa
 
 /-- The subspace of `V t` spanned by the basis vectors of the bars satisfying `p`. -/
 noncomputable def barSpan (p : ι → Prop) (t : T) : Submodule k (V.obj t) :=
-  Submodule.span k (D.basis t '' {i | p i.1})
+  Submodule.span k (D.basis t '' {i | p i.val})
 
-theorem basis_mem_barSpan {p : ι → Prop} {t : T} (i : {i // t ∈ D.bar i}) (hi : p i.1) :
+theorem basis_mem_barSpan {p : ι → Prop} {t : T} (i : {i // t ∈ D.bar i}) (hi : p i.val) :
     D.basis t i ∈ D.barSpan p t :=
   Submodule.subset_span ⟨i, hi, rfl⟩
 
 theorem of_basis_mem_barSpan {p : ι → Prop} {t : T} (i : {i // t ∈ D.bar i})
-    (h : D.basis t i ∈ D.barSpan p t) : p i.1 := by
+    (h : D.basis t i ∈ D.barSpan p t) : p i.val := by
   rw [barSpan, Basis.mem_span_image, Basis.repr_self] at h
   exact h (Finsupp.mem_support_iff.2 (by simp) : i ∈ _)
 
@@ -79,11 +79,12 @@ theorem range_map_eq_barSpan {s t : T} (h : s ≤ t) :
     rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
     rw [SetLike.mem_coe, D.map_basis]
     split_ifs with ht
-    · exact Submodule.subset_span ⟨⟨i.1, ht⟩, i.2, rfl⟩
+    · exact Submodule.subset_span ⟨⟨i.val, ht⟩, i.property, rfl⟩
     · exact zero_mem _
   · rw [Submodule.span_le]
     rintro _ ⟨i, hi, rfl⟩
-    exact Submodule.subset_span ⟨_, ⟨⟨i.1, hi⟩, rfl⟩, (D.map_basis h _).trans (dite_eq_left i.2)⟩
+    exact Submodule.subset_span ⟨_, ⟨⟨i.val, hi⟩, rfl⟩,
+      (D.map_basis h _).trans (dite_eq_left i.property)⟩
 
 section OfMono
 
@@ -93,28 +94,29 @@ variable (p : ι → Prop) (α : K ⟶ V) (hα : ∀ t, Function.Injective (α.a
 /-- **Bars of a submodule**: if `K` is a persistence submodule of `V` spanned by the bars satisfying
 `p`, its bars are the bars of `V` satisfying `p`. -/
 noncomputable def ofMono : BarcodeDecomposition {i // p i} K :=
-  have hex (t : T) (i : {i : {i // p i} // t ∈ D.bar i.1}) :
-      ∃ x, (α.app t).hom x = D.basis t ⟨i.1.1, i.2⟩ := by
+  have hex (t : T) (i : {i : {i // p i} // t ∈ D.bar i.val}) :
+      ∃ x, (α.app t).hom x = D.basis t ⟨i.val.val, i.property⟩ := by
     rw [← LinearMap.mem_range, hr]
-    exact D.basis_mem_barSpan _ i.1.2
-  let b (t : T) (i : {i : {i // p i} // t ∈ D.bar i.1}) : K.obj t := (hex t i).choose
-  have hb (t : T) (i) : (α.app t).hom (b t i) = D.basis t ⟨i.1.1, i.2⟩ := (hex t i).choose_spec
-  { bar i := D.bar i.1
-    nonempty_bar i := D.nonempty_bar i.1
+    exact D.basis_mem_barSpan _ i.val.property
+  let b (t : T) (i : {i : {i // p i} // t ∈ D.bar i.val}) : K.obj t := (hex t i).choose
+  have hb (t : T) (i) : (α.app t).hom (b t i) = D.basis t ⟨i.val.val, i.property⟩ :=
+      (hex t i).choose_spec
+  { bar i := D.bar i.val
+    nonempty_bar i := D.nonempty_bar i.val
     basis t := Basis.mk (v := b t)
       (by
         refine LinearIndependent.of_comp (α.app t).hom ?_
-        have : (α.app t).hom ∘ b t = D.basis t ∘ fun i ↦ ⟨i.1.1, i.2⟩ := funext (hb t)
+        have : (α.app t).hom ∘ b t = D.basis t ∘ fun i ↦ ⟨i.val.val, i.property⟩ := funext (hb t)
         rw [this]
         exact (D.basis t).linearIndependent.comp _ fun i j hij ↦
-          Subtype.ext (Subtype.ext (congrArg (·.1) hij)))
+          Subtype.ext (Subtype.ext (congrArg (·.val) hij)))
       (by
         intro x _
         have hx : (α.app t).hom x ∈ D.barSpan p t := hr t ▸ LinearMap.mem_range_self _ x
         have hle : D.barSpan p t ≤ (Submodule.span k (Set.range (b t))).map (α.app t).hom := by
           rw [barSpan, Submodule.span_le]
           rintro _ ⟨i, hi, rfl⟩
-          exact ⟨b t ⟨⟨i.1, hi⟩, i.2⟩, Submodule.subset_span ⟨_, rfl⟩, hb t _⟩
+          exact ⟨b t ⟨⟨i.val, hi⟩, i.property⟩, Submodule.subset_span ⟨_, rfl⟩, hb t _⟩
         obtain ⟨y, hy, hyx⟩ := hle hx
         exact hα t hyx ▸ hy)
     map_basis s t h i := by
@@ -126,11 +128,11 @@ noncomputable def ofMono : BarcodeDecomposition {i // p i} K :=
         congrArg (fun f ↦ f.hom (b s i)) (α.naturality (homOfLE h))
       rw [hnat, hb, D.map_basis]
       split_ifs with ht
-      · exact (hb t ⟨i.1, ht⟩).symm
+      · exact (hb t ⟨i.val, ht⟩).symm
       · rw [map_zero] }
 
 @[simp]
-theorem ofMono_bar (i : {i // p i}) : (D.ofMono p α hα hr).bar i = D.bar i.1 := rfl
+theorem ofMono_bar (i : {i // p i}) : (D.ofMono p α hα hr).bar i = D.bar i.val := rfl
 
 end OfMono
 
@@ -142,26 +144,27 @@ variable (p : ι → Prop) (q : V ⟶ Q) (hq : ∀ t, Function.Surjective (q.app
 /-- **Bars of a quotient**: if `Q` is the quotient of `V` by the span of the bars not satisfying
 `p`, its bars are the bars of `V` satisfying `p`. -/
 noncomputable def ofEpi : BarcodeDecomposition {i // p i} Q :=
-  let b (t : T) (i : {i : {i // p i} // t ∈ D.bar i.1}) : Q.obj t :=
-    (q.app t).hom (D.basis t ⟨i.1.1, i.2⟩)
-  { bar i := D.bar i.1
-    nonempty_bar i := D.nonempty_bar i.1
+  let b (t : T) (i : {i : {i // p i} // t ∈ D.bar i.val}) : Q.obj t :=
+    (q.app t).hom (D.basis t ⟨i.val.val, i.property⟩)
+  { bar i := D.bar i.val
+    nonempty_bar i := D.nonempty_bar i.val
     basis t := Basis.mk (v := b t)
       (by
         have hli : LinearIndependent k
-            fun i : {i : {i // p i} // t ∈ D.bar i.1} ↦ D.basis t ⟨i.1.1, i.2⟩ :=
+            fun i : {i : {i // p i} // t ∈ D.bar i.val} ↦ D.basis t ⟨i.val.val, i.property⟩ :=
           (D.basis t).linearIndependent.comp _ fun i j hij ↦
-            Subtype.ext (Subtype.ext (congrArg (·.1) hij))
+            Subtype.ext (Subtype.ext (congrArg (·.val) hij))
         refine hli.map ?_
         rw [hk, barSpan]
-        have : Set.range (fun i : {i : {i // p i} // t ∈ D.bar i.1} ↦ D.basis t ⟨i.1.1, i.2⟩) =
-            D.basis t '' {i | p i.1} := by
+        have : Set.range (fun i : {i : {i // p i} // t ∈ D.bar i.val} ↦
+            D.basis t ⟨i.val.val, i.property⟩) =
+            D.basis t '' {i | p i.val} := by
           ext x
           constructor
           · rintro ⟨i, rfl⟩
-            exact ⟨_, i.1.2, rfl⟩
+            exact ⟨_, i.val.property, rfl⟩
           · rintro ⟨i, hi, rfl⟩
-            exact ⟨⟨⟨i.1, hi⟩, i.2⟩, rfl⟩
+            exact ⟨⟨⟨i.val, hi⟩, i.property⟩, rfl⟩
         rw [this]
         exact (D.basis t).linearIndependent.disjoint_span_image
           (Set.disjoint_left.2 fun i hi hi' ↦ hi' hi))
@@ -171,8 +174,8 @@ noncomputable def ofEpi : BarcodeDecomposition {i // p i} Q :=
         have hle : LinearMap.range (q.app t).hom ≤ Submodule.span k (Set.range (b t)) := by
           rw [LinearMap.range_eq_map, ← (D.basis t).span_eq, Submodule.map_span, Submodule.span_le]
           rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
-          by_cases hi : p i.1
-          · exact Submodule.subset_span ⟨⟨⟨i.1, hi⟩, i.2⟩, rfl⟩
+          by_cases hi : p i.val
+          · exact Submodule.subset_span ⟨⟨⟨i.val, hi⟩, i.property⟩, rfl⟩
           · have : D.basis t i ∈ LinearMap.ker (q.app t).hom := by
               rw [hk]
               exact D.basis_mem_barSpan i hi
@@ -182,9 +185,10 @@ noncomputable def ofEpi : BarcodeDecomposition {i // p i} Q :=
     map_basis s t h i := by
       classical
       simp only [Basis.mk_apply]
-      have hnat : (Q.map (homOfLE h)).hom ((q.app s).hom (D.basis s ⟨i.1.1, i.2⟩)) =
-          (q.app t).hom ((V.map (homOfLE h)).hom (D.basis s ⟨i.1.1, i.2⟩)) :=
-        (congrArg (fun f ↦ f.hom (D.basis s ⟨i.1.1, i.2⟩)) (q.naturality (homOfLE h))).symm
+      have hnat : (Q.map (homOfLE h)).hom ((q.app s).hom (D.basis s ⟨i.val.val, i.property⟩)) =
+          (q.app t).hom ((V.map (homOfLE h)).hom (D.basis s ⟨i.val.val, i.property⟩)) :=
+        (congrArg (fun f ↦ f.hom (D.basis s ⟨i.val.val, i.property⟩))
+          (q.naturality (homOfLE h))).symm
       refine hnat.trans ?_
       rw [D.map_basis]
       split_ifs with ht
@@ -192,7 +196,7 @@ noncomputable def ofEpi : BarcodeDecomposition {i // p i} Q :=
       · rw [map_zero] }
 
 @[simp]
-theorem ofEpi_bar (i : {i // p i}) : (D.ofEpi p q hq hk).bar i = D.bar i.1 := rfl
+theorem ofEpi_bar (i : {i // p i}) : (D.ofEpi p q hq hk).bar i = D.bar i.val := rfl
 
 end OfEpi
 
@@ -200,7 +204,7 @@ omit [Preorder T] in
 /-- Keeping the bars satisfying `p` corresponds to `Multiset.filter` on barcodes. -/
 theorem map_univ_subtype_bar {ι : Type*} [Fintype ι] (A : ι → Set T) (P : Set T → Prop)
     [DecidablePred P] :
-    (Finset.univ : Finset {i // P (A i)}).val.map (fun i ↦ A i.1) =
+    (Finset.univ : Finset {i // P (A i)}).val.map (fun i ↦ A i.val) =
       ((Finset.univ : Finset ι).val.map A).filter P := by
   rw [Multiset.filter_map]
   exact Finset.univ_val_map_subtype_restrict A (fun i ↦ P (A i))
@@ -235,18 +239,18 @@ divided out. -/
 noncomputable def ofQuotient : BarcodeDecomposition κ Q where
   bar i := (U i)ᶜ
   nonempty_bar := hne
-  basis t := Basis.mk (v := fun i : {i // t ∈ (U i)ᶜ} ↦ (q t).hom (b i.1))
+  basis t := Basis.mk (v := fun i : {i // t ∈ (U i)ᶜ} ↦ (q t).hom (b i.val))
     (by
       refine (b.linearIndependent.comp _ Subtype.val_injective).map ?_
       rw [hU, Set.range_comp]
       refine b.linearIndependent.disjoint_span_image (Set.disjoint_left.2 ?_)
       rintro _ ⟨i, rfl⟩ hi
-      exact i.2 hi)
+      exact i.property hi)
     (by
       intro y _
       obtain ⟨x, rfl⟩ := hq t y
       have hle : LinearMap.range (q t).hom ≤
-          Submodule.span k (Set.range fun i : {i // t ∈ (U i)ᶜ} ↦ (q t).hom (b i.1)) := by
+          Submodule.span k (Set.range fun i : {i // t ∈ (U i)ᶜ} ↦ (q t).hom (b i.val)) := by
         rw [LinearMap.range_eq_map, ← b.span_eq, Submodule.map_span, Submodule.span_le]
         rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
         by_cases hi : t ∈ U i
@@ -260,12 +264,12 @@ noncomputable def ofQuotient : BarcodeDecomposition κ Q where
   map_basis s t h i := by
     classical
     rw [Basis.mk_apply]
-    have h₁ : (Q.map (homOfLE h)).hom ((q s).hom (b i.1)) = (q t).hom (b i.1) :=
-      congrArg (fun f ↦ f.hom (b i.1)) (hnat h)
+    have h₁ : (Q.map (homOfLE h)).hom ((q s).hom (b i.val)) = (q t).hom (b i.val) :=
+      congrArg (fun f ↦ f.hom (b i.val)) (hnat h)
     refine h₁.trans ?_
     split_ifs with ht
     · rw [Basis.mk_apply]
-    · have : b i.1 ∈ LinearMap.ker (q t).hom := by
+    · have : b i.val ∈ LinearMap.ker (q t).hom := by
         rw [hU]
         exact Submodule.subset_span ⟨_, not_not.1 ht, rfl⟩
       exact this
@@ -308,25 +312,25 @@ theorem ker_eq_barSpan (t : T) :
   · rw [LinearMap.ker_eq_bot.2 (h₁ t h).1, eq_comm, barSpan, Submodule.span_eq_bot]
     rintro _ ⟨i, hi, rfl⟩
     exact absurd ((D.mem_bar_iff_of_bijective h
-      (bijective_map_of_cocone φ hφ h₁ le_rfl h) i.1).2 i.2) hi
+      (bijective_map_of_cocone φ hφ h₁ le_rfl h) i.val).2 i.property) hi
 
 /-- Suppose `V` maps to `M`, and these maps are isomorphisms from time `t₁` on. Then the bars
 containing `t₁` give a basis of `M`, and the image of `V t → M` is spanned by those members whose
 bar contains `t`. -/
 theorem range_eq_span (t : T) :
     LinearMap.range (φ t).hom = Submodule.span k
-      ((D.basis t₁).map (LinearEquiv.ofBijective _ (h₁ t₁ le_rfl)) '' {i | t ∈ D.bar i.1}) := by
+      ((D.basis t₁).map (LinearEquiv.ofBijective _ (h₁ t₁ le_rfl)) '' {i | t ∈ D.bar i.val}) := by
   have him : ((D.basis t₁).map (LinearEquiv.ofBijective _ (h₁ t₁ le_rfl)) ''
-      {i | t ∈ D.bar i.1}) = (φ t₁).hom '' (D.basis t₁ '' {i | t ∈ D.bar i.1}) := by
+      {i | t ∈ D.bar i.val}) = (φ t₁).hom '' (D.basis t₁ '' {i | t ∈ D.bar i.val}) := by
     rw [Set.image_image]
     rfl
   rw [him, ← Submodule.map_span]
   rcases le_total t t₁ with h | h
   · change _ = (D.barSpan (fun i ↦ t ∈ D.bar i) t₁).map _
     rw [← D.range_map_eq_barSpan h, ← LinearMap.range_comp, ← ModuleCat.hom_comp, hφ h]
-  · have : {i : {i // t₁ ∈ D.bar i} | t ∈ D.bar i.1} = Set.univ :=
+  · have : {i : {i // t₁ ∈ D.bar i} | t ∈ D.bar i.val} = Set.univ :=
       Set.eq_univ_of_forall fun i ↦ (D.mem_bar_iff_of_bijective h
-        (bijective_map_of_cocone φ hφ h₁ le_rfl h) i.1).1 i.2
+        (bijective_map_of_cocone φ hφ h₁ le_rfl h) i.val).1 i.property
     rw [this, Set.image_univ, Basis.span_eq, Submodule.map_top,
       LinearMap.range_eq_top.2 (h₁ t h).2, LinearMap.range_eq_top.2 (h₁ t₁ le_rfl).2]
 
@@ -354,7 +358,7 @@ theorem range_eq_barSpan (t : T) :
     rw [LinearMap.range_eq_top.2 (h₀ t h).2, eq_comm, eq_top_iff, ← (E.basis t).span_eq, barSpan]
     refine Submodule.span_mono ?_
     rintro _ ⟨i, rfl⟩
-    exact ⟨i, (E.mem_bar_iff_of_bijective h hb i.1).1 i.2, rfl⟩
+    exact ⟨i, (E.mem_bar_iff_of_bijective h hb i.val).1 i.property, rfl⟩
 
 end Cone
 
@@ -432,14 +436,14 @@ theorem filter_barcode_eq_map_compl [Fintype ι] [Fintype κ] (D : BarcodeDecomp
       rw [range_image_ι_app]
       exact E.range_eq_barSpan ψ hψ h₀ t)
   let b := (D.basis t₁).map (LinearEquiv.ofBijective _ (h₁ t₁ le_rfl))
-  have hker (t : T) : LinearMap.ker (ψ t).hom = Submodule.span k (b '' {i | t ∈ D.bar i.1}) :=
+  have hker (t : T) : LinearMap.ker (ψ t).hom = Submodule.span k (b '' {i | t ∈ D.bar i.val}) :=
     (hM t).symm.trans (D.range_eq_span φ hφ h₁ t)
   let D' : BarcodeDecomposition {i // t₁ ∈ D.bar i} (image Ψ) :=
     ofQuotient b (fun t ↦ (factorThruImage Ψ).app t)
       (fun s t h ↦ by
         rw [← (factorThruImage Ψ).naturality, Functor.const_obj_map]
         exact Category.id_comp _)
-      (surjective_factorThruImage_app _) (fun i ↦ D.bar i.1)
+      (surjective_factorThruImage_app _) (fun i ↦ D.bar i.val)
       (fun t ↦ (ker_factorThruImage_app Ψ t).trans (hker t))
       (fun i ↦ ⟨t₀, fun hi ↦ b.ne_zero i <| (h₀ t₀ le_rfl).1 <| by
         rw [map_zero, ← LinearMap.mem_ker, hker]

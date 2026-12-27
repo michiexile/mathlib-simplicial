@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -62,62 +62,63 @@ variable {ι : Type u} [LinearOrder ι] {K : PreAbstractSimplicialComplex ι} (k
 /-! ### Coefficients of the boundary -/
 
 theorem faceErase_subset {n : ℕ} (t : K.facesOfDim (n + 1)) (i : Fin (n + 2)) :
-    (faceErase t i).1 ⊆ t.1 :=
+    (faceErase t i).val ⊆ t.val :=
   erase_subset _ _
 
 theorem faceErase_injective {n : ℕ} (t : K.facesOfDim (n + 1)) :
     Function.Injective (faceErase t) := fun i j h ↦ by
-  have h' : t.1.erase (t.1.orderEmbOfFin t.2.2 i) = t.1.erase (t.1.orderEmbOfFin t.2.2 j) :=
+  have h' : t.val.erase (t.val.orderEmbOfFin t.property.2 i) =
+      t.val.erase (t.val.orderEmbOfFin t.property.2 j) :=
     congrArg Subtype.val h
   by_contra hij
-  have hne : t.1.orderEmbOfFin t.2.2 i ≠ t.1.orderEmbOfFin t.2.2 j :=
-    fun e ↦ hij ((t.1.orderEmbOfFin t.2.2).injective e)
-  have : t.1.orderEmbOfFin t.2.2 i ∈ t.1.erase (t.1.orderEmbOfFin t.2.2 j) :=
+  have hne : t.val.orderEmbOfFin t.property.2 i ≠ t.val.orderEmbOfFin t.property.2 j :=
+    fun e ↦ hij ((t.val.orderEmbOfFin t.property.2).injective e)
+  have : t.val.orderEmbOfFin t.property.2 i ∈ t.val.erase (t.val.orderEmbOfFin t.property.2 j) :=
     mem_erase.2 ⟨hne, orderEmbOfFin_mem _ _ _⟩
   rw [← h'] at this
   exact (notMem_erase _ _) this
 
 /-- Every `n`-face contained in an `(n+1)`-face `t` is obtained by erasing one of its vertices. -/
 theorem exists_faceErase_eq {n : ℕ} (t : K.facesOfDim (n + 1)) (s : K.facesOfDim n)
-    (h : s.1 ⊆ t.1) : ∃ i, faceErase t i = s := by
-  have hcard : s.1.card < t.1.card := by rw [s.2.2, t.2.2]; omega
+    (h : s.val ⊆ t.val) : ∃ i, faceErase t i = s := by
+  have hcard : s.val.card < t.val.card := by rw [s.property.2, t.property.2]; omega
   obtain ⟨v, hvt, hvs⟩ := exists_of_ssubset (ssubset_of_subset_of_ne h fun e ↦ by
     rw [e] at hcard; exact lt_irrefl _ hcard)
-  have hv : v ∈ Set.range (t.1.orderEmbOfFin t.2.2) := by
+  have hv : v ∈ Set.range (t.val.orderEmbOfFin t.property.2) := by
     rw [range_orderEmbOfFin]; exact hvt
   obtain ⟨i, hi⟩ := hv
   refine ⟨i, Subtype.ext ?_⟩
-  change t.1.erase (t.1.orderEmbOfFin t.2.2 i) = s.1
+  change t.val.erase (t.val.orderEmbOfFin t.property.2 i) = s.val
   rw [hi]
   refine (eq_of_subset_of_card_le (fun x hx ↦ mem_erase.2 ⟨by rintro rfl; exact hvs hx, h hx⟩)
     ?_).symm
-  rw [card_erase_of_mem hvt, s.2.2, t.2.2]
+  rw [card_erase_of_mem hvt, s.property.2, t.property.2]
   omega
 
 /-- If the `n`-face `s` is not contained in the `(n+1)`-face `t`, it does not appear in `∂t`,
 over any ring. -/
 theorem orientedBoundary_single_apply_eq_zero (R : Type u) [Ring R] {n : ℕ}
-    (t : K.facesOfDim (n + 1)) (s : K.facesOfDim n) (h : ¬ s.1 ⊆ t.1) :
+    (t : K.facesOfDim (n + 1)) (s : K.facesOfDim n) (h : ¬ s.val ⊆ t.val) :
     K.orientedBoundary R n (Finsupp.single t 1) s = 0 := by
-  rw [orientedBoundary_single, Finsupp.finsetSum_apply]
+  rw [orientedBoundary_single, sum_apply]
   refine sum_eq_zero fun i _ ↦ ?_
-  rw [Finsupp.smul_apply, Finsupp.single_apply,
-    ite_eq_right fun e ↦ h (by rw [← e]; exact faceErase_subset t i),
+  rw [smul_apply, Finsupp.single_apply,
+    ite_eq_right fun e ↦ h (by rw [e]; exact faceErase_subset t i),
     smul_zero]
 
 /-- If the `n`-face `s` is contained in the `(n+1)`-face `t`, it appears in `∂t` with
 coefficient `±1`. -/
 theorem orientedBoundary_single_apply_ne_zero {n : ℕ} (t : K.facesOfDim (n + 1))
-    (s : K.facesOfDim n) (h : s.1 ⊆ t.1) :
+    (s : K.facesOfDim n) (h : s.val ⊆ t.val) :
     K.orientedBoundary k n (Finsupp.single t 1) s ≠ 0 := by
   obtain ⟨i₀, hi₀⟩ := exists_faceErase_eq t s h
-  rw [orientedBoundary_single, Finsupp.finsetSum_apply, sum_eq_single i₀]
-  · rw [Finsupp.smul_apply, Finsupp.single_apply, ite_eq_left hi₀, zsmul_eq_mul, mul_one]
+  rw [orientedBoundary_single, sum_apply, sum_eq_single i₀]
+  · rw [smul_apply, Finsupp.single_apply, ite_eq_left hi₀.symm, zsmul_eq_mul, mul_one]
     push_cast
     exact pow_ne_zero _ (neg_ne_zero.2 one_ne_zero)
   · intro i _ hi
-    rw [Finsupp.smul_apply, Finsupp.single_apply,
-      ite_eq_right fun e ↦ hi (faceErase_injective t (e.trans hi₀.symm)), smul_zero]
+    rw [smul_apply, Finsupp.single_apply,
+      ite_eq_right fun e ↦ hi (faceErase_injective t (e.symm.trans hi₀.symm)), smul_zero]
   · intro h; exact absurd (mem_univ _) h
 
 /-! ### Rank–nullity for oriented chains -/
@@ -179,12 +180,13 @@ variable (V : K.DiscreteVectorField)
 
 /-- The top face of a pair in dimension `n`, as an `(n+1)`-face. -/
 def topFace {n : ℕ} (p : V.pairsOfDim n) : K.facesOfDim (n + 1) :=
-  ⟨p.1.2, V.snd_mem _ (mem_filter.1 p.2).1, by rw [V.card_snd _ (mem_filter.1 p.2).1,
-    (mem_filter.1 p.2).2]⟩
+  ⟨p.val.2, V.snd_mem _ (mem_filter.1 p.property).1,
+   by rw [V.card_snd _ (mem_filter.1 p.property).1,
+    (mem_filter.1 p.property).2]⟩
 
 /-- The bottom face of a pair in dimension `n`, as an `n`-face. -/
 def bottomFace {n : ℕ} (p : V.pairsOfDim n) : K.facesOfDim n :=
-  ⟨p.1.1, V.fst_mem _ (mem_filter.1 p.2).1, (mem_filter.1 p.2).2⟩
+  ⟨p.val.1, V.fst_mem _ (mem_filter.1 p.property).1, (mem_filter.1 p.property).2⟩
 
 omit [Fintype ι] [DecidablePred (· ∈ K)] in
 /-- **The key estimate.** For a gradient vector field, the boundaries of the top faces of the
@@ -198,7 +200,7 @@ theorem card_pairsOfDim_le_finrank_range [Finite ι] (hV : V.IsGradient) (n : �
   let v : V.pairsOfDim n → K.facesOfDim n →₀ k :=
     fun p ↦ K.orientedBoundary k n (Finsupp.single (V.topFace p) 1)
   -- Pairs in dimension `n` are pairs of `V`; pull the `V`-path relation back.
-  let incl : V.pairsOfDim n → V.pairs := fun p ↦ ⟨p.1, (mem_filter.1 p.2).1⟩
+  let incl : V.pairsOfDim n → V.pairs := fun p ↦ ⟨p.val, (mem_filter.1 p.property).1⟩
   have hwf : WellFounded (fun p q ↦ V.PathRel (incl p) (incl q)) := InvImage.wf _ hV
   have hli : LinearIndependent k v := by
     rw [linearIndependent_iff']
@@ -207,19 +209,19 @@ theorem card_pairsOfDim_le_finrank_range [Finite ι] (hV : V.IsGradient) (n : �
     push Not at hne
     obtain ⟨m, ⟨hms, hgm⟩, hmin⟩ := hwf.has_min {p | p ∈ s ∧ g p ≠ 0} hne
     have h := congrArg (fun c ↦ c (V.bottomFace m)) hsum
-    simp only [Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul,
-      Finsupp.coe_zero, Pi.zero_apply] at h
+    simp only [sum_apply, smul_apply, smul_eq_mul,
+      FunLike.coe_zero, Pi.zero_apply] at h
     rw [sum_eq_single m] at h
     · exact mul_ne_zero hgm (orientedBoundary_single_apply_ne_zero k _ _
-        (V.fst_subset_snd _ (mem_filter.1 m.2).1)) h
+        (V.fst_subset_snd _ (mem_filter.1 m.property).1)) h
     · intro p hps hpm
       by_cases hgp : g p = 0
       · rw [hgp, zero_mul]
-      · have hns : ¬ (V.bottomFace m).1 ⊆ (V.topFace p).1 := fun hsub ↦ hmin p ⟨hps, hgp⟩
+      · have hns : ¬ (V.bottomFace m).val ⊆ (V.topFace p).val := fun hsub ↦ hmin p ⟨hps, hgp⟩
           ⟨fun e ↦ hpm (Subtype.ext (by simpa [incl] using congrArg Subtype.val e)), hsub,
             by
-              change m.1.1.card = p.1.1.card
-              rw [(mem_filter.1 m.2).2, (mem_filter.1 p.2).2]⟩
+              change m.val.1.card = p.val.1.card
+              rw [(mem_filter.1 m.property).2, (mem_filter.1 p.property).2]⟩
         rw [orientedBoundary_single_apply_eq_zero k _ _ hns, mul_zero]
     · intro h; exact absurd hms h
   let v' : V.pairsOfDim n → LinearMap.range (K.orientedBoundary k n) :=

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -96,17 +96,17 @@ section Components
 /-- The 1-skeleton of `K` as a graph on its vertex set. -/
 abbrev vertexGraph : SimpleGraph K.vertices := K.graph.induce K.vertices
 
-theorem mk_eq_mk_of_le {a b : K.vertices} (hab : a.1 ≤ b.1) (h : {a.1, b.1} ∈ K) :
+theorem mk_eq_mk_of_le {a b : K.vertices} (hab : a.val ≤ b.val) (h : {a.val, b.val} ∈ K) :
     SSet.π₀.mk (K.simplexOfVertex a) = SSet.π₀.mk (K.simplexOfVertex b) := by
   have e := SSet.π₀.sound (SSet.Edge.mk' (K.edgeSimplex hab h))
   rwa [δ_one_edgeSimplex, δ_zero_edgeSimplex] at e
 
 theorem mk_eq_mk_of_adj {a b : K.vertices} (h : K.vertexGraph.Adj a b) :
     SSet.π₀.mk (K.simplexOfVertex a) = SSet.π₀.mk (K.simplexOfVertex b) := by
-  have hab : {a.1, b.1} ∈ K := (K.graph_adj.1 h).2
-  rcases le_total a.1 b.1 with hle | hle
+  have hab : {a.val, b.val} ∈ K := (K.graph_adj.1 h).2
+  rcases le_total a.val b.val with hle | hle
   · exact K.mk_eq_mk_of_le hle hab
-  · exact (K.mk_eq_mk_of_le hle (pair_comm a.1 b.1 ▸ hab)).symm
+  · exact (K.mk_eq_mk_of_le hle (pair_comm a.val b.val ▸ hab)).symm
 
 theorem mk_eq_mk_of_walk {a b : K.vertices} (p : K.vertexGraph.Walk a b) :
     SSet.π₀.mk (K.simplexOfVertex a) = SSet.π₀.mk (K.simplexOfVertex b) := by
@@ -123,8 +123,8 @@ theorem reachable_of_simplex (s : K.toSSet _⦋1⦌) :
   · rw [hab]
   · apply SimpleGraph.Adj.reachable
     refine K.graph_adj.2 ⟨fun h ↦ hab (Subtype.ext h), ?_⟩
-    have hs := (K.mem_nerveSubcomplex s.1).1 s.2
-    have e : (univ : Finset (Fin 2)).image s.1.obj = {s.1.obj 0, s.1.obj 1} := by
+    have hs := (K.mem_nerveSubcomplex s.val).1 s.property
+    have e : (univ : Finset (Fin 2)).image s.val.obj = {s.val.obj 0, s.val.obj 1} := by
       ext
       simp [Fin.exists_fin_two, eq_comm]
     exact (congrArg (· ∈ K) e).mp hs
@@ -232,7 +232,8 @@ noncomputable def homologyIsoBoundaryTop [Balanced C] {n : ℕ} (hs : s.card = n
   have : IsIso SB.toCycles := hSB.isIso_toCycles
   let hunique : Unique ((simplex s).facesOfDim (n + 2)) :=
     { default := ⟨s, self_mem_simplex hsne, hs⟩
-      uniq := fun t ↦ Subtype.ext (eq_of_subset_of_card_le t.2.1.2 (by rw [t.2.2, hs])) }
+      uniq := fun t ↦ Subtype.ext
+          (eq_of_subset_of_card_le t.property.1.2 (by rw [t.property.2, hs])) }
   -- `Hₙ₊₁(∂s) ≅ Zₙ₊₁(∂s) ≅ Zₙ₊₁(s) ≅ Nₙ₊₂(s) ≅ R`.
   exact (boundary s).homologyIsoNormalized R (n + 1) ≪≫
     ShortComplex.homologyMapIso (A.isoSc' (n + 2) (n + 1) n (by simp) (by simp)) ≪≫

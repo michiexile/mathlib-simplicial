@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -126,7 +126,7 @@ theorem bottleneckDist_le {ι κ : Type*} {A : ι → Set ℝ} {B : κ → Set �
 def Real.shift (ε : ℝ≥0) : ℝ →o ℝ := ⟨fun t ↦ t + ε, fun _ _ h ↦ by simpa using h⟩
 
 theorem Real.le_shift (ε : ℝ≥0) (t : ℝ) : t ≤ Real.shift ε t :=
-  le_add_of_nonneg_right ε.2
+  le_add_of_nonneg_right ε.val_nonneg
 
 /-- The interleaving distance between persistence modules over `ℝ`: the infimum of the `ε ≥ 0`
 such that `M` and `N` are `ε`-interleaved (`∞` if they never are). -/
@@ -146,12 +146,12 @@ theorem bijective_map_of_iff {T : Type*} [Preorder T] {V : T ⥤ ModuleCat.{v} k
   · rw [D.map_eq_zero_iff] at hx
     apply (D.basis s).repr.injective
     ext i
-    rw [map_zero, Finsupp.zero_apply]
+    rw [map_zero, _root_.zero_apply]
     by_contra hne
-    exact hx (Finsupp.mem_support_iff.2 hne) ((hst i.1).1 i.2)
+    exact hx (Finsupp.mem_support_iff.2 hne) ((hst i.val).1 i.property)
   · rw [← LinearMap.range_eq_top, D.range_map_eq_span]
-    have : {j : {i // t ∈ D.bar i} | s ∈ D.bar j.1} = Set.univ :=
-      Set.eq_univ_of_forall fun j ↦ (hst j.1).2 j.2
+    have : {j : {i // t ∈ D.bar i} | s ∈ D.bar j.val} = Set.univ :=
+      Set.eq_univ_of_forall fun j ↦ (hst j.val).2 j.property
     rw [this, Set.image_univ, (D.basis t).span_eq]
 
 /-- **Bars of right-continuous modules are of the form `[b, d)`.** Suppose that the structure maps
@@ -343,7 +343,7 @@ theorem exists_barcodeMatching_of_interleaving (D : BarcodeDecomposition ι M)
   classical
   have := Fintype.ofFinite ι
   have := Fintype.ofFinite κ
-  have hε : (0 : ℝ) ≤ ε := ε.2
+  have hε : (0 : ℝ) ≤ ε := ε.val_nonneg
   -- Points with the same `ν` lie in the same bars of `M` and in the same shifted bars of `N`.
   obtain ⟨ν, n, hν, hνn, hνA⟩ := exists_monotone_nat
     (Sum.elim D.bar fun j ↦ {t | t + (ε : ℝ) ∈ E.bar j}) (by
@@ -383,37 +383,37 @@ theorem exists_barcodeMatching_of_interleaving (D : BarcodeDecomposition ι M)
     mem_union_right _ (mem_image_of_mem _ (mem_univ j))
   -- The restrictions to `S`.
   let π : S →o ℝ := ⟨Subtype.val, fun _ _ h ↦ h⟩
-  let π' : S →o ℝ := ⟨fun s ↦ s.1 + ε, fun _ _ h ↦ by simpa using h⟩
+  let π' : S →o ℝ := ⟨fun s ↦ s.val + ε, fun _ _ h ↦ by simpa using h⟩
   let f' : π.monotone.functor ⋙ M ⟶ π'.monotone.functor ⋙ N :=
-    { app s := I.φ s.1
+    { app s := I.φ s.val
       naturality s t g := I.φ_naturality (leOfHom g) }
   -- The shift `γ s = max {c ∈ S | c ≤ s + 2ε}`.
-  have hne : ∀ s : S, (S.filter (· ≤ s.1 + ε + ε)).Nonempty := fun s ↦
-    ⟨s.1, mem_filter.2 ⟨s.2, by linarith⟩⟩
-  let γf : S → S := fun s ↦ ⟨(S.filter (· ≤ s.1 + ε + ε)).max' (hne s),
+  have hne : ∀ s : S, (S.filter (· ≤ s.val + ε + ε)).Nonempty := fun s ↦
+    ⟨s.val, mem_filter.2 ⟨s.property, by linarith⟩⟩
+  let γf : S → S := fun s ↦ ⟨(S.filter (· ≤ s.val + ε + ε)).max' (hne s),
     (mem_filter.1 (max'_mem _ _)).1⟩
-  have hγle : ∀ s, (γf s : ℝ) ≤ s.1 + ε + ε := fun s ↦ (mem_filter.1 (max'_mem _ (hne s))).2
-  have hγmax : ∀ s, ∀ c ∈ S, c ≤ s.1 + ε + ε → c ≤ γf s := fun s c hc hcs ↦
+  have hγle : ∀ s, (γf s : ℝ) ≤ s.val + ε + ε := fun s ↦ (mem_filter.1 (max'_mem _ (hne s))).2
+  have hγmax : ∀ s, ∀ c ∈ S, c ≤ s.val + ε + ε → c ≤ γf s := fun s c hc hcs ↦
     le_max' _ _ (mem_filter.2 ⟨hc, hcs⟩)
-  have hγge : ∀ s, s ≤ γf s := fun s ↦ hγmax s s.1 s.2 (by linarith)
-  let γ : S →o S := ⟨γf, fun s t h ↦ hγmax t _ (γf s).2 ((hγle s).trans (by
+  have hγge : ∀ s, s ≤ γf s := fun s ↦ hγmax s s.val s.property (by linarith)
+  let γ : S →o S := ⟨γf, fun s t h ↦ hγmax t _ (γf s).property ((hγle s).trans (by
     have : (s : ℝ) ≤ t := h
     linarith))⟩
   -- Rounding down does not leave the cell.
-  have hγν : ∀ s, ν (γf s) = ν (s.1 + ε + ε) := fun s ↦ by
-    obtain ⟨c, hc, hcs, hνc⟩ := hS s.1 s.2
+  have hγν : ∀ s, ν (γf s) = ν (s.val + ε + ε) := fun s ↦ by
+    obtain ⟨c, hc, hcs, hνc⟩ := hS s.val s.property
     exact le_antisymm (hν (hγle s)) (hνc ▸ hν (hγmax s c hc hcs))
   have hMbij : ∀ s : S, Function.Bijective (M.map (homOfLE (hγle s))).hom := fun s ↦
     D.bijective_map_of_iff _ (hM _ _ (hγν s))
   have hNbij : ∀ s : S, Function.Bijective
-      (N.map (homOfLE (by linarith [hγle s] : (γf s : ℝ) + ε ≤ s.1 + ε + ε + ε))).hom :=
+      (N.map (homOfLE (by linarith [hγle s] : (γf s : ℝ) + ε ≤ s.val + ε + ε + ε))).hom :=
     fun s ↦ E.bijective_map_of_iff _ (hN _ _ (hγν s))
   -- The kernel of the restricted map is `γ`-trivial.
   have hker : ∀ s (x : (π.monotone.functor ⋙ M).obj s), (f'.app s).hom x = 0 →
       ((π.monotone.functor ⋙ M).map (homOfLE (hγge s))).hom x = 0 := fun s x hx ↦ by
-    have h₁ := congrArg (fun g ↦ g.hom x) (I.φ_ψ s.1)
+    have h₁ := congrArg (fun g ↦ g.hom x) (I.φ_ψ s.val)
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h₁
-    change (I.φ s.1).hom x = 0 at hx
+    change (I.φ s.val).hom x = 0 at hx
     rw [hx, map_zero] at h₁
     apply (hMbij s).1
     rw [map_zero]
@@ -426,9 +426,9 @@ theorem exists_barcodeMatching_of_interleaving (D : BarcodeDecomposition ι M)
         LinearMap.range (f'.app (γ s)).hom := fun s y ↦ by
     change (N.map (homOfLE (by simpa using hγge s : (s : ℝ) + ε ≤ γf s + ε))).hom y ∈
       LinearMap.range (I.φ (γf s)).hom
-    have h₁ := congrArg (fun g ↦ g.hom y) (I.ψ_φ (s.1 + ε))
+    have h₁ := congrArg (fun g ↦ g.hom y) (I.ψ_φ (s.val + ε))
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h₁
-    obtain ⟨x', hx'⟩ := (hMbij s).2 ((I.ψ (s.1 + ε)).hom y)
+    obtain ⟨x', hx'⟩ := (hMbij s).2 ((I.ψ (s.val + ε)).hom y)
     have h₂ := congrArg (fun g ↦ g.hom x') (I.φ_naturality (hγle s))
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h₂
     refine ⟨x', (hNbij s).1 ?_⟩
@@ -438,9 +438,9 @@ theorem exists_barcodeMatching_of_interleaving (D : BarcodeDecomposition ι M)
     exact h₁
   -- Apply the induced matching theorem over `S`.
   have : ∀ s : S, FiniteDimensional k ((π.monotone.functor ⋙ M).obj s) := fun s ↦
-    Module.Finite.of_basis (D.basis s.1)
+    Module.Finite.of_basis (D.basis s.val)
   have : ∀ s : S, FiniteDimensional k ((π'.monotone.functor ⋙ N).obj s) := fun s ↦
-    Module.Finite.of_basis (E.basis (s.1 + ε))
+    Module.Finite.of_basis (E.basis (s.val + ε))
   obtain ⟨R, hRbi, hRm, hRl, hRr⟩ := exists_inducedMatching γ hγge f' hker hcoker (D.comp π)
     (E.comp π')
   refine ⟨{
@@ -484,17 +484,17 @@ theorem exists_barcodeMatching_of_interleaving (D : BarcodeDecomposition ι M)
     exact htI ((D.ordConnected_bar i).out huI huI' ⟨h₁.trans h₂, hu'⟩)
   · -- Unmatched bars of `M` are short.
     by_contra hnot
-    obtain ⟨ht₁, ht₂⟩ := hw _ (Set.nonempty_iff_ne_empty.2 hnot)
+    obtain ⟨ht₁, ht₂⟩ := hw _ (Set.ne_empty_iff_nonempty.1 hnot)
     obtain ⟨-, hs, -⟩ := hW _ (hW₃ i)
-    exact hRl ⟨i, ⟨_, hs⟩, ht₁⟩ (fun j hij ↦ hi j.1 ⟨_, j.2, hij⟩) ⟨_, hs⟩ ht₁
+    exact hRl ⟨i, ⟨_, hs⟩, ht₁⟩ (fun j hij ↦ hi j.val ⟨_, j.property, hij⟩) ⟨_, hs⟩ ht₁
       ((hM _ _ (hγν ⟨_, hs⟩) i).2 (by simpa using ht₂))
   · -- Unmatched bars of `N` are short.
     by_contra hnot
-    obtain ⟨ht₁, ht₂⟩ := hw _ (Set.nonempty_iff_ne_empty.2 hnot)
+    obtain ⟨ht₁, ht₂⟩ := hw _ (Set.ne_empty_iff_nonempty.1 hnot)
     obtain ⟨-, -, hs⟩ := hW _ (hW₄ j)
     set t := w ((E.bar j).erosion ε)
     have hs' : t - ε - ε + ε ∈ E.bar j := by rwa [sub_add_cancel]
-    exact hRr ⟨j, ⟨_, hs⟩, hs'⟩ (fun i hij ↦ hj i.1 ⟨i.2, _, hij⟩) ⟨_, hs⟩ hs'
+    exact hRr ⟨j, ⟨_, hs⟩, hs'⟩ (fun i hij ↦ hj i.val ⟨i.property, _, hij⟩) ⟨_, hs⟩ hs'
       ((hN _ _ (hγν ⟨_, hs⟩) j).2 (by simpa using ht₂))
 
 /-- **The algebraic stability theorem.** For persistence modules over `ℝ` with barcode

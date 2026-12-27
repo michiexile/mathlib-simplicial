@@ -1,12 +1,13 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
 public import MathlibSimplicial.TDA.Barcode
 public import MathlibSimplicial.Combinatorics.SortedMatching
+public import Mathlib.Data.Set.Finite.Lemmas
 public import Mathlib.LinearAlgebra.Isomorphisms
 public import Mathlib.Logic.Relator
 
@@ -216,71 +217,76 @@ open scoped Classical in
 `j` alive at `t` is the coordinate of `x` along `j` if `j` is alive at `s`, and `0` otherwise. -/
 theorem repr_map {s t : T} (h : s ≤ t) (x : V.obj s) (j : {i // t ∈ D.bar i}) :
     (D.basis t).repr ((V.map (homOfLE h)).hom x) j =
-      if hj : s ∈ D.bar j.1 then (D.basis s).repr x ⟨j.1, hj⟩ else 0 := by
+      if hj : s ∈ D.bar j.val then (D.basis s).repr x ⟨j.val, hj⟩ else 0 := by
   classical
   let L₁ : V.obj s →ₗ[k] k :=
-    Finsupp.lapply j ∘ₗ (D.basis t).repr.toLinearMap ∘ₗ (V.map (homOfLE h)).hom
-  let L₂ : V.obj s →ₗ[k] k := if hj : s ∈ D.bar j.1 then
-    Finsupp.lapply ⟨j.1, hj⟩ ∘ₗ (D.basis s).repr.toLinearMap else 0
+    FunLike.evalLinearMap k ({i // t ∈ D.bar i} →₀ k) j ∘ₗ
+      (D.basis t).repr.toLinearMap ∘ₗ (V.map (homOfLE h)).hom
+  let L₂ : V.obj s →ₗ[k] k := if hj : s ∈ D.bar j.val then
+    FunLike.evalLinearMap k ({i // s ∈ D.bar i} →₀ k) ⟨j.val, hj⟩ ∘ₗ
+      (D.basis s).repr.toLinearMap else 0
   have hL : L₁ = L₂ := (D.basis s).ext fun i ↦ by
-    simp only [L₁, L₂, LinearMap.comp_apply, LinearEquiv.coe_coe, Finsupp.lapply_apply,
+    simp only [L₁, L₂, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      FunLike.evalLinearMap_apply,
       D.map_basis h i]
-    by_cases hi : t ∈ D.bar i.1 <;> by_cases hj : s ∈ D.bar j.1
-    · simp only [hi, hj, dite_true, Basis.repr_self, Finsupp.lapply_apply, LinearMap.comp_apply,
-        LinearEquiv.coe_coe, Finsupp.single_apply, Subtype.ext_iff]
+    by_cases hi : t ∈ D.bar i.val <;> by_cases hj : s ∈ D.bar j.val
+    · simp only [hi, hj, dite_true, Basis.repr_self, FunLike.evalLinearMap_apply,
+        LinearMap.comp_apply,
+        LinearEquiv.coe_toLinearMap, Finsupp.single_apply, Subtype.ext_iff]
     · simp only [hi, hj, dite_true, dite_false, Basis.repr_self, Finsupp.single_apply,
         Subtype.ext_iff, LinearMap.zero_apply, ite_eq_right_iff, one_ne_zero, imp_false]
-      exact fun heq ↦ hj (heq ▸ i.2)
-    · simp only [hi, hj, dite_true, dite_false, map_zero, Finsupp.zero_apply, Basis.repr_self,
-        Finsupp.lapply_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, Finsupp.single_apply,
+      exact fun heq ↦ hj (heq ▸ i.property)
+    · simp only [hi, hj, dite_true, dite_false, map_zero, _root_.zero_apply, Basis.repr_self,
+        FunLike.evalLinearMap_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+        Finsupp.single_apply,
         Subtype.ext_iff, eq_comm (a := (0 : k)), ite_eq_right_iff, one_ne_zero, imp_false]
-      exact fun heq ↦ hi (heq ▸ j.2)
+      exact fun heq ↦ hi (heq ▸ j.property)
     · simp [hi, hj]
   have := LinearMap.congr_fun hL x
-  by_cases hj : s ∈ D.bar j.1 <;> simpa [L₁, L₂, hj] using this
+  by_cases hj : s ∈ D.bar j.val <;> simpa [L₁, L₂, hj] using this
 
 /-- The image of `V s → V t` is spanned by the basis vectors of the bars alive at `s`. -/
 theorem range_map_eq_span {s t : T} (h : s ≤ t) :
     LinearMap.range (V.map (homOfLE h)).hom =
-      Submodule.span k (D.basis t '' {j | s ∈ D.bar j.1}) := by
+      Submodule.span k (D.basis t '' {j | s ∈ D.bar j.val}) := by
   apply le_antisymm
   · rw [LinearMap.range_eq_map, ← (D.basis s).span_eq, Submodule.map_span, Submodule.span_le]
     rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
     rw [SetLike.mem_coe, D.map_basis h i]
     split_ifs with hi
-    · exact Submodule.subset_span ⟨⟨i.1, hi⟩, i.2, rfl⟩
+    · exact Submodule.subset_span ⟨⟨i.val, hi⟩, i.property, rfl⟩
     · exact Submodule.zero_mem _
   · rw [Submodule.span_le]
     rintro _ ⟨j, hj, rfl⟩
-    refine ⟨D.basis s ⟨j.1, hj⟩, ?_⟩
+    refine ⟨D.basis s ⟨j.val, hj⟩, ?_⟩
     rw [D.map_basis h]
-    simp [j.2]
+    simp [j.property]
 
 theorem mem_range_map_iff {s t : T} (h : s ≤ t) (x : V.obj t) :
     x ∈ LinearMap.range (V.map (homOfLE h)).hom ↔
-      (↑((D.basis t).repr x).support : Set {i // t ∈ D.bar i}) ⊆ {j | s ∈ D.bar j.1} := by
+      (↑((D.basis t).repr x).support : Set {i // t ∈ D.bar i}) ⊆ {j | s ∈ D.bar j.val} := by
   rw [D.range_map_eq_span, Basis.mem_span_image]
 
 theorem map_eq_zero_iff {s t : T} (h : s ≤ t) (x : V.obj s) :
     (V.map (homOfLE h)).hom x = 0 ↔
-      (↑((D.basis s).repr x).support : Set {i // s ∈ D.bar i}) ⊆ {i | t ∉ D.bar i.1} := by
+      (↑((D.basis s).repr x).support : Set {i // s ∈ D.bar i}) ⊆ {i | t ∉ D.bar i.val} := by
   constructor
   · intro hx i hi ht
-    have := D.repr_map h x ⟨i.1, ht⟩
-    simp only [hx, map_zero, Finsupp.zero_apply, i.2, dite_true] at this
+    have := D.repr_map h x ⟨i.val, ht⟩
+    simp only [hx, map_zero, _root_.zero_apply, i.property, dite_true] at this
     exact (Finsupp.mem_support_iff.1 hi) this.symm
   · intro hx
     apply (D.basis t).repr.injective
     ext j
-    rw [D.repr_map h, map_zero, Finsupp.zero_apply]
+    rw [D.repr_map h, map_zero, _root_.zero_apply]
     split_ifs with hj
     · by_contra hne
-      exact hx (Finsupp.mem_support_iff.2 hne) j.2
+      exact hx (Finsupp.mem_support_iff.2 hne) j.property
     · rfl
 
 theorem deathSpace_eq_span {t d : T} (h : t ≤ d) :
     deathSpace V h = Submodule.span k
-      (D.basis d '' {j | t ∈ D.bar j.1 ∧ ∀ u, d < u → u ∉ D.bar j.1}) := by
+      (D.basis d '' {j | t ∈ D.bar j.val ∧ ∀ u, d < u → u ∉ D.bar j.val}) := by
   ext x
   rw [Basis.mem_span_image, deathSpace, Submodule.mem_inf, D.mem_range_map_iff]
   simp only [Submodule.mem_iInf, LinearMap.mem_ker, D.map_eq_zero_iff]
@@ -291,7 +297,7 @@ theorem deathSpace_eq_span {t d : T} (h : t ≤ d) :
     exact ⟨fun j hj ↦ (hx hj).1, fun u hu j hj ↦ (hx hj).2 u hu⟩
 
 theorem bornBefore_eq_span {b t : T} (h : b ≤ t) :
-    bornBefore V h = Submodule.span k (D.basis t '' {j | ∃ s, s < b ∧ s ∈ D.bar j.1}) := by
+    bornBefore V h = Submodule.span k (D.basis t '' {j | ∃ s, s < b ∧ s ∈ D.bar j.val}) := by
   simp only [bornBefore, D.range_map_eq_span, ← Submodule.span_iUnion₂]
   congr 1
   ext x
@@ -311,8 +317,8 @@ theorem finrank_deathSpace {t d : T} (h : t ≤ d) :
       Nat.card {i // t ∈ D.bar i ∧ d ∈ D.bar i ∧ ∀ u, d < u → u ∉ D.bar i} := by
   rw [D.deathSpace_eq_span, Basis.finrank_span_image]
   exact Nat.card_congr
-    { toFun j := ⟨j.1.1, j.2.1, j.1.2, j.2.2⟩
-      invFun i := ⟨⟨i.1, i.2.2.1⟩, i.2.1, i.2.2.2⟩
+    { toFun j := ⟨j.val.val, j.property.1, j.val.property, j.property.2⟩
+      invFun i := ⟨⟨i.val, i.property.2.1⟩, i.property.1, i.property.2.2⟩
       left_inv _ := rfl
       right_inv _ := rfl }
 
@@ -323,15 +329,16 @@ theorem finrank_range_eq_bornBefore_add {b t : T} (h : b ≤ t) :
       Nat.card {i // b ∈ D.bar i ∧ t ∈ D.bar i ∧ ∀ s, s < b → s ∉ D.bar i} := by
   rw [D.range_map_eq_span, D.bornBefore_eq_span, Basis.finrank_span_image,
     Basis.finrank_span_image]
-  have hsub : {j : {i // t ∈ D.bar i} | ∃ s, s < b ∧ s ∈ D.bar j.1} ⊆ {j | b ∈ D.bar j.1} := by
+  have hsub : {j : {i // t ∈ D.bar i} | ∃ s, s < b ∧ s ∈ D.bar j.val} ⊆ {j | b ∈ D.bar j.val} := by
     rintro j ⟨s, hs, hsj⟩
-    exact (D.ordConnected_bar j.1).out hsj j.2 ⟨hs.le, h⟩
+    exact (D.ordConnected_bar j.val).out hsj j.property ⟨hs.le, h⟩
   rw [Nat.card_coe_set_eq, Nat.card_coe_set_eq, ← Set.ncard_sdiff_add_ncard_of_subset hsub,
     add_comm, ← Nat.card_coe_set_eq]
   congr 1
   exact Nat.card_congr
-    { toFun j := ⟨j.1.1, j.2.1, j.1.2, fun s hs hsj ↦ j.2.2 ⟨s, hs, hsj⟩⟩
-      invFun i := ⟨⟨i.1, i.2.2.1⟩, i.2.1, fun ⟨s, hs, hsj⟩ ↦ i.2.2.2 s hs hsj⟩
+    { toFun j := ⟨j.val.val, j.property.1, j.val.property, fun s hs hsj ↦ j.property.2 ⟨s, hs, hsj⟩⟩
+      invFun i := ⟨⟨i.val, i.property.2.1⟩, i.property.1,
+        fun ⟨s, hs, hsj⟩ ↦ i.property.2.2 s hs hsj⟩
       left_inv _ := rfl
       right_inv _ := rfl }
 
@@ -398,7 +405,7 @@ end Finite
 
 /-- Counting the members of a subtype with a property, as a `Finset` filter. -/
 theorem card_filter_subtype {α : Type*} [Fintype α] (p q : α → Prop) [DecidablePred p]
-    [DecidablePred q] : #{x : {a // p a} | q x.1} = Nat.card {a // p a ∧ q a} := by
+    [DecidablePred q] : #{x : {a // p a} | q x.val} = Nat.card {a // p a ∧ q a} := by
   rw [← Nat.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter p q), Nat.card_eq_fintype_card,
     Fintype.card_subtype]
 
@@ -518,8 +525,8 @@ theorem exists_inducedMatching (γ : T →o T) (hγ : ∀ t, t ≤ γ t) (f : M 
     rw [D.card_birth_eq hbt'] at h₂
     omega
   -- Sorted matchings within each death group (for `A ↪ N`), keyed by birth.
-  have dcount : ∀ d t, #{x : {a // C.death a = d} | C.birth x.1 ≤ t} ≤
-      #{y : {b // E.death b = d} | E.birth y.1 ≤ t} := fun d t ↦ by
+  have dcount : ∀ d t, #{x : {a // C.death a = d} | C.birth x.val ≤ t} ≤
+      #{y : {b // E.death b = d} | E.birth y.val ≤ t} := fun d t ↦ by
     rw [card_filter_subtype (fun a ↦ C.death a = d) (fun a ↦ C.birth a ≤ t),
       card_filter_subtype (fun b ↦ E.death b = d) (fun b ↦ E.birth b ≤ t)]
     have e₁ : Nat.card {a // C.death a = d ∧ C.birth a ≤ t} =
@@ -530,34 +537,34 @@ theorem exists_inducedMatching (γ : T →o T) (hγ : ∀ t, t ≤ γ t) (f : M 
     rw [e₁]
     exact (I1 _ d (min_le_right _ _)).trans
       (card_subtype_mono fun b ⟨hbd, hbt⟩ ↦ ⟨hbd, hbt.trans (min_le_left _ _)⟩)
-  have hdeath := fun d ↦ Finset.exists_sortedMatching (fun x : {a // C.death a = d} ↦ C.birth x.1)
-    (fun y : {b // E.death b = d} ↦ E.birth y.1) (dcount d)
+  have hdeath := fun d ↦ Finset.exists_sortedMatching (fun x : {a // C.death a = d} ↦ C.birth x.val)
+    (fun y : {b // E.death b = d} ↦ E.birth y.val) (dcount d)
   -- Sorted matchings within each birth group (for `M ↠ A`), keyed by death in reverse.
-  have bcard : ∀ b (t : Tᵒᵈ), #{x : {a // C.birth a = b} | OrderDual.toDual (C.death x.1) ≤ t} =
+  have bcard : ∀ b (t : Tᵒᵈ), #{x : {a // C.birth a = b} | OrderDual.toDual (C.death x.val) ≤ t} =
       Nat.card {a // C.birth a = b ∧ OrderDual.ofDual t ≤ C.death a} := fun b t ↦
     card_filter_subtype (fun a ↦ C.birth a = b) (fun a ↦ OrderDual.toDual (C.death a) ≤ t)
-  have bcard' : ∀ b (t : Tᵒᵈ), #{x : {i // D.birth i = b} | OrderDual.toDual (D.death x.1) ≤ t} =
+  have bcard' : ∀ b (t : Tᵒᵈ), #{x : {i // D.birth i = b} | OrderDual.toDual (D.death x.val) ≤ t} =
       Nat.card {i // D.birth i = b ∧ OrderDual.ofDual t ≤ D.death i} := fun b t ↦
     card_filter_subtype (fun i ↦ D.birth i = b) (fun i ↦ OrderDual.toDual (D.death i) ≤ t)
   have bcount : ∀ b (t : Tᵒᵈ),
-      #{x : {a // C.birth a = b} | OrderDual.toDual (C.death x.1) ≤ t} ≤
-      #{y : {i // D.birth i = b} | OrderDual.toDual (D.death y.1) ≤ t} := fun b t ↦ by
+      #{x : {a // C.birth a = b} | OrderDual.toDual (C.death x.val) ≤ t} ≤
+      #{y : {i // D.birth i = b} | OrderDual.toDual (D.death y.val) ≤ t} := fun b t ↦ by
     rw [bcard, bcard']
     rw [card_and_le_eq_max C.birth C.death C.birth_le_death,
       card_and_le_eq_max D.birth D.death D.birth_le_death]
     exact Q1 b _ (le_max_right _ _)
   have hbirth := fun b ↦ Finset.exists_sortedMatching
-    (fun x : {a // C.birth a = b} ↦ OrderDual.toDual (C.death x.1))
-    (fun y : {i // D.birth i = b} ↦ OrderDual.toDual (D.death y.1)) (bcount b)
+    (fun x : {a // C.birth a = b} ↦ OrderDual.toDual (C.death x.val))
+    (fun y : {i // D.birth i = b} ↦ OrderDual.toDual (D.death y.val)) (bcount b)
   choose σ hσinj hσ₂ hσ₃ hσ₄ using hdeath
   choose τ hτinj hτ₂ hτ₃ hτ₄ using hbirth
   -- The global maps from bars of `A` to bars of `M` and of `N`.
-  let P : Fin m → ι := fun a ↦ (τ (C.birth a) ⟨a, rfl⟩).1
-  let Q : Fin m → κ := fun a ↦ (σ (C.death a) ⟨a, rfl⟩).1
-  have hP : ∀ a b (h : C.birth a = b), P a = (τ b ⟨a, h⟩).1 := by rintro a b rfl; rfl
-  have hQ : ∀ a d (h : C.death a = d), Q a = (σ d ⟨a, h⟩).1 := by rintro a d rfl; rfl
-  have hPb : ∀ a, D.birth (P a) = C.birth a := fun a ↦ (τ _ _).2
-  have hQd : ∀ a, E.death (Q a) = C.death a := fun a ↦ (σ _ _).2
+  let P : Fin m → ι := fun a ↦ (τ (C.birth a) ⟨a, rfl⟩).val
+  let Q : Fin m → κ := fun a ↦ (σ (C.death a) ⟨a, rfl⟩).val
+  have hP : ∀ a b (h : C.birth a = b), P a = (τ b ⟨a, h⟩).val := by rintro a b rfl; rfl
+  have hQ : ∀ a d (h : C.death a = d), Q a = (σ d ⟨a, h⟩).val := by rintro a d rfl; rfl
+  have hPb : ∀ a, D.birth (P a) = C.birth a := fun a ↦ (τ _ _).property
+  have hQd : ∀ a, E.death (Q a) = C.death a := fun a ↦ (σ _ _).property
   have Pinj : Function.Injective P := fun a a' h ↦ by
     have hb : C.birth a' = C.birth a := by rw [← hPb a', ← h, hPb]
     have h' := h
@@ -610,8 +617,8 @@ theorem exists_inducedMatching (γ : T →o T) (hγ : ∀ t, t ≤ γ t) (f : M 
     rw [D.mem_bar_iff] at ht hγt
     have hy : (⟨i, rfl⟩ : {i' // D.birth i' = D.birth i}) ∉ Set.range (τ (D.birth i)) := by
       rintro ⟨x, hx⟩
-      refine hi (Q x.1) ⟨x.1, ?_, rfl⟩
-      rw [hP x.1 _ x.2, hx]
+      refine hi (Q x.val) ⟨x.val, ?_, rfl⟩
+      rw [hP x.val _ x.property, hx]
     have hlong : γ (D.birth i) ≤ D.death i := (γ.monotone ht.1).trans hγt.2
     have := hτ₄ (D.birth i) _ hy (OrderDual.toDual (γ (D.birth i)))
       (OrderDual.toDual_le_toDual.2 hlong)
@@ -623,8 +630,8 @@ theorem exists_inducedMatching (γ : T →o T) (hγ : ∀ t, t ≤ γ t) (f : M 
     rw [E.mem_bar_iff] at ht hγt
     have hy : (⟨j, rfl⟩ : {j' // E.death j' = E.death j}) ∉ Set.range (σ (E.death j)) := by
       rintro ⟨x, hx⟩
-      refine hj (P x.1) ⟨x.1, rfl, ?_⟩
-      rw [hQ x.1 _ x.2, hx]
+      refine hj (P x.val) ⟨x.val, rfl, ?_⟩
+      rw [hQ x.val _ x.property, hx]
     have hlong : γ (E.birth j) ≤ E.death j := (γ.monotone ht.1).trans hγt.2
     have := hσ₄ (E.death j) _ hy (E.birth j) le_rfl
     rw [card_filter_subtype (fun b ↦ E.death b = E.death j) (fun b ↦ E.birth b ≤ E.birth j),

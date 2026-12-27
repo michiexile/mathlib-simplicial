@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -102,7 +102,7 @@ theorem inclChains_mem_chainsIn {n : ℕ} (c : M.facesOfDim n →₀ R) :
   rw [this] at hc
   refine Finsupp.supported_mono ?_ hc
   rintro _ ⟨t, -, rfl⟩
-  exact t.2.1
+  exact t.property.1
 
 omit [LinearOrder κ] in
 theorem exists_inclChains_eq {n : ℕ} {c : L.facesOfDim n →₀ R} (hc : c ∈ chainsIn R L M n) :
@@ -113,7 +113,7 @@ theorem exists_inclChains_eq {n : ℕ} {c : L.facesOfDim n →₀ R} (hc : c ∈
   have hc' : c ∈ Finsupp.supported R R (Set.inclusion (facesOfDim_mono h n) '' Set.univ) := by
     refine Finsupp.supported_mono ?_ hc
     intro t ht
-    exact ⟨⟨t.1, ht, t.2.2⟩, Set.mem_univ _, rfl⟩
+    exact ⟨⟨t.val, ht, t.property.2⟩, Set.mem_univ _, rfl⟩
   rw [← this] at hc'
   exact hc'
 
@@ -189,7 +189,7 @@ theorem inclChains_mem_chainsIn_of_mem {N : PreAbstractSimplicialComplex κ} {n 
     {c : M.facesOfDim n →₀ R} (hc : c ∈ chainsIn R M N n) :
     inclChains R h n c ∈ chainsIn R L N n := by
   have := Finsupp.lmapDomain_supported (M := R) (R := R) (Set.inclusion (facesOfDim_mono h n))
-    {t | t.1 ∈ N}
+    {t | t.val ∈ N}
   have hc' : inclChains R h n c ∈ (chainsIn R M N n).map (inclChains R h n) := ⟨c, hc, rfl⟩
   unfold inclChains chainsIn at hc'
   rw [this] at hc'
@@ -217,12 +217,12 @@ noncomputable def AcyclicCarrier.homotopyNaturality (Φ : AcyclicCarrier R K L)
     (hΦ : ∀ s ∈ K, Φ s ≤ Θ s) (hΦ' : ∀ s ∈ K, Φ' s ≤ Θ s) :
     Homotopy (Φ.chainMap ≫ orientedInclusion R hL) (orientedInclusion R hK ≫ Φ'.chainMap) :=
   Θ.homotopy
-    (fun n s ↦ chainsIn_mono R (hΦ s.1 s.2.1) n
+    (fun n s ↦ chainsIn_mono R (hΦ s.val s.property.1) n
       (inclChains_mem_chainsIn_of_mem R hL (Φ.carries_chainMap n s)))
     (fun n s ↦ by
       change orientedComponent Φ'.chainMap n (inclChains R hK n (Finsupp.single s 1)) ∈ _
       rw [inclChains_single]
-      exact chainsIn_mono R (hΦ' s.1 s.2.1) n (Φ'.carries_chainMap n _))
+      exact chainsIn_mono R (hΦ' s.val s.property.1) n (Φ'.carries_chainMap n _))
     (by
       change L'.augmentation R ∘ₗ (inclChains R hL 0 ∘ₗ orientedComponent Φ.chainMap 0) = _
       rw [← LinearMap.comp_assoc, augmentation_comp_inclChains, Φ.augmentation_comp_chainMap])
@@ -268,9 +268,9 @@ end Naturality
 theorem IsAcyclicIn.of_le (h : M ≤ L) (hM : IsAcyclicIn R M M) : IsAcyclicIn R L M where
   exists_vertex := by
     obtain ⟨t, ht⟩ := hM.exists_vertex
-    exact ⟨⟨t.1, h t.2.1, t.2.2⟩, ht⟩
+    exact ⟨⟨t.val, h t.property.1, t.property.2⟩, ht⟩
   exists_boundary n _ hc hcyc := exists_boundary_of_le R h
-    (fun c hc ↦ (hM.exists_boundary n c (fun t _ ↦ t.2.1) hc).imp fun _ hb ↦ hb.2) hc hcyc
+    (fun c hc ↦ (hM.exists_boundary n c (fun t _ ↦ t.property.1) hc).imp fun _ hb ↦ hb.2) hc hcyc
 
 /-- If `Hₙ₊₁(M; R) = 0`, every oriented `(n+1)`-cycle of `M` is a boundary. -/
 theorem exists_boundary_of_isZero_homology {n : ℕ}
@@ -295,10 +295,10 @@ theorem orientedBoundary_single_pair {v w : κ} (hvw : v < w) (he : {v, w} ∈ L
       Finsupp.single ⟨{w}, singleton_mem_of_mem he (by simp), card_singleton w⟩ r -
         Finsupp.single ⟨{v}, singleton_mem_of_mem he (by simp), card_singleton v⟩ r := by
   set e : L.facesOfDim 1 := ⟨{v, w}, he, card_pair hvw.ne⟩
-  have h0 := orderEmbOfFin_mem e.1 e.2.2 0
-  have h1 := orderEmbOfFin_mem e.1 e.2.2 1
-  have hlt := (e.1.orderEmbOfFin e.2.2).strictMono (show (0 : Fin 2) < 1 by decide)
-  have hv : e.1.orderEmbOfFin e.2.2 0 = v ∧ e.1.orderEmbOfFin e.2.2 1 = w := by
+  have h0 := orderEmbOfFin_mem e.val e.property.2 0
+  have h1 := orderEmbOfFin_mem e.val e.property.2 1
+  have hlt := (e.val.orderEmbOfFin e.property.2).strictMono (show (0 : Fin 2) < 1 by decide)
+  have hv : e.val.orderEmbOfFin e.property.2 0 = v ∧ e.val.orderEmbOfFin e.property.2 1 = w := by
     simp only [e, mem_insert, mem_singleton] at h0 h1
     rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1 <;> rw [h0, h1] at hlt
     · exact absurd hlt (lt_irrefl _)
@@ -328,8 +328,8 @@ theorem exists_boundary_zero_of_cone {v : κ} (hv : {v} ∈ M) (hML : M ≤ L)
     exact this
   rw [chainsIn, Finsupp.supported_eq_span_single, Submodule.span_le]
   rintro _ ⟨t, ht, rfl⟩
-  obtain ⟨w, hw⟩ := card_eq_one.1 t.2.2
-  have htw : t = ⟨{w}, hw ▸ t.2.1, card_singleton w⟩ := Subtype.ext hw
+  obtain ⟨w, hw⟩ := card_eq_one.1 t.property.2
+  have htw : t = ⟨{w}, hw ▸ t.property.1, card_singleton w⟩ := Subtype.ext hw
   have hwM : {w} ∈ M := hw ▸ ht
   simp only [SetLike.mem_coe, Submodule.mem_comap, T, LinearMap.sub_apply, LinearMap.id_apply,
     LinearMap.comp_apply, augmentation_single, Finsupp.lsingle_apply]
@@ -389,12 +389,12 @@ theorem eq_zero_of_mem_chainsIn_simplex_singleton {v : κ} {n : ℕ}
   rw [← Finsupp.support_eq_empty, Finset.eq_empty_iff_forall_notMem]
   intro t ht
   have h1 := card_le_card (mem_simplex.1 (hc ht)).2
-  rw [t.2.2, card_singleton] at h1
+  rw [t.property.2, card_singleton] at h1
   omega
 
 omit [LinearOrder κ] in
 theorem mem_chainsIn_self {n : ℕ} (c : M.facesOfDim n →₀ R) : c ∈ chainsIn R M M n :=
-  fun t _ ↦ t.2.1
+  fun t _ ↦ t.property.1
 
 variable {v : κ} (hv : {v} ∈ M) (hcone : ∀ s ∈ M, insert v s ∈ M)
 
@@ -419,7 +419,7 @@ theorem isAcyclicIn_self_of_cone : IsAcyclicIn R M M where
     let Ψ := constCarrier R hv
     have hf : ∀ n, Θ.Carries (orientedComponent (𝟙 (M.orientedChainComplex R)) n) :=
       fun _ s ↦ single_mem_chainsIn R
-        (mem_simplex.2 ⟨M.nonempty_of_mem s.2.1, subset_insert _ _⟩) 1
+        (mem_simplex.2 ⟨M.nonempty_of_mem s.property.1, subset_insert _ _⟩) 1
     have hg : ∀ n, Θ.Carries (orientedComponent Ψ.chainMap n) := fun n ↦
       (Ψ.carries_chainMap n).mono fun _ ↦
         simplex_mono (singleton_subset_iff.2 (mem_insert_self _ _))
@@ -431,7 +431,7 @@ theorem isAcyclicIn_self_of_cone : IsAcyclicIn R M M where
       fun c ↦ (Ψ.carries_chainMap _).apply_mem fun _ _ ↦ le_rfl
     cases n with
     | zero =>
-      refine ⟨(Θ.homotopyAux hf hg hfa hga 0).1 c, mem_chainsIn_self R _, ?_⟩
+      refine ⟨(Θ.homotopyAux hf hg hfa hga 0).val c, mem_chainsIn_self R _, ?_⟩
       have key := LinearMap.congr_fun (Θ.homotopyAux_zero hf hg hfa hga) c
       have hgc := eq_single_of_mem_chainsIn_simplex_singleton R hv (hΨ c)
       rw [← LinearMap.comp_apply (M.augmentation R), hga] at hgc
@@ -442,7 +442,7 @@ theorem isAcyclicIn_self_of_cone : IsAcyclicIn R M M where
       change c - _ = c
       rw [hgc, sub_zero]
     | succ n =>
-      refine ⟨(Θ.homotopyAux hf hg hfa hga (n + 1)).1 c, mem_chainsIn_self R _, ?_⟩
+      refine ⟨(Θ.homotopyAux hf hg hfa hga (n + 1)).val c, mem_chainsIn_self R _, ?_⟩
       have key := LinearMap.congr_fun (Θ.homotopyAux_succ hf hg hfa hga n) c
       rw [LinearMap.comp_apply] at key
       rw [key]
@@ -465,8 +465,8 @@ theorem isAcyclicIn_self_of_carriers (Φ : AcyclicCarrier R K L) (Ψ : AcyclicCa
     IsAcyclicIn R L L where
   exists_vertex := by
     obtain ⟨t, -⟩ := hK.exists_vertex
-    obtain ⟨t', -⟩ := (Φ.isAcyclicIn t.2.1).exists_vertex
-    exact ⟨t', t'.2.1⟩
+    obtain ⟨t', -⟩ := (Φ.isAcyclicIn t.property.1).exists_vertex
+    exact ⟨t', t'.property.1⟩
   exists_boundary n z _ hz := by
     have hf := AcyclicCarrier.carries_id (Θ := ΘL) hL
     have hg : ∀ n, ΘL.Carries (orientedComponent (Ψ.chainMap ≫ Φ.chainMap) n) :=
@@ -491,7 +491,7 @@ theorem isAcyclicIn_self_of_carriers (Φ : AcyclicCarrier R K L) (Ψ : AcyclicCa
           LinearMap.comp_apply, show L.orientedBoundary R n z = 0 from hz, map_zero]
     obtain ⟨a, -, ha⟩ := hK.exists_boundary n w (mem_chainsIn_self R w) hwc
     refine ⟨orientedComponent Φ.chainMap (n + 1) a +
-      (ΘL.homotopyAux hf hg hfa hga n).1 z, mem_chainsIn_self R _, ?_⟩
+      (ΘL.homotopyAux hf hg hfa hga n).val z, mem_chainsIn_self R _, ?_⟩
     rw [map_add, ← LinearMap.comp_apply, orientedBoundary_comp_orientedComponent,
       LinearMap.comp_apply, ha, ← LinearMap.comp_apply (L.orientedBoundary R n)]
     cases n with
@@ -502,7 +502,7 @@ theorem isAcyclicIn_self_of_carriers (Φ : AcyclicCarrier R K L) (Ψ : AcyclicCa
     | succ n =>
       rw [ΘL.homotopyAux_succ hf hg hfa hga n]
       change _ + (z - orientedComponent Φ.chainMap (n + 1) w -
-        (ΘL.homotopyAux hf hg hfa hga n).1 (L.orientedBoundary R n z)) = z
+        (ΘL.homotopyAux hf hg hfa hga n).val (L.orientedBoundary R n z)) = z
       rw [show L.orientedBoundary R n z = 0 from hz, map_zero]
       abel
 

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -120,18 +120,18 @@ noncomputable def dual (D : BarcodeDecomposition ι V) [∀ t, Finite {i // t �
       ((V.map (homOfLE (show OrderDual.ofDual t ≤ OrderDual.ofDual s from h))).hom
         (D.basis (OrderDual.ofDual t) j)) = _
     rw [D.map_basis]
-    by_cases hj : OrderDual.ofDual s ∈ D.bar j.1 <;>
-      by_cases hi : OrderDual.ofDual t ∈ D.bar i.1 <;>
+    by_cases hj : OrderDual.ofDual s ∈ D.bar j.val <;>
+      by_cases hi : OrderDual.ofDual t ∈ D.bar i.val <;>
       simp only [hj, hi, dite_true, dite_false, Set.mem_preimage, map_zero]
     · erw [Module.Basis.dualBasis_apply_self, Module.Basis.dualBasis_apply_self]
       simp [Subtype.ext_iff, eq_comm]
     · erw [Module.Basis.dualBasis_apply_self]
       split_ifs with e
-      · exact absurd (congrArg Subtype.val e ▸ j.2) hi
+      · exact absurd (congrArg Subtype.val e ▸ j.property) hi
       · rfl
     · erw [Module.Basis.dualBasis_apply_self]
       split_ifs with e
-      · exact absurd (congrArg Subtype.val e ▸ i.2) hj
+      · exact absurd (congrArg Subtype.val e ▸ i.property) hj
       · rfl
     · rfl
 

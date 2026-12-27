@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -75,9 +75,9 @@ def apex : K.toSSet _⦋0⦌ :=
 include hcone hmin in
 /-- The extra degeneracy: put the apex `v` in front of a simplex. -/
 def consApex {n : ℕ} (x : K.toSSet _⦋n⦌) : K.toSSet _⦋n + 1⦌ :=
-  ⟨consSimplex v x.1 (hmin _ x.2 _ (mem_image_of_mem _ (mem_univ 0))), by
+  ⟨consSimplex v x.val (hmin _ x.property _ (mem_image_of_mem _ (mem_univ 0))), by
     rw [mem_nerveSubcomplex, image_consSimplex]
-    exact hcone _ x.2⟩
+    exact hcone _ x.property⟩
 
 theorem δ_zero_consApex {n : ℕ} (x : K.toSSet _⦋n⦌) :
     K.toSSet.δ 0 (consApex hcone hmin x) = x := by

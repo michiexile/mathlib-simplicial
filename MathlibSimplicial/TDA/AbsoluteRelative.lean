@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -99,7 +99,7 @@ noncomputable def nascentRelativeHomology (n : ℕ) : T ⥤ C where
   obj t := cokernel (((filtrationPair A F hF).obj t).homologyπ R n)
   map {s t} h := cokernel.map _ _ (𝟙 _) (SSetPair.homologyMap ((filtrationPair A F hF).map h) R n)
     ((SSetPair.homologyπ_naturality R ((filtrationPair A F hF).map h) n).trans
-      (congrArg (· ≫ _) (SSet.homologyMap_id _ R n)))
+      (congrArg (· ≫ _) (SSet.homologyMap_id _ R n))).symm
   map_id _ := by
     ext
     simp [cokernel.map]

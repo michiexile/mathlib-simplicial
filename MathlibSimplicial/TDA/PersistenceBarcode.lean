@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -79,7 +79,7 @@ theorem persistentHomology_exists_barcodeDecomposition [Finite ι]
   let G : Set.range F →o PreAbstractSimplicialComplex ι := ⟨Subtype.val, fun _ _ h ↦ h⟩
   let π : T →o Set.range F := ⟨Set.rangeFactorization F, fun _ _ h ↦ F.monotone h⟩
   have : ∀ s, FiniteDimensional k ((persistentHomology (ModuleCat.of k k) G n).obj s) :=
-    fun s ↦ (s.1).finiteDimensional_homology k n
+    fun s ↦ (s.val).finiteDimensional_homology k n
   exact BarcodeDecomposition.exists_of_iso_comp _ (persistentHomology (ModuleCat.of k k) G n) π
     (Iso.refl _)
 

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -169,7 +169,7 @@ theorem IsGradient.collapsesTo [Finite ι] (hV : V.IsGradient) (hLK : L ≤ K)
     have hP : P.Nonempty := card_pos.1 (by omega)
     obtain ⟨m, hm, hmax⟩ := P.exists_max_image (·.1.card) hP
     obtain ⟨⟨q, hqV⟩, ⟨hqP, hqm⟩, hmin⟩ := hV.has_min
-      {p : V.pairs | p.1 ∈ P ∧ p.1.1.card = m.1.card} ⟨⟨m, (mem_filter.1 hm).1⟩, hm, rfl⟩
+      {p : V.pairs | p.val ∈ P ∧ p.val.1.card = m.1.card} ⟨⟨m, (mem_filter.1 hm).1⟩, hm, rfl⟩
     have hqL := (mem_filter.1 hqP).2
     have hfree : K.IsFreeFace q.1 q.2 := isFreeFace_of_forall hL hcrit hqV hqL
       (fun p hp hpL ↦ (hmax p (mem_filter.2 ⟨hp, hpL⟩)).trans_eq hqm.symm)
@@ -217,7 +217,7 @@ def empty (K : PreAbstractSimplicialComplex ι) : K.DiscreteVectorField where
   eq_of_share := by simp
 
 theorem isGradient_empty (K : PreAbstractSimplicialComplex ι) : (empty K).IsGradient :=
-  ⟨fun p ↦ absurd p.2 (notMem_empty _)⟩
+  ⟨fun p ↦ absurd p.property (notMem_empty _)⟩
 
 theorem isCritical_empty_iff {s : Finset ι} : (empty K).IsCritical s ↔ s ∈ K :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h, fun ⟨_, hp, _⟩ ↦ notMem_empty _ hp⟩⟩
@@ -255,18 +255,19 @@ theorem exists_isGradient_of_isFreeFace (h : K.IsFreeFace σ τ) (hc : τ.card =
         · exact W.eq_of_share p hp q hq hpq }
   refine ⟨V, ⟨?_⟩, fun s ↦ ?_⟩
   · -- No step leads to the new pair, so old pairs are accessible, and then the new one too.
-    have hnew : ∀ (p q : V.pairs), V.PathRel p q → q.1 ≠ (σ, τ) := by
+    have hnew : ∀ (p q : V.pairs), V.PathRel p q → q.val ≠ (σ, τ) := by
       rintro ⟨p, hp⟩ ⟨q, hq⟩ ⟨hne, hsub, -⟩ rfl
       rcases mem_insert.1 hp with rfl | hp
       · exact hne rfl
       · exact (W.snd_mem p hp).2 hsub
-    have hold : ∀ p : W.pairs, Acc V.PathRel ⟨p.1, mem_insert_of_mem p.2⟩ := fun p ↦
-      hW.induction (C := fun p ↦ Acc V.PathRel ⟨p.1, mem_insert_of_mem p.2⟩) p fun p ih ↦ ⟨_, by
+    have hold : ∀ p : W.pairs, Acc V.PathRel ⟨p.val, mem_insert_of_mem p.property⟩ := fun p ↦
+      hW.induction (C := fun p ↦ Acc V.PathRel ⟨p.val, mem_insert_of_mem p.property⟩) p
+        fun p ih ↦ ⟨_, by
         rintro ⟨q, hq⟩ hqp
         rcases mem_insert.1 hq with rfl | hq'
         · exact ⟨_, fun r hr ↦ absurd rfl (hnew r _ hr)⟩
         · exact ih ⟨q, hq'⟩ ⟨fun e ↦ hqp.1
-          (Subtype.ext (congrArg (fun q : W.pairs ↦ q.1) e)), hqp.2⟩⟩
+          (Subtype.ext (congrArg (fun q : W.pairs ↦ q.val) e)), hqp.2⟩⟩
     rintro ⟨p, hp⟩
     rcases mem_insert.1 hp with rfl | hp'
     · exact ⟨_, fun r hr ↦ absurd rfl (hnew r _ hr)⟩

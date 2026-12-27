@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -118,33 +118,34 @@ theorem structureMap_comp_apply {s t u : T} (h₁ : s ≤ t) (h₂ : t ≤ u) (x
 `J`, it extends to a compatible family of functionals on `J`. -/
 theorem exists_dual_forward {J : Set T} {t₀ : T} (h₀ : t₀ ∈ J) (g : V.obj t₀ →ₗ[k] k)
     (hg : ∀ u ∈ J, ∀ (h : t₀ ≤ u) x, V.structureMap h x = 0 → g x = 0) :
-    ∃ q : ∀ u : J, V.obj u.1 →ₗ[k] k, q ⟨t₀, h₀⟩ = g ∧
-      ∀ (s u : J) (h : s.1 ≤ u.1) x, q u (V.structureMap h x) = q s x := by
-  let f : ∀ i j : J, i ≤ j → V.obj i.1 →ₗ[k] V.obj j.1 := fun i j h ↦ V.structureMap h
-  have : DirectedSystem (fun j : J ↦ V.obj j.1) (f · · ·) :=
+    ∃ q : ∀ u : J, V.obj u.val →ₗ[k] k, q ⟨t₀, h₀⟩ = g ∧
+      ∀ (s u : J) (h : s.val ≤ u.val) x, q u (V.structureMap h x) = q s x := by
+  let f : ∀ i j : J, i ≤ j → V.obj i.val →ₗ[k] V.obj j.val := fun i j h ↦ V.structureMap h
+  have : DirectedSystem (fun j : J ↦ V.obj j.val) (f · · ·) :=
     ⟨fun i x ↦ V.map_homOfLE_refl_apply x, fun _ _ _ h h' x ↦ V.structureMap_comp_apply h h' x⟩
-  exact exists_compatible_dual f (i₀ := ⟨t₀, h₀⟩) g fun j h x ↦ hg j j.2 h x
+  exact exists_compatible_dual f (i₀ := ⟨t₀, h₀⟩) g fun j h x ↦ hg j j.property h x
 
 /-- Lifting a vector backward in time: if `x₀` is in the image of every `V s` with `s ∈ J`, it has
 a compatible family of preimages. This is the point where finite dimension is used. -/
 theorem exists_lift_backward [∀ t, FiniteDimensional k (V.obj t)] {J : Set T} {t₀ : T} (h₀ : t₀ ∈ J)
     (x₀ : V.obj t₀) (hx₀ : ∀ s ∈ J, ∀ h : s ≤ t₀, x₀ ∈ LinearMap.range (V.structureMap h)) :
-    ∃ y : ∀ s : J, V.obj s.1, y ⟨t₀, h₀⟩ = x₀ ∧
-      ∀ (s u : J) (h : s.1 ≤ u.1), V.structureMap h (y s) = y u := by
-  let f : ∀ i j : Jᵒᵈ, i ≤ j → Dual k (V.obj i.ofDual.1) →ₗ[k] Dual k (V.obj j.ofDual.1) :=
-    fun i j h ↦ (V.structureMap (show j.ofDual.1 ≤ i.ofDual.1 from h)).dualMap
-  have : DirectedSystem (fun j : Jᵒᵈ ↦ Dual k (V.obj j.ofDual.1)) (f · · ·) :=
+    ∃ y : ∀ s : J, V.obj s.val, y ⟨t₀, h₀⟩ = x₀ ∧
+      ∀ (s u : J) (h : s.val ≤ u.val), V.structureMap h (y s) = y u := by
+  let f : ∀ i j : Jᵒᵈ, i ≤ j → Dual k (V.obj i.ofDual.val) →ₗ[k] Dual k (V.obj j.ofDual.val) :=
+    fun i j h ↦ (V.structureMap (show j.ofDual.val ≤ i.ofDual.val from h)).dualMap
+  have : DirectedSystem (fun j : Jᵒᵈ ↦ Dual k (V.obj j.ofDual.val)) (f · · ·) :=
     ⟨fun i φ ↦ LinearMap.ext fun x ↦ congrArg φ (V.map_homOfLE_refl_apply x),
       fun _ _ _ h h' φ ↦ LinearMap.ext fun x ↦ congrArg φ (V.structureMap_comp_apply h' h x)⟩
   obtain ⟨q, hq₀, hq⟩ := exists_compatible_dual f (i₀ := OrderDual.toDual ⟨t₀, h₀⟩)
     (Dual.eval k (V.obj t₀) x₀) fun j h φ hφ ↦ by
-      obtain ⟨y, rfl⟩ := hx₀ j.ofDual.1 j.ofDual.2 h
+      obtain ⟨y, rfl⟩ := hx₀ j.ofDual.val j.ofDual.property h
       exact LinearMap.congr_fun hφ y
-  refine ⟨fun s ↦ (evalEquiv k (V.obj s.1)).symm (q (OrderDual.toDual s)), ?_, fun s u h ↦ ?_⟩
+  refine ⟨fun s ↦ (evalEquiv k (V.obj s.val)).symm (q (OrderDual.toDual s)), ?_, fun s u h ↦ ?_⟩
   · exact (LinearEquiv.symm_apply_eq _).2 hq₀
   · refine (LinearEquiv.eq_symm_apply _).2 (LinearMap.ext fun φ ↦ ?_)
     refine .trans ?_ (hq (OrderDual.toDual u) (OrderDual.toDual s) h φ)
-    exact apply_evalEquiv_symm_apply k (V.obj s.1) (φ ∘ₗ V.structureMap h) (q (OrderDual.toDual s))
+    exact apply_evalEquiv_symm_apply k (V.obj s.val)
+      (φ ∘ₗ V.structureMap h) (q (OrderDual.toDual s))
 
 /-- Images of structure maps increase with the starting time. -/
 theorem range_structureMap_mono {s t u : T} (h₁ : s ≤ t) (h₂ : t ≤ u) :
@@ -222,7 +223,7 @@ theorem exists_strand [∀ t, FiniteDimensional k (V.obj t)] (t₀ : T) [Nontriv
   let U : Set T := {u | ∃ h : t₀ ≤ u, V.structureMap h x₀ ≠ 0}
   have hU : t₀ ∈ U := ⟨le_rfl, by rwa [structureMap, hrefl]⟩
   obtain ⟨q, hq₀, hq⟩ := V.exists_dual_forward hU g fun u hu h x hx ↦ hker u h hu.2 x hx
-  have hyx : ∀ s : D, ∀ h : s.1 ≤ t₀, V.structureMap h (y s) = x₀ := fun s h ↦
+  have hyx : ∀ s : D, ∀ h : s.val ≤ t₀, V.structureMap h (y s) = x₀ := fun s h ↦
     (hy s ⟨t₀, hD⟩ h).trans hy₀
   let x : ∀ t, V.obj t := fun t ↦ if h : t ≤ t₀ then (if hs : t ∈ D then y ⟨t, hs⟩ else 0)
     else V.structureMap (le_of_not_ge h) x₀
@@ -298,9 +299,9 @@ def stableSubfunctor (C : ∀ t, Submodule k (V.obj t))
   obj t := ModuleCat.of k (C t)
   map {s t} f := ModuleCat.ofHom ((V.map f).hom.restrict (hC s t (leOfHom f)))
   map_id _ := ModuleCat.hom_ext (LinearMap.ext fun x ↦
-    Subtype.ext (V.map_homOfLE_refl_apply x.1))
+    Subtype.ext (V.map_homOfLE_refl_apply x.val))
   map_comp f g := ModuleCat.hom_ext (LinearMap.ext fun x ↦
-    Subtype.ext (V.structureMap_comp_apply (leOfHom f) (leOfHom g) x.1).symm)
+    Subtype.ext (V.structureMap_comp_apply (leOfHom f) (leOfHom g) x.val).symm)
 
 /-- A **strand** of a persistence module: a family of vectors `x t` such that `x s` is sent to `x t`
 unless `x s = 0`. A nonzero strand spans a copy of an interval module. -/
@@ -322,10 +323,11 @@ theorem exists_strand_of_stable [∀ t, FiniteDimensional k (V.obj t)]
   obtain ⟨x, p, hx₀, hx, hpx, hp, hp₀⟩ := W.exists_strand t₀
   let p' : ∀ t, C t →ₗ[k] k := p
   let x' : ∀ t, C t := x
-  have hx' : ∀ t, (x' t).1 ≠ 0 → x t ≠ 0 := fun t h e ↦ h (congrArg Subtype.val e)
-  refine ⟨fun t ↦ (x' t).1, fun t ↦ (LinearMap.ker (p' t)).map (C t).subtype,
+  have hx' : ∀ t, (x' t).val ≠ 0 → x t ≠ 0 := fun t h e ↦ h (congrArg Subtype.val e)
+  refine ⟨fun t ↦ (x' t).val, fun t ↦ (LinearMap.ker (p' t)).map (C t).subtype,
     fun e ↦ hx₀ (Subtype.ext e), fun s t h hs ↦ congrArg Subtype.val (hx s t h (hx' s hs)),
-    fun t ↦ (x' t).2, fun t ↦ Submodule.map_subtype_le _ _, ?_, fun t ht ↦ ?_, fun t y hy ↦ ?_⟩
+    fun t ↦ (x' t).property, fun t ↦ Submodule.map_subtype_le _ _, ?_,
+      fun t ht ↦ ?_, fun t y hy ↦ ?_⟩
   · rintro s t h _ ⟨z, hz, rfl⟩
     exact ⟨_, hp s t h z hz, rfl⟩
   · obtain ⟨z, hz, e⟩ := ht
@@ -341,7 +343,7 @@ theorem exists_strand_of_stable [∀ t, FiniteDimensional k (V.obj t)]
         refine (LinearMap.map_sub (p' t) _ _).trans (sub_eq_zero.2 ?_)
         refine .trans ?_ (LinearMap.map_smul (p' t) _ _).symm
         rw [this, smul_eq_mul, mul_one]
-    exact Submodule.mem_sup.2 ⟨p' t ⟨y, hy⟩ • (x' t).1,
+    exact Submodule.mem_sup.2 ⟨p' t ⟨y, hy⟩ • (x' t).val,
       Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _), _,
       ⟨_, LinearMap.mem_ker.2 h₁, rfl⟩, add_sub_cancel _ _⟩
 
@@ -391,31 +393,31 @@ complements, being subspaces of a finite-dimensional space, become constant. -/
 theorem bddAbove_of_isChain [∀ t, FiniteDimensional k (V.obj t)] {c : Set V.PartialDecomposition}
     (hc : IsChain (· ≤ ·) c) (hne : c.Nonempty) : BddAbove c := by
   have : Nonempty c := hne.to_subtype
-  have hdir : ∀ P Q : c, ∃ R : c, P.1 ≤ R.1 ∧ Q.1 ≤ R.1 := fun P Q ↦ by
-    rcases hc.total P.2 Q.2 with h | h
+  have hdir : ∀ P Q : c, ∃ R : c, P.val ≤ R.val ∧ Q.val ≤ R.val := fun P Q ↦ by
+    rcases hc.total P.property Q.property with h | h
     exacts [⟨Q, h, le_rfl⟩, ⟨P, le_rfl, h⟩]
-  have hdirS : Directed (· ⊆ ·) fun P : c ↦ P.1.strands := fun P Q ↦
+  have hdirS : Directed (· ⊆ ·) fun P : c ↦ P.val.strands := fun P Q ↦
     (hdir P Q).imp fun _ h ↦ ⟨h.1.1, h.2.1⟩
   refine ⟨{
-    strands := ⋃ P : c, P.1.strands
-    compl := fun t ↦ ⨅ P : c, P.1.compl t
+    strands := ⋃ P : c, P.val.strands
+    compl := fun t ↦ ⨅ P : c, P.val.compl t
     isStrand := fun x hx ↦ by
       obtain ⟨P, hP⟩ := Set.mem_iUnion.1 hx
-      exact P.1.isStrand x hP
+      exact P.val.isStrand x hP
     ne_zero := fun x hx ↦ by
       obtain ⟨P, hP⟩ := Set.mem_iUnion.1 hx
-      exact P.1.ne_zero x hP
+      exact P.val.ne_zero x hP
     stable := fun s t h x hx ↦ by
       rw [Submodule.mem_iInf] at hx ⊢
-      exact fun P ↦ P.1.stable s t h x (hx P)
+      exact fun P ↦ P.val.stable s t h x (hx P)
     linearIndepOn := fun t ↦ by
-      have e : {x : ∀ t, V.obj t | x ∈ ⋃ P : c, P.1.strands ∧ x t ≠ 0} =
-          ⋃ P : c, {x | x ∈ P.1.strands ∧ x t ≠ 0} := by
+      have e : {x : ∀ t, V.obj t | x ∈ ⋃ P : c, P.val.strands ∧ x t ≠ 0} =
+          ⋃ P : c, {x | x ∈ P.val.strands ∧ x t ≠ 0} := by
         ext x
         simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
         exact ⟨fun ⟨⟨P, hP⟩, h⟩ ↦ ⟨P, hP, h⟩, fun ⟨P, hP, h⟩ ↦ ⟨⟨P, hP⟩, h⟩⟩
       rw [e]
-      refine linearIndepOn_iUnion_of_directed (fun P Q ↦ ?_) fun P ↦ P.1.linearIndepOn t
+      refine linearIndepOn_iUnion_of_directed (fun P Q ↦ ?_) fun P ↦ P.val.linearIndepOn t
       obtain ⟨R, h₁, h₂⟩ := hdirS P Q
       exact ⟨R, fun x hx ↦ ⟨h₁ hx.1, hx.2⟩, fun x hx ↦ ⟨h₂ hx.1, hx.2⟩⟩
     isCompl := fun t ↦ ?_ }, fun P hP ↦ ⟨Set.subset_iUnion_of_subset ⟨P, hP⟩ subset_rfl,
@@ -426,20 +428,21 @@ theorem bddAbove_of_isChain [∀ t, FiniteDimensional k (V.obj t)] {c : Set V.Pa
     intro v hv hv'
     rw [Submodule.span_iUnion, Submodule.mem_iSup_of_directed] at hv
     · obtain ⟨P, hP⟩ := hv
-      exact Submodule.disjoint_def.1 (P.1.isCompl t).disjoint v hP ((Submodule.mem_iInf _).1 hv' P)
+      exact Submodule.disjoint_def.1 (P.val.isCompl t).disjoint v hP
+        ((Submodule.mem_iInf _).1 hv' P)
     · intro P Q
       obtain ⟨R, h₁, h₂⟩ := hdirS P Q
       exact ⟨R, Submodule.span_mono (Set.image_mono h₁), Submodule.span_mono (Set.image_mono h₂)⟩
   · -- choose a stage at which the complement at time `t` is as small as possible
     obtain ⟨_, ⟨P, rfl⟩, hP⟩ := WellFounded.has_min
-      (wellFounded_lt (α := Submodule k (V.obj t))) (Set.range fun P : c ↦ P.1.compl t)
+      (wellFounded_lt (α := Submodule k (V.obj t))) (Set.range fun P : c ↦ P.val.compl t)
       (Set.range_nonempty _)
-    have h₁ : P.1.compl t ≤ ⨅ Q : c, Q.1.compl t := le_iInf fun Q ↦ by
+    have h₁ : P.val.compl t ≤ ⨅ Q : c, Q.val.compl t := le_iInf fun Q ↦ by
       obtain ⟨R, hPR, hQR⟩ := hdir P Q
       have h₂ := hPR.2 t
       by_contra h₃
       exact hP _ ⟨R, rfl⟩ (lt_of_le_of_ne h₂ fun e ↦ h₃ (e.symm.le.trans (hQR.2 t)))
-    exact (P.1.isCompl t).codisjoint.mono
+    exact (P.val.isCompl t).codisjoint.mono
       (Submodule.span_mono (Set.subset_iUnion_of_subset P subset_rfl)) h₁
 
 /-- A partial decomposition with nonzero complement is not maximal. -/
@@ -525,7 +528,7 @@ theorem exists_of_finiteDimensional [∀ t, FiniteDimensional k (V.obj t)] :
     by_contra h
     exact P.not_isMax_of_compl_ne_bot h hP
   have hspan : ∀ t, ⊤ ≤ Submodule.span k
-      (Set.range fun x : {x : P.strands // x.1 t ≠ 0} ↦ x.1.1 t) := fun t ↦ by
+      (Set.range fun x : {x : P.strands // x.val t ≠ 0} ↦ x.val.val t) := fun t ↦ by
     have h₁ := (P.isCompl t).sup_eq_top
     rw [hC t, sup_bot_eq] at h₁
     rw [← h₁]
@@ -534,18 +537,19 @@ theorem exists_of_finiteDimensional [∀ t, FiniteDimensional k (V.obj t)] :
     by_cases h : x t = 0
     · simp [h]
     · exact Submodule.subset_span ⟨⟨⟨x, hx⟩, h⟩, rfl⟩
-  have hli : ∀ t, LinearIndependent k fun x : {x : P.strands // x.1 t ≠ 0} ↦ x.1.1 t := fun t ↦
+  have hli : ∀ t, LinearIndependent k fun x : {x : P.strands // x.val t ≠ 0} ↦
+      x.val.val t := fun t ↦
     (P.linearIndepOn t).comp
-      (fun x : {x : P.strands // x.1 t ≠ 0} ↦
-        (⟨x.1.1, x.1.2, x.2⟩ : {x | x ∈ P.strands ∧ x t ≠ 0}))
+      (fun x : {x : P.strands // x.val t ≠ 0} ↦
+        (⟨x.val.val, x.val.property, x.property⟩ : {x | x ∈ P.strands ∧ x t ≠ 0}))
       fun x y h ↦ Subtype.ext (Subtype.ext (by injection h))
   exact ⟨P.strands, ⟨{
-    bar := fun x ↦ {t | x.1 t ≠ 0}
-    nonempty_bar := fun x ↦ Function.ne_iff.1 (P.ne_zero x.1 x.2)
+    bar := fun x ↦ {t | x.val t ≠ 0}
+    nonempty_bar := fun x ↦ Function.ne_iff.1 (P.ne_zero x.val x.property)
     basis := fun t ↦ Basis.mk (hli t) (hspan t)
     map_basis := fun s t h x ↦ by
       rw [Basis.mk_apply]
-      refine (P.isStrand x.1.1 x.1.2 s t h x.2).trans ?_
+      refine (P.isStrand x.val.val x.val.property s t h x.property).trans ?_
       split_ifs with ht
       · rw [Basis.mk_apply]
       · exact not_not.1 ht }⟩⟩
@@ -560,17 +564,17 @@ theorem finite_bars_through [∀ t, FiniteDimensional k (V.obj t)] (D : BarcodeD
 /-- The bars that contain `t₀`, `s` and `t` are the bars that contain the least and the greatest of
 these times. -/
 theorem card_bars_through (D : BarcodeDecomposition ι V) {s t : T} (h : s ≤ t) (t₀ : T) :
-    Nat.card {i : {i // t₀ ∈ D.bar i} // s ∈ D.bar i.1 ∧ t ∈ D.bar i.1} =
+    Nat.card {i : {i // t₀ ∈ D.bar i} // s ∈ D.bar i.val ∧ t ∈ D.bar i.val} =
       Nat.card {i // min s t₀ ∈ D.bar i ∧ max t t₀ ∈ D.bar i} :=
   Nat.card_congr
-    { toFun i := ⟨i.1.1, by
+    { toFun i := ⟨i.val.val, by
         rcases min_choice s t₀ with e | e <;> rw [e]
-        exacts [i.2.1, i.1.2], by
+        exacts [i.property.1, i.val.property], by
         rcases max_choice t t₀ with e | e <;> rw [e]
-        exacts [i.2.2, i.1.2]⟩
+        exacts [i.property.2, i.val.property]⟩
       invFun i :=
-        have hi := (D.ordConnected_bar i.1).out i.2.1 i.2.2
-        ⟨⟨i.1, hi ⟨min_le_right _ _, le_max_right _ _⟩⟩,
+        have hi := (D.ordConnected_bar i.val).out i.property.1 i.property.2
+        ⟨⟨i.val, hi ⟨min_le_right _ _, le_max_right _ _⟩⟩,
           hi ⟨min_le_left _ _, h.trans (le_max_left _ _)⟩,
           hi ⟨(min_le_left _ _).trans h, le_max_left _ _⟩⟩
       left_inv _ := rfl
@@ -584,8 +588,8 @@ theorem exists_equiv_bar_eq [∀ t, FiniteDimensional k (V.obj t)] (D : BarcodeD
   have key : ∀ J : Set T, Nonempty ({i // D.bar i = J} ≃ {j // E.bar j = J}) := by
     intro J
     rcases J.eq_empty_or_nonempty with rfl | ⟨t₀, ht₀⟩
-    · have h₁ : IsEmpty {i // D.bar i = ∅} := ⟨fun i ↦ (D.nonempty_bar i.1).ne_empty i.2⟩
-      have h₂ : IsEmpty {j // E.bar j = ∅} := ⟨fun j ↦ (E.nonempty_bar j.1).ne_empty j.2⟩
+    · have h₁ : IsEmpty {i // D.bar i = ∅} := ⟨fun i ↦ (D.nonempty_bar i.val).ne_empty i.property⟩
+      have h₂ : IsEmpty {j // E.bar j = ∅} := ⟨fun j ↦ (E.nonempty_bar j.val).ne_empty j.property⟩
       exact ⟨Equiv.equivOfIsEmpty _ _⟩
     -- the bars through `t₀` form finite families with the same rank function
     have := D.finite_bars_through t₀
@@ -595,9 +599,10 @@ theorem exists_equiv_bar_eq [∀ t, FiniteDimensional k (V.obj t)] (D : BarcodeD
     have hfin : ∀ t, Finite {i // t ∈ D.bar i} := D.finite_bars_through
     have hfin' : ∀ t, Finite {j // t ∈ E.bar j} := E.finite_bars_through
     have hcount := multiset_map_eq_of_card_eq
-      (A := fun i : {i // t₀ ∈ D.bar i} ↦ D.bar i.1) (B := fun j : {j // t₀ ∈ E.bar j} ↦ E.bar j.1)
-      (fun i ↦ ⟨t₀, i.2⟩) (fun i ↦ D.ordConnected_bar i.1) (fun j ↦ ⟨t₀, j.2⟩)
-      (fun j ↦ E.ordConnected_bar j.1) fun s t h ↦ by
+      (A := fun i : {i // t₀ ∈ D.bar i} ↦ D.bar i.val)
+      (B := fun j : {j // t₀ ∈ E.bar j} ↦ E.bar j.val)
+      (fun i ↦ ⟨t₀, i.property⟩) (fun i ↦ D.ordConnected_bar i.val) (fun j ↦ ⟨t₀, j.property⟩)
+      (fun j ↦ E.ordConnected_bar j.val) fun s t h ↦ by
         have hst : min s t₀ ≤ max t t₀ := (min_le_left _ _).trans (h.trans (le_max_left _ _))
         have e₁ := D.card_bars_through h t₀
         have e₂ := E.card_bars_through h t₀
@@ -605,20 +610,20 @@ theorem exists_equiv_bar_eq [∀ t, FiniteDimensional k (V.obj t)] (D : BarcodeD
     have h₁ := congrArg (Multiset.count J) hcount
     rw [Multiset.count_map, Multiset.count_map, ← Finset.filter_val, ← Finset.filter_val,
       ← Finset.card_def, ← Finset.card_def, ← Fintype.card_subtype, ← Fintype.card_subtype] at h₁
-    let f : {i // D.bar i = J} ≃ {i : {i // t₀ ∈ D.bar i} // J = D.bar i.1} :=
-      { toFun i := ⟨⟨i.1, i.2.symm ▸ ht₀⟩, i.2.symm⟩
-        invFun i := ⟨i.1.1, i.2.symm⟩
+    let f : {i // D.bar i = J} ≃ {i : {i // t₀ ∈ D.bar i} // J = D.bar i.val} :=
+      { toFun i := ⟨⟨i.val, i.property.symm ▸ ht₀⟩, i.property.symm⟩
+        invFun i := ⟨i.val.val, i.property.symm⟩
         left_inv _ := rfl
         right_inv _ := rfl }
-    let f' : {j // E.bar j = J} ≃ {j : {j // t₀ ∈ E.bar j} // J = E.bar j.1} :=
-      { toFun j := ⟨⟨j.1, j.2.symm ▸ ht₀⟩, j.2.symm⟩
-        invFun j := ⟨j.1.1, j.2.symm⟩
+    let f' : {j // E.bar j = J} ≃ {j : {j // t₀ ∈ E.bar j} // J = E.bar j.val} :=
+      { toFun j := ⟨⟨j.val, j.property.symm ▸ ht₀⟩, j.property.symm⟩
+        invFun j := ⟨j.val.val, j.property.symm⟩
         left_inv _ := rfl
         right_inv _ := rfl }
     exact ⟨f.trans ((Fintype.equivOfCardEq h₁).trans f'.symm)⟩
   refine ⟨(Equiv.sigmaFiberEquiv D.bar).symm.trans
     ((Equiv.sigmaCongrRight fun J ↦ (key J).some).trans (Equiv.sigmaFiberEquiv E.bar)), fun i ↦ ?_⟩
-  exact ((key (D.bar i)).some ⟨i, rfl⟩).2
+  exact ((key (D.bar i)).some ⟨i, rfl⟩).property
 
 end BarcodeDecomposition
 

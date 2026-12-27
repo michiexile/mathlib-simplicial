@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -169,7 +169,7 @@ theorem hom_ext {M : Type*} [AddCommGroup M] [Module R M] {n : ℕ}
 /-- The cup product on cocycles, as a bilinear map. -/
 def cocyclesCup {p q n : ℕ} (h : p + q = n) :
     X.cocycles R p →ₗ[R] X.cocycles R q →ₗ[R] X.cocycles R n :=
-  LinearMap.mk₂ R (fun f g ↦ ⟨SSet.cup h f g, cup_mem_cocycles h f.2 g.2⟩)
+  LinearMap.mk₂ R (fun f g ↦ ⟨SSet.cup h f g, cup_mem_cocycles h f.property g.property⟩)
     (fun _ _ _ ↦ Subtype.ext (add_cup h _ _ _))
     (fun _ _ _ ↦ Subtype.ext (smul_cup h _ _ _))
     (fun _ _ _ ↦ Subtype.ext (cup_add h _ _ _))
@@ -189,11 +189,11 @@ def cupBilin {p q n : ℕ} (h : p + q = n) :
   let F' := Submodule.liftQ _ F fun g hg ↦ by
     refine LinearMap.ext fun f ↦ ?_
     rw [LinearMap.zero_apply]
-    exact (mk_eq_zero_iff _).2 (cup_mem_coboundaries_of_right h f.2 hg)
+    exact (mk_eq_zero_iff _).2 (cup_mem_coboundaries_of_right h f.property hg)
   Submodule.liftQ _ F'.flip fun f hf ↦ by
     refine hom_ext fun g ↦ ?_
     rw [LinearMap.zero_apply]
-    exact (mk_eq_zero_iff _).2 (cup_mem_coboundaries_of_left h hf g.2)
+    exact (mk_eq_zero_iff _).2 (cup_mem_coboundaries_of_left h hf g.property)
 
 /-- The **cup product** `Hᵖ(X; R) × H^q(X; R) → Hⁿ(X; R)` for `p + q = n`:
 `[f] ⌣ [g] = [f ⌣ g]`. It is bilinear (`SSet.Cohomology.cupBilin`). -/
@@ -262,7 +262,7 @@ theorem cup_comm {p q n : ℕ} (h : p + q = n) (h' : q + p = n) (a : X.Cohomolog
     ext x
     simp [cup_apply, mul_comm]
   | succ n =>
-    rw [cup_sub_cup_eq_coboundary h h' (mem_cocycles.1 f.2) (mem_cocycles.1 g.2)]
+    rw [cup_sub_cup_eq_coboundary h h' (mem_cocycles.1 f.property) (mem_cocycles.1 g.property)]
     exact coboundary_mem_coboundaries _
 
 /-! ### Functoriality -/
@@ -296,7 +296,7 @@ def map (φ : X ⟶ Y) (n : ℕ) : Y.Cohomology R n →ₗ[R] X.Cohomology R n :
 
 @[simp]
 theorem map_mk (φ : X ⟶ Y) {n : ℕ} (f : Y.cocycles R n) :
-    map R φ n (mk Y R n f) = mk X R n ⟨cochainMap R φ n f, cochainMap_mem_cocycles φ f.2⟩ :=
+    map R φ n (mk Y R n f) = mk X R n ⟨cochainMap R φ n f, cochainMap_mem_cocycles φ f.property⟩ :=
   rfl
 
 @[simp]

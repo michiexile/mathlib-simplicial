@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -62,7 +62,7 @@ theorem LinearIndependent.exists_basis_of_surjective {V H I J : Type*} [AddCommG
     [AddCommGroup H] [Module k H] {x : I → V} (hx : LinearIndependent k x) {A B : Set I}
     {Z : Submodule k V} (hA : Submodule.span k (x '' A) = Z) (cls : Z →ₗ[k] H)
     (hcls : Function.Surjective cls)
-    (hB : ∀ z : Z, cls z = 0 ↔ z.1 ∈ Submodule.span k (x '' B))
+    (hB : ∀ z : Z, cls z = 0 ↔ z.val ∈ Submodule.span k (x '' B))
     (e : J → I) (he : Function.Injective e) (hJ : Set.range e = A \ B) :
     ∃ b : Module.Basis J k H, ∀ j (h : x (e j) ∈ Z), b j = cls ⟨x (e j), h⟩ := by
   have hAe : ∀ j, e j ∈ A \ B := fun j ↦ hJ ▸ Set.mem_range_self j
@@ -72,13 +72,13 @@ theorem LinearIndependent.exists_basis_of_surjective {V H I J : Type*} [AddCommG
   have hy : LinearIndependent k y := LinearIndependent.of_comp Z.subtype (hx.comp e he)
   have hli : LinearIndependent k (cls ∘ y) := by
     refine hy.map (Submodule.disjoint_def.2 fun z hz hz' ↦ ?_)
-    have h₁ : z.1 ∈ Submodule.span k (x '' (A \ B)) := by
+    have h₁ : z.val ∈ Submodule.span k (x '' (A \ B)) := by
       have := Submodule.mem_map_of_mem (f := Z.subtype) hz
       rw [Submodule.map_span, ← Set.range_comp] at this
       rw [← hJ, ← Set.range_comp]
       exact this
     exact Subtype.ext (Submodule.disjoint_def.1 (hx.disjoint_span_image Set.disjoint_sdiff_left)
-      z.1 h₁ ((hB z).1 hz'))
+      z.val h₁ ((hB z).1 hz'))
   have hspan : ⊤ ≤ Submodule.span k (Set.range (cls ∘ y)) := by
     rintro h -
     obtain ⟨⟨z, hz⟩, rfl⟩ := hcls h
@@ -118,26 +118,26 @@ noncomputable def ofCycles (hx : LinearIndependent k x)
   have H (t : T) := hx.exists_basis_of_surjective (hborn t) ((F t).ambientClass k n)
     ((F t).ambientClass_surjective k n) (B := dead t)
     (fun z ↦ by rw [ambientClass_eq_zero_iff, hdead t, Submodule.mem_map])
-    (J := {i : {i // {t | i ∈ born t \ dead t}.Nonempty} // i.1 ∈ born t \ dead t})
-    (fun j ↦ j.1.1) (fun _ _ h ↦ Subtype.ext (Subtype.ext h))
-    (Set.ext fun i ↦ ⟨by rintro ⟨j, rfl⟩; exact j.2, fun h ↦ ⟨⟨⟨i, t, h⟩, h⟩, rfl⟩⟩)
+    (J := {i : {i // {t | i ∈ born t \ dead t}.Nonempty} // i.val ∈ born t \ dead t})
+    (fun j ↦ j.val.val) (fun _ _ h ↦ Subtype.ext (Subtype.ext h))
+    (Set.ext fun i ↦ ⟨by rintro ⟨j, rfl⟩; exact j.property, fun h ↦ ⟨⟨⟨i, t, h⟩, h⟩, rfl⟩⟩)
   have hcyc {t : T} {i : I} (h : i ∈ born t) : x i ∈ (F t).ambientCycles k n :=
     hborn t ▸ Submodule.subset_span (Set.mem_image_of_mem x h)
-  { bar := fun i ↦ {t | i.1 ∈ born t \ dead t}
-    nonempty_bar := fun i ↦ i.2
+  { bar := fun i ↦ {t | i.val ∈ born t \ dead t}
+    nonempty_bar := fun i ↦ i.property
     basis := fun t ↦ (H t).choose
     map_basis := fun s t h i ↦ by
-      have hs := hcyc i.2.1
+      have hs := hcyc i.property.1
       have ht := ambientCycles_mono k n (F.monotone h) hs
-      have hbt : i.1.1 ∈ born t := by
+      have hbt : i.val.val ∈ born t := by
         by_contra hi
         exact hx.notMem_span_image hi (hborn t ▸ ht)
       refine (congrArg ((persistentHomology (ModuleCat.of k k) F n).map (homOfLE h)).hom
         ((H s).choose_spec i hs)).trans ?_
       refine (homologyMap_ambientClass k n (F.monotone h) _).trans ?_
       split_ifs with hi
-      · exact ((H t).choose_spec ⟨i.1, hi⟩ ht).symm
-      · have : i.1.1 ∈ dead t := by
+      · exact ((H t).choose_spec ⟨i.val, hi⟩ ht).symm
+      · have : i.val.val ∈ dead t := by
           by_contra hd
           exact hi ⟨hbt, hd⟩
         refine (ambientClass_eq_zero_iff k).2 (Submodule.mem_map.1 ?_)
@@ -151,7 +151,7 @@ end BarcodeDecomposition
 /-- The multiset of values of a family over a subtype is the filtered multiset. -/
 theorem Multiset.map_univ_subtype_eq_filter {I α : Type*} [Fintype I] (A : I → α) (p : α → Prop)
     [DecidablePred p] [Fintype {i // p (A i)}] :
-    (univ : Finset {i // p (A i)}).val.map (fun i ↦ A i.1) = (univ.val.map A).filter p := by
+    (univ : Finset {i // p (A i)}).val.map (fun i ↦ A i.val) = (univ.val.map A).filter p := by
   have h : univ.filter (p ∘ A) = univ.map (Function.Embedding.subtype fun i ↦ p (A i)) := by
     ext i
     simp
@@ -282,10 +282,11 @@ theorem span_cycles (n : ℕ) (t : T) :
       rwa [map_add, hy0, zero_add] at this
     -- `∂` is injective on the span of the remaining `vⱼ`, so `z = 0`
     let N := {j | j ∈ present σ τ n t ∧ B.partner j ≠ none}
-    have hN : ∀ j : N, ∃ i, B.partner j.1 = some i := fun j ↦ Option.ne_none_iff_exists'.1 j.2.2
+    have hN : ∀ j : N, ∃ i, B.partner j.val = some i :=
+        fun j ↦ Option.ne_none_iff_exists'.1 j.property.2
     choose p hp using hN
-    have hli : LinearIndependent k (fun j : N ↦ ambientBoundary k (B.v j.1)) := by
-      have e : (fun j : N ↦ ambientBoundary k (B.v j.1)) = B.v ∘ p :=
+    have hli : LinearIndependent k (fun j : N ↦ ambientBoundary k (B.v j.val)) := by
+      have e : (fun j : N ↦ ambientBoundary k (B.v j.val)) = B.v ∘ p :=
         funext fun j ↦ B.boundary_some (hp j)
       rw [e]
       exact (B.linearIndependent_v h.injective).comp p fun j j' hjj ↦
@@ -333,19 +334,19 @@ abbrev BarIndex (n : ℕ) : Type :=
 
 /-- **The barcode decomposition of a reduced basis.** -/
 noncomputable def barcodeDecomposition (n : ℕ) :
-    BarcodeDecomposition {i : B.BarIndex n // (B.bar τ i.1).Nonempty}
+    BarcodeDecomposition {i : B.BarIndex n // (B.bar τ i.val).Nonempty}
       (persistentHomology (ModuleCat.of k k) F n) := by
-  let born (t : T) : Set (B.BarIndex n) := {i | τ i.1 ≤ t}
-  let dead (t : T) : Set (B.BarIndex n) := {i | ∃ j, B.partner j = some i.1 ∧ τ j ≤ t}
+  let born (t : T) : Set (B.BarIndex n) := {i | τ i.val ≤ t}
+  let dead (t : T) : Set (B.BarIndex n) := {i | ∃ j, B.partner j = some i.val ∧ τ j ≤ t}
   refine BarcodeDecomposition.ofCycles (born := born) (dead := dead)
-    (x := fun i : B.BarIndex n ↦ B.v i.1)
+    (x := fun i : B.BarIndex n ↦ B.v i.val)
     ((B.linearIndependent_v h.injective).comp _ Subtype.val_injective) (fun t ↦ ?_) fun t ↦ ?_
   · rw [← B.span_cycles h n t]
     congr 1
     ext y
     constructor
     · rintro ⟨i, hi, rfl⟩
-      exact ⟨i.1, ⟨⟨i.2.2, hi⟩, i.2.1⟩, rfl⟩
+      exact ⟨i.val, ⟨⟨i.property.2, hi⟩, i.property.1⟩, rfl⟩
     · rintro ⟨i, hi, rfl⟩
       exact ⟨⟨i, hi.2, hi.1.1⟩, hi.1.2, rfl⟩
   · rw [← B.span_boundaries h n t]
@@ -353,7 +354,7 @@ noncomputable def barcodeDecomposition (n : ℕ) :
     ext y
     constructor
     · rintro ⟨i, ⟨j, hj, hjt⟩, rfl⟩
-      exact ⟨i.1, ⟨j, ⟨by rw [B.card_partner hj, i.2.2], hjt⟩, hj⟩, rfl⟩
+      exact ⟨i.val, ⟨j, ⟨by rw [B.card_partner hj, i.property.2], hjt⟩, hj⟩, rfl⟩
     · rintro ⟨i, ⟨j, hj, hji⟩, rfl⟩
       have := B.card_partner hji
       exact ⟨⟨i, B.partner_partner hji, by have := hj.1; omega⟩, ⟨j, hji, hj.2⟩, rfl⟩
@@ -366,10 +367,10 @@ theorem persistenceBarcode_eq [Finite ι] (n : ℕ) [DecidablePred (Set.Nonempty
       ((univ.filter fun i ↦ B.partner i = none ∧ (σ i).card = n + 1).val.map (B.bar τ)).filter
         Set.Nonempty := by
   classical
-  have := Fintype.ofFinite {i : B.BarIndex n // (B.bar τ i.1).Nonempty}
+  have := Fintype.ofFinite {i : B.BarIndex n // (B.bar τ i.val).Nonempty}
   rw [← barcode_eq_persistenceBarcode k (B.barcodeDecomposition h n)]
-  have h₁ := Multiset.map_univ_subtype_eq_filter (fun i : B.BarIndex n ↦ B.bar τ i.1) Set.Nonempty
-  have h₂ : (univ : Finset (B.BarIndex n)).val.map (fun i ↦ B.bar τ i.1) =
+  have h₁ := Multiset.map_univ_subtype_eq_filter (fun i : B.BarIndex n ↦ B.bar τ i.val) Set.Nonempty
+  have h₂ : (univ : Finset (B.BarIndex n)).val.map (fun i ↦ B.bar τ i.val) =
       (univ.filter fun i ↦ B.partner i = none ∧ (σ i).card = n + 1).val.map (B.bar τ) := by
     have h : univ.filter (fun i ↦ B.partner i = none ∧ (σ i).card = n + 1) =
         (univ : Finset (B.BarIndex n)).map (Function.Embedding.subtype _) := by

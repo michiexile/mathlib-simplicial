@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -91,7 +91,7 @@ noncomputable def normalizedChainComplexXIso (n : ℕ) :
 
 /-- The `n`-simplex of `K.toSSet` listing the vertices of an `n`-face in increasing order. -/
 noncomputable def simplexOfFace {n : ℕ} (t : K.facesOfDim n) : K.toSSet _⦋n⦌ :=
-  ((K.nonDegenerateEquiv n).symm t).1
+  ((K.nonDegenerateEquiv n).symm t).val
 
 /-- The summand of the normalized `n`-chains corresponding to an `n`-face. -/
 noncomputable def faceChain {n : ℕ} (t : K.facesOfDim n) :
@@ -102,19 +102,21 @@ variable {K} in
 /-- Removing the `i`-th vertex (in increasing order) from an `(n+1)`-face gives an `n`-face. -/
 noncomputable def faceErase {n : ℕ} (t : K.facesOfDim (n + 1)) (i : Fin (n + 2)) :
     K.facesOfDim n :=
-  ⟨t.1.erase (t.1.orderEmbOfFin t.2.2 i), K.mem_of_subset t.2.1 (erase_subset _ _)
-    (by rw [← card_pos, card_erase_of_mem (orderEmbOfFin_mem _ _ _), t.2.2]; omega),
-    by rw [card_erase_of_mem (orderEmbOfFin_mem _ _ _), t.2.2]; rfl⟩
+  ⟨t.val.erase (t.val.orderEmbOfFin t.property.2 i), K.mem_of_subset t.property.1 (erase_subset _ _)
+    (by rw [← card_pos, card_erase_of_mem (orderEmbOfFin_mem _ _ _), t.property.2]; omega),
+    by rw [card_erase_of_mem (orderEmbOfFin_mem _ _ _), t.property.2]; rfl⟩
 
 theorem δ_simplexOfFace {n : ℕ} (t : K.facesOfDim (n + 1)) (i : Fin (n + 2)) :
     K.toSSet.δ i (K.simplexOfFace t) = K.simplexOfFace (faceErase t i) := by
   apply Subtype.ext
   apply nerve.ext_of_isThin
-  refine (orderEmbOfFin_unique (faceErase t i).2.2 (f := fun j ↦ t.1.orderEmbOfFin t.2.2
+  refine (orderEmbOfFin_unique (faceErase t i).property.2
+      (f := fun j ↦ t.val.orderEmbOfFin t.property.2
     (i.succAbove j)) (fun j ↦ ?_) ?_).trans rfl
-  · exact mem_erase.2 ⟨fun h ↦ Fin.succAbove_ne i j ((t.1.orderEmbOfFin t.2.2).injective h),
+  · exact mem_erase.2
+      ⟨fun h ↦ Fin.succAbove_ne i j ((t.val.orderEmbOfFin t.property.2).injective h),
       orderEmbOfFin_mem _ _ _⟩
-  · exact (t.1.orderEmbOfFin t.2.2).strictMono.comp (Fin.strictMono_succAbove i)
+  · exact (t.val.orderEmbOfFin t.property.2).strictMono.comp (Fin.strictMono_succAbove i)
 
 /-- The boundary formula: `∂[v₀, …, vₙ₊₁] = ∑ᵢ (-1)ⁱ [v₀, …, v̂ᵢ, …, vₙ₊₁]`, where the
 `vᵢ` are the vertices of the face in increasing order. -/
@@ -142,8 +144,8 @@ theorem toSSetMap_mem_nonDegenerate {n : ℕ} (x : L.toSSet _⦋n⦌)
 `n`-chains. -/
 theorem isIso_normalizedChainComplexMap_f {n : ℕ} (hn : ∀ s ∈ K, s.card = n + 1 → s ∈ L) :
     IsIso ((normalizedChainComplexMap R h).f n) := by
-  let lift (x : K.toSSet.nonDegenerate n) : L.toSSet _⦋n⦌ := ⟨x.1.1, hn _ x.1.2 (by
-    rw [card_image_of_injective _ ((K.mem_nonDegenerate_toSSet_iff x.1).1 x.2).injective,
+  let lift (x : K.toSSet.nonDegenerate n) : L.toSSet _⦋n⦌ := ⟨x.val.val, hn _ x.val.property (by
+    rw [card_image_of_injective _ ((K.mem_nonDegenerate_toSSet_iff x.val).1 x.property).injective,
       card_univ, Fintype.card_fin])⟩
   refine ⟨(K.toSSet.isColimitCofanNormalizedChainComplex R n).desc
     (Cofan.mk _ fun x ↦ L.toSSet.ιNormalizedChainComplex (lift x)), ?_, ?_⟩

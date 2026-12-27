@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Mikael Vejdemo-Johansson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Mikael Vejdemo-Johansson
+Authors: Mikael Vejdemo-Johansson (code written by Claude, Anthropic)
 -/
 module
 
@@ -266,7 +266,7 @@ theorem IsValid.injective_face (h : S.IsValid) : Function.Injective S.face := by
       (h.pairwise i) (h.pairwise j) ?_
     exact List.perm_of_nodup_nodup_toFinset_eq ((h.pairwise i).imp ne_of_lt)
       ((h.pairwise j).imp ne_of_lt) hij
-  rw [List.getD_eq_getElem _ _ i.2, List.getD_eq_getElem _ _ j.2] at e
+  rw [List.getD_eq_getElem _ _ i.isLt, List.getD_eq_getElem _ _ j.isLt] at e
   exact Fin.ext ((h.2.1.getElem_inj_iff).1 e)
 
 /-- The computed boundary of a face is its boundary. -/
@@ -295,18 +295,18 @@ theorem IsValid.eval_faceBoundary (h : S.IsValid) (j : ℕ) :
     ← List.map_coe_finRange_eq_range, List.map_map, List.ofFn_eq_map]
   congr 1
   refine List.map_congr_left fun i _ ↦ ?_
-  have hi := i.2
+  have hi := i.isLt
   have hmem : (S.getD j []).eraseIdx i ∈ S :=
-    List.mem_of_mem_take (h.2.2 j hj (by omega) i i.2)
+    List.mem_of_mem_take (h.2.2 j hj (by omega) i i.isLt)
   have h₂ : (S.getD j []).toFinset.orderEmbOfFin hc i = (S.getD j [])[i] := by
     have := orderEmbOfFin_unique hc (f := fun i ↦ (S.getD j [])[i])
-      (fun i ↦ List.mem_toFinset.2 (List.getElem_mem i.2))
-      (fun a b hab ↦ List.pairwise_iff_getElem.1 hp a b a.2 b.2 hab)
+      (fun i ↦ List.mem_toFinset.2 (List.getElem_mem i.isLt))
+      (fun a b hab ↦ List.pairwise_iff_getElem.1 hp a b a.isLt b.isLt hab)
     exact (congrFun this i).symm
   have h₃ : ((S.getD j []).eraseIdx i).toFinset =
       (S.getD j []).toFinset.erase ((S.getD j [])[i]) := by
     ext v
-    rw [← hn.erase_getElem _ i.2, List.mem_toFinset, hn.mem_erase_iff, mem_erase,
+    rw [← hn.erase_getElem _ i.isLt, List.mem_toFinset, hn.mem_erase_iff, mem_erase,
       List.mem_toFinset]
     rfl
   have h₄ : S.getD (S.idxOf ((S.getD j []).eraseIdx i)) [] = (S.getD j []).eraseIdx i := by
@@ -334,7 +334,7 @@ theorem IsValid.eval_bind (h : S.IsValid) (x : SparseChain k) :
 omit [LinearOrder ι] [Field k] [DecidableEq k] in
 theorem partner_eq_some {R : List (SparseChain k × Option ℕ)} {i j : Fin S.length}
     (h : ((partner R j).bind fun i ↦ if hi : i < S.length then some (⟨i, hi⟩ : Fin S.length)
-      else none) = some i) : partner R j = some i.1 := by
+      else none) = some i) : partner R j = some i.val := by
   obtain ⟨a, ha, hi⟩ := Option.bind_eq_some_iff.1 h
   split_ifs at hi
   rw [ha, ← Option.some.inj hi]
@@ -355,7 +355,7 @@ noncomputable def IsReduction.reducedBasis {R : List (SparseChain k × Option �
   v j := SparseChain.eval (S.term k) (chain R j)
   partner j := (partner R j).bind fun i ↦ if hi : i < S.length then some ⟨i, hi⟩ else none
   leading j := by
-    have h₁ := (h.1 j j.2).1
+    have h₁ := (h.1 j j.isLt).1
     match hc : chain R j with
     | [] => rw [hc] at h₁; exact h₁.elim
     | (i, a) :: l =>
@@ -366,35 +366,35 @@ noncomputable def IsReduction.reducedBasis {R : List (SparseChain k × Option �
         obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hy
         obtain ⟨h₂, h₃⟩ := hl p hp
         refine Submodule.smul_mem _ _ (Finsupp.single_mem_supported k 1
-          ⟨⟨p.1, h₂.trans j.2⟩, ⟨h₂, ?_⟩, rfl⟩)
+          ⟨⟨p.1, h₂.trans j.isLt⟩, ⟨h₂, ?_⟩, rfl⟩)
         exact (hS.card_toFinset _).trans (h₃.trans (hS.card_toFinset _).symm)
       · simp [SparseChain.eval, term, face]
   boundary_none {j} hj := by
-    have hR := (h.1 j j.2).2
+    have hR := (h.1 j j.isLt).2
     have hj' := partner_eq_none hR hj
     unfold HasBoundary at hR
     rw [hj'] at hR
     rw [← hS.eval_bind, hR]
     rfl
   boundary_some {i j} hj := by
-    have hR := (h.1 j j.2).2
+    have hR := (h.1 j j.isLt).2
     unfold HasBoundary at hR
     rw [partner_eq_some hj] at hR
     rw [← hS.eval_bind, hR.2.1]
   partner_partner {i j} hj := by
-    have hR := (h.1 j j.2).2
+    have hR := (h.1 j j.isLt).2
     unfold HasBoundary at hR
     rw [partner_eq_some hj] at hR
     rw [hR.2.2.1]
     rfl
   card_partner {i j} hj := by
-    have hR := (h.1 j j.2).2
+    have hR := (h.1 j j.isLt).2
     unfold HasBoundary at hR
     rw [partner_eq_some hj] at hR
     exact (hS.card_toFinset j).trans (hR.2.2.2.trans (congrArg (· + 1) (hS.card_toFinset i).symm))
   partner_injective {i j j'} hj hj' := by
     have e := partner_eq_some hj
-    rcases h.2 j j.2 j' j'.2 (e.trans (partner_eq_some hj').symm) with h₁ | h₁
+    rcases h.2 j j.isLt j' j'.isLt (e.trans (partner_eq_some hj').symm) with h₁ | h₁
     · rw [e] at h₁
       exact (Option.some_ne_none _ h₁).elim
     · exact Fin.ext h₁
@@ -418,28 +418,28 @@ variable {S} {T : Type*} [LinearOrder T]
 
 theorem IsReduction.reducedBasis_partner {R : List (SparseChain k × Option ℕ)}
     (h : S.IsReduction R) (hS : S.IsValid) (i j : Fin S.length) :
-    (h.reducedBasis hS).partner j = some i ↔ partner R j = some i.1 := by
+    (h.reducedBasis hS).partner j = some i ↔ partner R j = some i.val := by
   refine ⟨partner_eq_some, fun e ↦ ?_⟩
   simp [reducedBasis, e]
 
 theorem IsReduction.reducedBasis_partner_none {R : List (SparseChain k × Option ℕ)}
     (h : S.IsReduction R) (hS : S.IsValid) (j : Fin S.length) :
     (h.reducedBasis hS).partner j = none ↔ partner R j = none := by
-  refine ⟨partner_eq_none (h.1 j j.2).2, fun e ↦ ?_⟩
+  refine ⟨partner_eq_none (h.1 j j.isLt).2, fun e ↦ ?_⟩
   simp [reducedBasis, e]
 
 theorem IsReduction.bar_eq {R : List (SparseChain k × Option ℕ)}
     (h : S.IsReduction R) (hS : S.IsValid) (τ : ℕ → T) (i : Fin S.length) :
     (h.reducedBasis hS).bar (fun j ↦ τ j) i =
-      interval τ (i, (List.range S.length).find? fun j ↦ partner R j = some i.1) := by
-  cases e : (List.range S.length).find? fun j ↦ partner R j = some i.1 with
+      interval τ (i, (List.range S.length).find? fun j ↦ partner R j = some i.val) := by
+  cases e : (List.range S.length).find? fun j ↦ partner R j = some i.val with
   | none =>
     refine (h.reducedBasis hS).bar_eq_Ici fun j hj ↦ ?_
-    have := List.find?_eq_none.1 e j (List.mem_range.2 j.2)
+    have := List.find?_eq_none.1 e j (List.mem_range.2 j.isLt)
     simp [(h.reducedBasis_partner hS i j).1 hj] at this
   | some j =>
     have hj := List.mem_range.1 (List.mem_of_find?_eq_some e)
-    have h₁ : partner R j = some i.1 := by simpa using List.find?_some e
+    have h₁ : partner R j = some i.val := by simpa using List.find?_some e
     exact (h.reducedBasis hS).bar_eq_Ico (j := ⟨j, hj⟩) ((h.reducedBasis_partner hS i _).2 h₁)
 
 /-- **Correctness of the computation of barcodes.** Suppose the filtration `F` adds the faces in the
@@ -484,7 +484,7 @@ theorem IsValid.exists_face_eq (hS : S.IsValid) (j : Fin S.length) {t : Finset �
       have := htne.card_pos
       change 2 ≤ (S.face j).card
       omega
-    obtain ⟨a, ha, ha'⟩ := List.mem_take_iff_getElem.1 (hS.2.2 j j.2 hlen i hi)
+    obtain ⟨a, ha, ha'⟩ := List.mem_take_iff_getElem.1 (hS.2.2 j j.isLt hlen i hi)
     rw [lt_min_iff] at ha
     refine ih ⟨a, ha.2⟩ ha.1 fun w hw ↦ ?_
     change w ∈ (S.getD a []).toFinset
@@ -498,8 +498,8 @@ def toComplex (hS : S.IsValid) : PreAbstractSimplicialComplex ι where
   isRelLowerSet_faces := by
     rintro _ ⟨j, rfl⟩
     refine ⟨?_, fun t ht htne ↦ hS.exists_face_eq j ht htne⟩
-    have := (hS.1 _ (List.getElem_mem j.2)).1
-    rw [face, List.getD_eq_getElem _ _ j.2]
+    have := (hS.1 _ (List.getElem_mem j.isLt)).1
+    rw [face, List.getD_eq_getElem _ _ j.isLt]
     exact List.toFinset_nonempty_iff _ |>.2 this
 
 theorem mem_toComplex (hS : S.IsValid) {s : Finset ι} :
@@ -518,16 +518,18 @@ theorem betti_eq [Finite ι] {R : List (SparseChain k × Option ℕ)} (hS : S.Is
   let P (i : ℕ) : Prop := (List.range S.length).find? (fun j ↦ partner R j = some i) = none ∧
     partner R i = none ∧ (S.getD i []).length = n + 1
   have hbar : ∀ i : Fin S.length, () ∈ B.bar (fun _ ↦ ()) i ↔
-      (List.range S.length).find? (fun j ↦ partner R j = some i.1) = none := fun i ↦ by
+      (List.range S.length).find? (fun j ↦ partner R j = some i.val) = none := fun i ↦ by
     have := h.bar_eq hS (fun _ ↦ ()) i
     rw [this]
-    cases (List.range S.length).find? (fun j ↦ partner R j = some i.1) <;> simp [interval]
-  have h₂ : {i : {i : B.BarIndex n // (B.bar (fun _ ↦ ()) i.1).Nonempty} //
-      () ∈ B.bar (fun _ ↦ ()) i.1.1} ≃ {i : Fin S.length // P i} :=
-    { toFun i := ⟨i.1.1.1, (hbar _).1 i.2, (h.reducedBasis_partner_none hS _).1 i.1.1.2.1,
-        (hS.card_toFinset _).symm.trans i.1.1.2.2⟩
-      invFun i := ⟨⟨⟨i.1, (h.reducedBasis_partner_none hS _).2 i.2.2.1,
-        (hS.card_toFinset _).trans i.2.2.2⟩, (), (hbar _).2 i.2.1⟩, (hbar _).2 i.2.1⟩
+    cases (List.range S.length).find? (fun j ↦ partner R j = some i.val) <;> simp [interval]
+  have h₂ : {i : {i : B.BarIndex n // (B.bar (fun _ ↦ ()) i.val).Nonempty} //
+      () ∈ B.bar (fun _ ↦ ()) i.val.val} ≃ {i : Fin S.length // P i} :=
+    { toFun i := ⟨i.val.val.val, (hbar _).1 i.property,
+        (h.reducedBasis_partner_none hS _).1 i.val.val.property.1,
+        (hS.card_toFinset _).symm.trans i.val.val.property.2⟩
+      invFun i := ⟨⟨⟨i.val, (h.reducedBasis_partner_none hS _).2 i.property.2.1,
+        (hS.card_toFinset _).trans i.property.2.2⟩, (),
+          (hbar _).2 i.property.1⟩, (hbar _).2 i.property.1⟩
       left_inv _ := rfl
       right_inv _ := rfl }
   rw [h₁]
